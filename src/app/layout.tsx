@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { getDb } from "@/lib/db";
 import { getSite, ACCENTS } from "@/lib/settings";
 import "./theme.css";
@@ -32,7 +32,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const owner = await isOwner();
   const jar = await cookies();
   const theme = jar.get("theme")?.value;
-  const zone = zoneFor((await getPlace())?.country, jar.get("zone")?.value);
+  const zone = zoneFor((await headers()).get("x-vercel-ip-country") ?? (await getPlace())?.country, jar.get("zone")?.value);
   const { announcement, accent } = getSite(getDb());
   const tint = ACCENTS[accent];
   const member = owner ? null : await signedInEmail();
