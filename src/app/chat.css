@@ -41,3 +41,9 @@ body:has(.chat) .chat-side .btn .icon{color:inherit}
 .tools .deep~.send{margin-left:0}
 .maker textarea{width:100%;margin-bottom:10px}.maker .act{margin-left:auto;display:inline-flex;align-items:center;gap:8px}
 .made{margin:16px 0 0}.made img{display:block;max-width:100%;max-height:70vh;margin:0 auto 12px;border-radius:8px}
+
+/* the conversation scrolls at the right edge of the window; the words stay in a readable column */
+body:has(.chat) .chat-shell .chat{width:100%;max-width:none;margin:0;padding:0}
+body:has(.chat) .chat-shell .messages{overflow-y:auto;padding-inline:max(16px,calc(50% - 380px));scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+body:has(.chat) .chat-shell .composer,body:has(.chat) .chat-shell .chat>.meta{padding-inline:max(16px,calc(50% - 380px))}
+body:has(.chat) .chat-shell .temp-note{margin-inline:max(16px,calc(50% - 380px))}
