@@ -29,11 +29,12 @@ export function Composer({ chat, suggestions, count, start, children }: { chat: 
   const [files, setFiles] = useState<File[]>([]);
   const [sent, setSent] = useState<string | null>(null);
   const [temp, setTemp] = useState<TempTurn[]>([]);
+  const [fresh, setFresh] = useState<TempTurn[]>([]);
   const [error, setError] = useState("");
-  const [refreshing, startRefresh] = useTransition();
+  const [, startRefresh] = useTransition();
   const list = useRef<HTMLDivElement>(null);
   const picker = useRef<HTMLInputElement>(null);
-  const busy = sent !== null || refreshing;
+  const busy = sent !== null;
 
   // Predictive text: the first known request that continues what has been typed.
   const typed = text.toLowerCase();
@@ -43,7 +44,7 @@ export function Composer({ chat, suggestions, count, start, children }: { chat: 
     return (words.length ? suggestions.filter((s) => words.some((w) => s.toLowerCase().includes(w))) : suggestions).filter((s) => s !== text).slice(0, 4);
   }, [typed, text, suggestions]);
 
-  useEffect(() => { const el = list.current; if (el) el.scrollTop = el.scrollHeight; }, [count, busy, temp]);
+  useEffect(() => { const el = list.current; if (el) el.scrollTop = el.scrollHeight; }, [count, busy, temp, fresh]);
 
   async function send() {
     const message = text.trim();
@@ -56,21 +57,27 @@ export function Composer({ chat, suggestions, count, start, children }: { chat: 
     setError(""); setSent(message || `${files.length} file${files.length > 1 ? "s" : ""}`); setText("");
     let opened = "";
     try {
-      const r = (await (await fetch("/api/brain", { method: "POST", body: fd })).json()) as { ok: boolean; message: string; chat?: number; turns?: TempTurn[] };
+      const r = (await (await fetch("/api/brain", { method: "POST", body: fd })).json()) as { ok: boolean; message: string; chat?: number; turns?: TempTurn[]; warning?: string };
       if (!r.ok) { setError(r.message); setText(message); }
       else {
         setFiles([]); if (picker.current) picker.current.value = "";
-        if (r.turns) setTemp((old) => [...old, ...r.turns!]);
-        else if (chat === "new") opened = String(r.chat);
+        // show the answer straight away; the saved chat list catches up behind it
+        const turns = r.turns ?? [];
+        if (chat === "temp") setTemp((old) => [...old, ...turns]); else setFresh(turns);
+        if (r.warning) setError(r.warning);
+        if (chat === "new") opened = String(r.chat);
       }
     } catch { setError("That did not go through. Try again."); setText(message); }
-    startRefresh(() => { if (opened) router.replace(`/earnos/brain?chat=${opened}`); else router.refresh(); setSent(null); });
+    setSent(null);
+    if (chat !== "temp") startRefresh(() => { if (opened) router.replace(`/earnos/brain?chat=${opened}`); else router.refresh(); setFresh([]); });
+    else router.refresh();
   }
 
   return (<>
     <div className="messages" ref={list}>
-    {temp.length === 0 && sent === null && children}
-    <Temporary turns={temp} />
+    {/* the welcome text gives way once something has been said; saved messages stay */}
+    {!(count === 0 && (temp.length > 0 || fresh.length > 0 || sent !== null)) && children}
+    <Temporary turns={temp.length ? temp : fresh} />
     {sent !== null && <div className="turn"><p className="said">{sent}</p><div className="answer"><div className="dots" role="status" aria-label="Thinking"><span /><span /><span /></div></div></div>}
     </div>
     <div className="composer">

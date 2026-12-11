@@ -23,17 +23,15 @@ export function openChat(wanted: string, history: string): number {
   for (const t of turns) add.run(new Date().toISOString(), String(t.command).slice(0, 600), JSON.stringify(t.reply), id);
   // earlier plain answers count as conversation for the AI
   getDb().prepare("UPDATE brain_log SET tool='chat' WHERE chat_id=? AND tool='temp_history'").run(id);
-  getDb().prepare("INSERT INTO app_settings(key,value) VALUES('temp_mark',(SELECT COALESCE(MAX(id),0) FROM brain_log)) ON CONFLICT(key) DO UPDATE SET value=excluded.value").run();
   return id;
 }
 
-/** Hands back what was just said in a temporary chat and removes every trace of that chat. */
-export function closeTemporary(chat: number): TempTurn[] {
+export const lastId = () => (getDb().prepare("SELECT COALESCE(MAX(id),0) AS id FROM brain_log").get() as { id: number }).id;
+
+/** What was said in a chat since `mark`, ready for the browser to show at once. */
+export function turnsAfter(chat: number, mark: number): TempTurn[] {
   const d = getDb();
-  const mark = Number((d.prepare("SELECT value FROM app_settings WHERE key='temp_mark'").get() as { value: string } | undefined)?.value ?? 0);
   const rows = d.prepare("SELECT command, reply FROM brain_log WHERE chat_id=? AND id>? ORDER BY id").all(chat, mark) as { command: string; reply: string }[];
-  d.prepare("DELETE FROM brain_log WHERE chat_id=?").run(chat);
-  d.prepare("DELETE FROM app_settings WHERE key='temp_mark'").run();
   return rows.map((row) => {
     const reply = JSON.parse(row.reply) as Reply;
     return {
@@ -43,3 +41,6 @@ export function closeTemporary(chat: number): TempTurn[] {
     };
   });
 }
+
+/** Removes every trace of a temporary chat. */
+export const forgetTemporary = (chat: number) => void getDb().prepare("DELETE FROM brain_log WHERE chat_id=?").run(chat);

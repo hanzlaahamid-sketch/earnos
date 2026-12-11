@@ -45,10 +45,14 @@ async function think(command: string, chat: number): Promise<{ list: string[]; a
   if (aiName()) {
     try {
       const prompt = `You operate a work-finding app. Rewrite the owner's request as steps, each using exactly one of these phrasings: ${PHRASES.join(" | ")}. For job searches <words> is 1 or 2 plain words naming the skill (for "I make company logos, hunt me some gigs" write "find logo jobs"). The owner may use slang, short forms, typos, Urdu or Hindi written in English letters, or any mix: work out what they mean (\"koi logo ka kaam dhundo yaar\" means find logo jobs; \"aaj kya karun\" means what should I do today). Always write the steps in English phrasings. Include only what the owner asked for. Use the background and the earlier requests to fill gaps such as the skill or city, for words like "more" or "same".
-      ${background()}Earlier requests: ${JSON.stringify(recentRequests(getDb()))}. Reply as JSON {"steps":["..."]}. If the request is a question or none apply, reply {"steps":[]}. Request: ${JSON.stringify(command)}`;
-      const list = acceptSteps(JSON.parse(await askAi(prompt, true)));
+      ${background()}Earlier requests: ${JSON.stringify(recentRequests(getDb()))}. Reply as JSON {"steps":["..."],"answer":""}. If the request is a question, small talk, or none apply, reply {"steps":[],"answer":"..."} where answer follows these rules: Answer briefly and honestly, in plain words, for someone trying to earn money from freelance work and local clients. Do not invent facts, prices or listings. Reply in the same language and tone the owner used, slang is fine. You cannot browse, send messages or submit bids, so never claim you did. The owner CAN upload their own photos and videos here: they press +, attach, type "post this" and press Send. This website has exactly these features: ${JSON.stringify(FEATURES)} and these limits: ${JSON.stringify(LIMITS)}; never invent others. ${background()}Earlier conversation: ${JSON.stringify(chatHistory(chat))}. Request: ${JSON.stringify(command)}`;
+      const raw = JSON.parse(await askAi(prompt, true)) as { answer?: unknown };
+      const list = acceptSteps(raw);
       if (list.length) return { list };
-      return { list: [], answer: (await askAi(`Answer briefly and honestly, in plain words, for someone trying to earn money from freelance work and local clients. Do not invent facts, prices or listings. Reply in the same language and tone the owner used, slang is fine. You cannot browse, send messages or submit bids, so never claim you did. The owner CAN upload their own photos and videos here: they press +, attach, type \"post this\" and press Send. This website has exactly these features: ${JSON.stringify(FEATURES)} and these limits: ${JSON.stringify(LIMITS)}; never invent others. ${background()}Earlier conversation: ${JSON.stringify(chatHistory(chat))}. Question: ${JSON.stringify(command)}`, false)).trim().slice(0, 1500) };
+      const said = typeof raw.answer === "string" ? raw.answer.trim() : "";
+      if (said) return { list: [], answer: said.slice(0, 1500) };
+      if (plain.every((x) => understand(x).tool !== "help")) return { list: plain };
+      return { list: [], answer: "I did not understand that. Say it another way." };
     } catch (e) {
       // Without the AI, fall back to keywords; say so only if those understand nothing.
       return { list: plain.every((x) => understand(x).tool === "help") ? [] : plain, answer: `The AI did not answer (${(e as Error).message}). Try again in a minute.` };

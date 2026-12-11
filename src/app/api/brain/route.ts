@@ -4,10 +4,13 @@ import { revalidatePath } from "next/cache";
 import { isOwner } from "@/lib/auth";
 import { getPlace } from "@/lib/place";
 import { runBrain, runBrainWithFiles } from "@/lib/brain/run";
-import { openChat, closeTemporary } from "@/lib/brain/chats";
+import { openChat, lastId, turnsAfter, forgetTemporary } from "@/lib/brain/chats";
+import { after } from "next/server";
 import { saveUpload, kindOf, TYPES, MAX_PICTURE_BYTES, MAX_VIDEO_BYTES } from "@/lib/uploads";
 
 export const maxDuration = 120;
+// set when saving after a reply failed, so the next reply can say so
+let unsaved = false;
 const reply = (ok: boolean, message: string, status = ok ? 200 : 400) => Response.json({ ok, message }, { status });
 
 /** One chat message, with optional photos or videos. Owner only, and only from this site's own pages. */
@@ -25,6 +28,7 @@ export async function POST(request: Request) {
     const wanted = String(fd.get("chat") ?? "new");
     const chat = openChat(wanted, String(fd.get("history") ?? ""));
     if (wanted === "temp") temporary = chat;
+    const mark = lastId(), started = Date.now();
     if (picked.length) {
       const files = [];
       for (const f of picked) {
@@ -39,13 +43,16 @@ export async function POST(request: Request) {
       const theme = await runBrain(message, await getPlace(), chat);
       if (theme) (await cookies()).set("theme", theme, { path: "/", maxAge: 31_536_000, sameSite: "lax" });
     }
-    // a temporary chat is read back and removed before anything is saved
-    const turns = temporary ? closeTemporary(temporary) : undefined;
-    await save();
+    const turns = turnsAfter(chat, mark);
+    // a temporary chat is removed before anything is saved
+    if (temporary) forgetTemporary(temporary);
+    const warning = unsaved ? "Your last change could not be saved online. Send it again." : "";
+    // the reply goes out first; the copy to storage follows
+    after(async () => { try { await save(); unsaved = false; } catch (e) { unsaved = true; console.error((e as Error).message); } });
     revalidatePath("/", "layout");
-    return Response.json({ ok: true, message: "Done", chat, turns });
+    return Response.json({ ok: true, message: "Done", chat, turns, warning }, { headers: { "server-timing": `brain;dur=${Date.now() - started}` } });
   } catch (e) {
-    if (temporary) closeTemporary(temporary);
+    if (temporary) forgetTemporary(temporary);
     return reply(false, (e as Error).message);
   }
 }
