@@ -163,3 +163,4 @@ body:has(.chat) .skylines,body:has(.chat) .announce{display:none!important}
   .chat-toggle:checked~.chat-side{display:flex;max-height:45dvh}
   .chat-shell:has(.chat-toggle:checked){grid-template-rows:auto auto minmax(0,1fr)}
 }
+.chat-shell .composer{background:transparent}
