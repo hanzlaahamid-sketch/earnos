@@ -58,9 +58,9 @@ export function Nav({ owner, theme, preview, member }: { owner: boolean; theme?:
           <SunTheme wanted={theme} />
           {owner ? (<>
             <Link href="/earnos/settings" className="round" aria-label="Settings" title="Settings" onClick={() => setOpen(null)}><Icon name="settings" size={20} /></Link>
-            <form action={logout}><button className="pill">Sign out</button></form>
-          </>) : member ? <form action={logout} className="row"><span className="meta" title={member}>{member.split("@")[0]}</span><button className="pill">Sign out</button></form>
-          : !preview && <Link href="/earnos/login" className="pill">Sign in</Link>}
+            <form action={logout}><button className="pill act"><Icon name="signout" size={18} />Sign out</button></form>
+          </>) : member ? <form action={logout} className="row"><span className="who" title={member}><Icon name="user" size={18} />{member.split("@")[0]}</span><button className="pill act"><Icon name="signout" size={18} />Sign out</button></form>
+          : !preview && <Link href="/earnos/login" className="pill act"><Icon name="signin" size={18} />Sign in</Link>}
         </div>
       </div>
       {menu && (

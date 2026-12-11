@@ -1,24 +1,35 @@
-/* The workspace chat is a working tool: flat, square and neutral. Loaded last. */
-body:has(.chat){background:var(--bg);--brand:#17181b;--brand-ink:#fff;--bg:#fff;--surface:#f7f7f8;--field:#fff;--ink:#17181b;--muted:#66686f;--line:#e2e3e6;--tint:#ececef;color:var(--ink)}
-html[data-phase=night] body:has(.chat){--brand:#ececee;--brand-ink:#111214;--bg:#0f1012;--surface:#161719;--field:#161719;--ink:#ececee;--muted:#9a9ca3;--line:#2a2c30;--tint:#222427}
+/* The workspace chat: the website's own colours, with flat square shapes. Loaded last. */
 body:has(.chat) :is(button,.btn,select,input,textarea,.box,.said,.attach,.card,.ticket,.pill,.round,.tray span,.temp-note,.said-media img,.said-media video,.chat-side,.chat-list a,.extra,.chat-toggle-label,.mega .tall){border-radius:4px!important;box-shadow:none!important}
-body:has(.chat) header.nav{background:var(--bg);border-bottom:1px solid var(--line);backdrop-filter:none}
 body:has(.chat) .scroll-bar{display:none}
 
 /* full width, with the chat list as a column of the window rather than a floating card */
 body:has(.chat) main>.wrap{max-width:none;margin:0;padding:0}
 body:has(.chat) .chat-shell{gap:0;padding-top:0}
-body:has(.chat) .chat-side{margin:0;padding:14px 10px;border:0;border-right:1px solid var(--line);border-radius:0!important;background:var(--surface);gap:2px}
-body:has(.chat) .chat-side .btn{justify-content:flex-start;background:var(--bg);color:var(--ink);border:1px solid var(--line);font-weight:600;margin-bottom:6px}
+body:has(.chat) .chat-side{margin:0;padding:14px 10px;border:0;border-right:1px solid var(--line);border-radius:0!important;background:color-mix(in srgb,var(--surface) 75%,transparent);gap:2px}
+body:has(.chat) .chat-side .btn{justify-content:flex-start;font-weight:600;margin-bottom:6px}
 body:has(.chat) .chat-side h2{margin:16px 10px 4px;font:600 .75rem var(--font-body),sans-serif;letter-spacing:0}
 body:has(.chat) .chat-list a,body:has(.chat) .chat-side .extra{font-size:.9rem;padding:8px 10px}
 body:has(.chat) .chat-list a[aria-current=page],body:has(.chat) .chat-side .extra[aria-current=page]{font-weight:600}
 body:has(.chat) .chat{width:min(760px,100%);padding:0 16px}
 
 /* the conversation: text first, no decoration */
-body:has(.chat) .answer>svg,body:has(.chat) .welcome svg{display:none}
-body:has(.chat) .said{background:var(--tint);color:var(--ink);border:1px solid var(--line)}
 body:has(.chat) .welcome h2{font:600 1.35rem var(--font-body),sans-serif}
 body:has(.chat) .box{background:var(--surface);border-color:var(--line)}
 body:has(.chat) .box:focus-within{border-color:var(--muted)}
 body:has(.chat) .suggest button{background:transparent;color:var(--muted)}
+body:has(.chat) .chat-list a,body:has(.chat) .chat-side .extra{display:flex;align-items:center;gap:10px}
+body:has(.chat) .chat-side .icon{color:var(--c2)}
+html[data-phase=night] body:has(.chat) .chat-side .icon{color:var(--petal-a)}
+body:has(.chat) .chat-side .btn .icon{color:inherit}
+.tools .send,.pill.act{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.nav .who{display:inline-flex;align-items:center;gap:6px;color:var(--muted)}
+
+/* sign-in page */
+.card.signin{max-width:420px;margin:32px auto;text-align:center;padding:26px 24px}
+.signin h1{font-size:1.5rem;margin:10px 0 16px}
+.signin-badge{display:inline-grid;place-items:center;width:62px;height:62px;border-radius:50%;background:var(--brand);color:var(--brand-ink)}
+.signin>div{display:flex;justify-content:center}
+.signin form{text-align:left}
+.signin ul{list-style:none;margin:20px 0 0;padding:16px 0 0;border-top:1px solid var(--line);display:grid;gap:14px;text-align:left}
+.signin li{display:flex;gap:12px}.signin li>span{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:8px;background:var(--tint);color:var(--ink)}
+.signin li p{margin:2px 0 0;font-size:.88rem;color:var(--muted)}

@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import type { TempTurn } from "@/lib/brain/chats";
 import { Mark } from "./Art";
+import { Icon } from "./Icon";
 
 /** What was said in a temporary chat. It lives only in this open page. */
 function Temporary({ turns }: { turns: TempTurn[] }) {
@@ -86,8 +87,8 @@ export function Composer({ chat, suggestions, count, start, children }: { chat: 
             }} />
         </div>
         <div className="tools">
-          <label className="attach" title="Attach photos or videos">+<input id="chat-files" ref={picker} type="file" multiple accept="image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm" onChange={(e) => setFiles(Array.from(e.target.files ?? []).slice(0, 4))} /></label>
-          <button type="button" className="send" onClick={() => void send()} disabled={busy || (!text.trim() && !files.length)}>{busy ? "…" : "Send"}</button>
+          <label className="attach" title="Attach photos or videos"><Icon name="clip" size={20} /><input id="chat-files" ref={picker} type="file" multiple accept="image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm" onChange={(e) => setFiles(Array.from(e.target.files ?? []).slice(0, 4))} /></label>
+          <button type="button" className="send" onClick={() => void send()} disabled={busy || (!text.trim() && !files.length)}>{busy ? "…" : <><Icon name="send" />Send</>}</button>
         </div>
       </div>
       <p className="hint" aria-live="polite">{error || (guess ? "Press Tab to complete" : "Enter sends · Shift+Enter for a new line · Photos you ask about are sent to Google")}</p>

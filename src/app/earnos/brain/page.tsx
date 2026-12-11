@@ -9,6 +9,7 @@ import { ActionForm } from "@/components/ActionForm";
 import { Composer } from "@/components/Composer";
 import { OppCard } from "@/components/ui";
 import { Mark } from "@/components/Art";
+import { Icon } from "@/components/Icon";
 import { listChats } from "@/lib/brain/chats";
 import { publishItem, publishPost } from "../work-actions";
 export const dynamic = "force-dynamic";
@@ -38,15 +39,15 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
       <input type="checkbox" id="chat-toggle" className="chat-toggle" key={`t${current}`} />
       <label htmlFor="chat-toggle" className="chat-toggle-label">Chats</label>
       <aside className="chat-side" aria-label="Chats">
-        <Link href="/earnos/brain?chat=new" className="btn">New chat</Link>
-        <Link href="/earnos/brain?chat=temp" className="extra" aria-current={current === "temp" ? "page" : undefined}>Temporary chat</Link>
+        <Link href="/earnos/brain?chat=new" className="btn"><Icon name="plus" />New chat</Link>
+        <Link href="/earnos/brain?chat=temp" className="extra" aria-current={current === "temp" ? "page" : undefined}><Icon name="ghost" />Temporary chat</Link>
         <h2>Your chats</h2>
         <ul className="chat-list">
-          {chats.map((x) => <li key={x.id}><Link href={`/earnos/brain?chat=${x.id}`} aria-current={current === String(x.id) ? "page" : undefined} title={x.title}>{x.title}</Link></li>)}
+          {chats.map((x) => <li key={x.id}><Link href={`/earnos/brain?chat=${x.id}`} aria-current={current === String(x.id) ? "page" : undefined} title={x.title}><Icon name="chat" />{x.title}</Link></li>)}
           {chats.length === 0 && <li className="meta">No chats yet.</li>}
         </ul>
-        {routines && <Link href="/earnos/brain?chat=-1" className="extra" aria-current={current === "-1" ? "page" : undefined}>Daily routines</Link>}
-        <Link href="/earnos/connectors" className="extra">Connectors</Link>
+        {routines && <Link href="/earnos/brain?chat=-1" className="extra" aria-current={current === "-1" ? "page" : undefined}><Icon name="clock" />Daily routines</Link>}
+        <Link href="/earnos/connectors" className="extra"><Icon name="globe" />Connectors</Link>
       </aside>
     <div className="chat">
       {current === "temp" && <p className="temp-note">Temporary chat: nothing said here is kept in your chat list. Things you ask for, like saving leads or writing a draft, still happen.</p>}

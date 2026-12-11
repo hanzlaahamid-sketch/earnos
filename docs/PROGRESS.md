@@ -59,3 +59,4 @@ Owner approvals needed: Supabase project, deployment, any paid service, outreach
 - 2026-12-11: Google Cloud project EarnOS (fine-elf-517414-g5): web client ID created and published; GOOGLE_CLIENT_ID and OWNER_EMAIL set on Vercel and in .env.local.
 - 2026-12-11: Brain has a chat list sidebar and temporary chats (rows are deleted before anything is saved). Skyline and announcement are hidden on the chat page.
 - 2026-12-11: owner wants the Brain page serious: square corners, neutral colours, flat sidebar.
+- 2026-12-11: Brain page keeps the website colours (square shapes stay); icons on sign-in/out and chat actions; sign-in page explains owner vs visitor.
