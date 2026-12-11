@@ -13,7 +13,23 @@ const LOOKS = [["Illustration", "detailed illustration, vivid colours, sharp foc
 
 interface Made { id: string; src: string; prompt: string }
 
-export function ImageMaker({ start }: { start: string }) {
+/** The fast model only draws squares, so other shapes are cut from the middle. */
+function crop(src: string, width: number, height: number) {
+  return new Promise<string>((resolve, reject) => {
+    const img = new window.Image();
+    img.onload = () => {
+      const scale = Math.max(width / height, 1), w = Math.round(img.width * (width / height) / scale), h = Math.round(img.height / scale);
+      const canvas = document.createElement("canvas");
+      canvas.width = w; canvas.height = h;
+      canvas.getContext("2d")!.drawImage(img, (img.width - w) / 2, (img.height - h) / 2, w, h, 0, 0, w, h);
+      resolve(canvas.toDataURL("image/jpeg", 0.92));
+    };
+    img.onerror = () => reject(new Error("The picture could not be read."));
+    img.src = src;
+  });
+}
+
+export function ImageMaker({ start, fast }: { start: string; fast: boolean }) {
   const [prompt, setPrompt] = useState(start);
   const [shape, setShape] = useState(0);
   const [look, setLook] = useState(0);
@@ -38,6 +54,19 @@ export function ImageMaker({ start }: { start: string }) {
     if (!text || busy) return;
     setError(""); setStatus("Sending your description…");
     const [, width, height] = SHAPES[shape];
+    if (fast) {
+      setStatus("Drawing…");
+      try {
+        const r = await fetch("/api/image", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ prompt: `${text}, ${LOOKS[look][1]}` }) });
+        const out = (await r.json()) as { image?: string; message?: string };
+        if (!out.image) throw new Error(out.message || "That did not work.");
+        const src = await crop(`data:image/jpeg;base64,${out.image}`, width, height);
+        setMade((old) => [{ id: crypto.randomUUID(), src, prompt: text }, ...old].slice(0, 8));
+        setShown(0);
+      } catch (e) { setError((e as Error).message); }
+      setStatus("");
+      return;
+    }
     try {
       const sent = (await (await fetch(`${API}/async`, { method: "POST", headers: HEADERS, body: JSON.stringify({
         prompt: `${text}, ${LOOKS[look][1]}`, models: ["Dreamshaper", "Deliberate", "Juggernaut XL"], nsfw: false, censor_nsfw: true, r2: false,
@@ -73,7 +102,7 @@ export function ImageMaker({ start }: { start: string }) {
         <label htmlFor="look">Style</label>
         <select id="look" value={look} onChange={(e) => setLook(Number(e.target.value))}>{LOOKS.map(([label], i) => <option key={label} value={i}>{label}</option>)}</select>
         {busy ? <button type="button" className="ghost go" onClick={cancel}>Cancel</button> : <button className="go" disabled={!prompt.trim()}><Icon name="image" />Generate</button>}
-        <p className="fine">Free, no daily limit. Usually 30 seconds to 3 minutes, longer when busy. Your description goes to AI Horde and is processed on volunteers&apos; computers, so leave out anything private.</p>
+        <p className="fine">{fast ? "A few seconds each, up to 50 a day, on your Cloudflare free allowance. Your description goes to Cloudflare." : "Free, no daily limit. Usually 30 seconds to 3 minutes, longer when busy. Your description goes to AI Horde and is processed on volunteers' computers, so leave out anything private."}</p>
       </form>
       <section className="studio-canvas" aria-live="polite">
         <div className="frame" style={current && !busy ? undefined : { aspectRatio: `${width}/${height}` }}>
@@ -83,7 +112,7 @@ export function ImageMaker({ start }: { start: string }) {
             : <p><Icon name="image" size={34} /><br />Your picture appears here</p>}
         </div>
         {error && <p role="alert" className="msg bad">{error}</p>}
-        {current && !busy && <div className="made-bar"><span className="meta">{current.prompt}</span><a className="btn" href={current.src} download={`earnos-${current.id.slice(0, 8)}.webp`}>Download</a></div>}
+        {current && !busy && <div className="made-bar"><span className="meta">{current.prompt}</span><a className="btn" href={current.src} download={`earnos-${current.id.slice(0, 8)}.${current.src.startsWith("data:image/jpeg") ? "jpg" : "webp"}`}>Download</a></div>}
         {made.length > 1 && <div className="strip">{made.map((m, i) => (
           <button key={m.id} type="button" aria-label={`Show: ${m.prompt}`} aria-pressed={i === shown} onClick={() => setShown(i)}>
             {/* eslint-disable-next-line @next/next/no-img-element -- a picture held in this browser */}

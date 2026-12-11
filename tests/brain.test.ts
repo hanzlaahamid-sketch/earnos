@@ -293,3 +293,16 @@ describe("picture orders", () => {
     expect(understand("find free pictures of mosques").tool).toBe("find_content");
   });
 });
+
+import { makePicture, fastPictures } from "@/lib/cloudflare-image";
+describe("fast pictures", () => {
+  const env = { CF_ACCOUNT_ID: "a".repeat(32), CF_API_TOKEN: "test" } as unknown as NodeJS.ProcessEnv;
+  const answer = (status: number, body: object) => (async () => new Response(JSON.stringify(body), { status })) as unknown as typeof fetch;
+  it("is off until both settings exist, and explains refusals", async () => {
+    expect(fastPictures({} as NodeJS.ProcessEnv)).toBe(false);
+    expect(fastPictures(env)).toBe(true);
+    expect(await makePicture("a door", env, answer(200, { result: { image: "abc" } }))).toBe("abc");
+    await expect(makePicture("a door", env, answer(429, {}))).rejects.toThrow("used up");
+    await expect(makePicture("a door", { ...env, CF_ACCOUNT_ID: "../x" }, answer(200, {}))).rejects.toThrow("32");
+  });
+});

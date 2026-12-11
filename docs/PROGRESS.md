@@ -64,3 +64,4 @@ Owner approvals needed: Supabase project, deployment, any paid service, outreach
 - 2026-12-11: AI requests are hedged across three flash-lite models. When the AI cannot answer, only short obvious orders run; sentences are never keyword-guessed.
 - 2026-12-11: Think harder switch (gemini-flash-latest), better answer instructions, Image maker at /earnos/images (Pollinations, from the browser, about 1 per 45 s).
 - 2026-12-11: Pollinations refused every request, replaced with AI Horde (free, queued). Gemini image models need a paid plan. Image maker redesigned.
+- 2026-12-11: optional fast pictures via Cloudflare Workers AI (CF_ACCOUNT_ID, CF_API_TOKEN, cap 50 a day); owner runs scripts/send-cloudflare.mjs. Not yet tried against Cloudflare. Falls back to AI Horde when unset.
