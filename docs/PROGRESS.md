@@ -62,3 +62,4 @@ Owner approvals needed: Supabase project, deployment, any paid service, outreach
 - 2026-12-11: Brain page keeps the website colours (square shapes stay); icons on sign-in/out and chat actions; sign-in page explains owner vs visitor.
 - 2026-12-11: faster replies. One AI call instead of two, 4 s retry on a hang, answer shown before the online save runs.
 - 2026-12-11: AI requests are hedged across three flash-lite models. When the AI cannot answer, only short obvious orders run; sentences are never keyword-guessed.
+- 2026-12-11: Think harder switch (gemini-flash-latest), better answer instructions, Image maker at /earnos/images (Pollinations, from the browser, about 1 per 45 s).

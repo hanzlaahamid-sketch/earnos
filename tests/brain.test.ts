@@ -285,3 +285,11 @@ describe("never guessing", () => {
     expect(calls).toBe(2);
   }, 10_000);
 });
+
+describe("picture orders", () => {
+  it("tells making a new picture apart from finding one", () => {
+    expect(understand("draw a painted truck art flower")).toMatchObject({ tool: "image", query: "a painted truck art flower" });
+    expect(understand("generate an image of a blue door")).toMatchObject({ tool: "image", query: "a blue door" });
+    expect(understand("find free pictures of mosques").tool).toBe("find_content");
+  });
+});

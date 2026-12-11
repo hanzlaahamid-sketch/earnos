@@ -30,6 +30,7 @@ export function Composer({ chat, suggestions, count, start, children }: { chat: 
   const [sent, setSent] = useState<string | null>(null);
   const [temp, setTemp] = useState<TempTurn[]>([]);
   const [fresh, setFresh] = useState<TempTurn[]>([]);
+  const [deep, setDeep] = useState(false);
   const [error, setError] = useState("");
   const [, startRefresh] = useTransition();
   const list = useRef<HTMLDivElement>(null);
@@ -52,6 +53,7 @@ export function Composer({ chat, suggestions, count, start, children }: { chat: 
     const fd = new FormData();
     fd.set("message", message);
     fd.set("chat", chat);
+    if (deep) fd.set("deep", "1");
     if (chat === "temp") fd.set("history", JSON.stringify(temp.slice(-6).map(({ command, reply }) => ({ command, reply }))));
     files.forEach((f) => fd.append("files", f));
     setError(""); setSent(message || `${files.length} file${files.length > 1 ? "s" : ""}`); setText("");
@@ -95,6 +97,7 @@ export function Composer({ chat, suggestions, count, start, children }: { chat: 
         </div>
         <div className="tools">
           <label className="attach" title="Attach photos or videos"><Icon name="clip" size={20} /><input id="chat-files" ref={picker} type="file" multiple accept="image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm" onChange={(e) => setFiles(Array.from(e.target.files ?? []).slice(0, 4))} /></label>
+          <button type="button" className="deep" aria-pressed={deep} onClick={() => setDeep(!deep)} title="Slower, with a stronger model"><Icon name="bulb" size={18} />Think harder</button>
           <button type="button" className="send" onClick={() => void send()} disabled={busy || (!text.trim() && !files.length)}>{busy ? "…" : <><Icon name="send" />Send</>}</button>
         </div>
       </div>

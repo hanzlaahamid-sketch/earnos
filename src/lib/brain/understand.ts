@@ -1,7 +1,7 @@
 import { FIELDS, type FieldId } from "../sources/osm.ts";
 
 /** What the brain is able to do. Nothing here sends a message, publishes or deletes your records. */
-export const TOOLS = ["find_jobs", "find_leads", "find_content", "tenders", "traffic", "today", "save_leads", "draft", "remind", "money", "routine_add", "routine_list", "routine_stop", "check_ai", "remember", "recall", "forget", "write_post", "bid", "status", "set", "theme", "publish_post", "write_blog", "site", "list_posts", "unpublish_post", "delete_post", "review", "upload", "share", "connectors", "help"] as const;
+export const TOOLS = ["find_jobs", "find_leads", "find_content", "tenders", "traffic", "today", "save_leads", "draft", "remind", "money", "routine_add", "routine_list", "routine_stop", "check_ai", "remember", "recall", "forget", "write_post", "bid", "status", "set", "theme", "publish_post", "write_blog", "site", "list_posts", "unpublish_post", "delete_post", "review", "upload", "share", "connectors", "image", "help"] as const;
 export type Tool = (typeof TOOLS)[number];
 export interface Intent { tool: Tool; query: string; field?: FieldId; city?: string; amount?: number; kind?: "received" | "expected" | "cost"; date?: string; id?: number }
 
@@ -50,6 +50,9 @@ export function understand(command: string, now = new Date()): Intent {
   if (words) return { tool: "site", query: /announce|banner/i.test(words[1]) ? "announcement" : /sub|tag/i.test(words[1]) ? "subtitle" : "title", city: words[2].slice(0, 200) };
   if (/^(?:remove|clear|turn off) (?:the )?(?:announcement|banner)$/.test(t)) return { tool: "site", query: "announcement", city: "" };
   if (/\b(?:features?|defects?|bugs?|weaknesses|limitations|improvements?)\b|what can (?:you|this|it|the (?:app|website|site)) do|review (?:my |the |this )?(?:app|website|site)|how can (?:i|we) improve/.test(t) && !/^(?:write|draft|make|create)\b/.test(t)) return { tool: "review", query: command.trim().slice(0, 200) };
+  // a new picture made by AI, as opposed to finding or uploading an existing one
+  const draw = /^(?:please )?(?:(?:generate|create|make|design) (?:me )?(?:a |an )?(?:ai )?(?:image|picture|photo|art|logo|poster|illustration)(?: of| for| showing)?|draw(?: me)?) (.+)$/i.exec(raw);
+  if (draw) return { tool: "image", query: draw[1].slice(0, 300) };
   // "upload photos of minarets" means find free ones; "can you upload a video" means attach your own.
   if (/\b(?:upload|attach)\b|\bpost (?:a |my |some |the )?(?:photos?|pictures?|videos?|images?|pics?)\b/.test(t) && /\b(?:photos?|pictures?|videos?|images?|pics?|clips?|files?|it|this)\b/.test(t)) {
     const video = /\b(?:videos?|clips?)\b/.test(t);
@@ -105,7 +108,7 @@ export function understand(command: string, now = new Date()): Intent {
 }
 
 /** Short and starting like an order. Only these are carried out when the AI cannot be reached. */
-export const plainOrder = (command: string) => command.trim().split(/\s+/).length <= 12 && /^(?:please )?(?:find|show|get|search|list|write|draft|make|create|remind|check|add|save|use|hide|unpublish|publish|delete|remove|change|set|undo|remember|forget|keep|every|stop|turn|share|post|upload|what should i do|what do you remember|i (?:received|spent|expect|offer)|my name is|my country is)\b/i.test(command.trim());
+export const plainOrder = (command: string) => command.trim().split(/\s+/).length <= 12 && /^(?:please )?(?:find|show|get|search|list|draw|generate|design|write|draft|make|create|remind|check|add|save|use|hide|unpublish|publish|delete|remove|change|set|undo|remember|forget|keep|every|stop|turn|share|post|upload|what should i do|what do you remember|i (?:received|spent|expect|offer)|my name is|my country is)\b/i.test(command.trim());
 
 /** "find dentists in Lahore and add them to my call list" is two steps. At most four. */
 export const steps = (command: string) => command.split(/\s*(?:;|\bthen\b|\band (?=(?:add|save) (?:them|these|those)\b|(?:write|draft) |remind ))\s*/i).map((s) => s.trim()).filter(Boolean).slice(0, 4);

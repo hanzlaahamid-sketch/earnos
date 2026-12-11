@@ -23,7 +23,7 @@ import type { Place } from "../geo/place";
 
 export interface Reply { text: string; lines?: string[]; links?: { label: string; href: string }[]; pictures?: number[]; records?: number[]; theme?: string; draft?: number; media?: string[]; pick?: boolean; found?: { field: string; city: string; list: Business[] } }
 
-const PHRASES = ["find <words> jobs", "find <dentists|clinics|restaurants|schools|hotels|salons|gyms|real estate|construction|shops|car workshops|law firms> in <city>", "add them to my call list", "write messages to my new leads", "remind me to call <name> tomorrow", "I received <amount> from <who>", "I spent <amount> on <what>", "show <words> tenders", "find free pictures of <thing>", "make ways to bring traffic", "what should I do today", "every morning find <words> jobs", "show routines", "stop routine <number>", "remember that <fact about me>", "what do you remember", "write a post about <topic>", "write bids for those jobs", "write a bid for <words> job", "check everything", "my name is <name>", "I offer <service>", "use <night|day|sunset|dawn|auto> theme", "turn <on|off> automatic checking", "only keep <words> jobs", "write a blog about <topic>", "change headline to <words>", "change subtitle to <words>", "change announcement to <words>", "remove announcement", "hide <ticker|closing soon|cities|how it works|photo|doodle> section", "show <ticker|closing soon|cities|how it works|photo|doodle> section", "change accent colour to <purple|green|red|blue|orange|pink|teal|default>", "undo website change", "show my posts", "unpublish post <number>", "review the website features and defects", "upload a photo", "upload a video", "show connectors"];
+const PHRASES = ["find <words> jobs", "find <dentists|clinics|restaurants|schools|hotels|salons|gyms|real estate|construction|shops|car workshops|law firms> in <city>", "add them to my call list", "write messages to my new leads", "remind me to call <name> tomorrow", "I received <amount> from <who>", "I spent <amount> on <what>", "show <words> tenders", "find free pictures of <thing>", "make ways to bring traffic", "what should I do today", "every morning find <words> jobs", "show routines", "stop routine <number>", "remember that <fact about me>", "what do you remember", "write a post about <topic>", "write bids for those jobs", "write a bid for <words> job", "check everything", "my name is <name>", "I offer <service>", "use <night|day|sunset|dawn|auto> theme", "turn <on|off> automatic checking", "only keep <words> jobs", "write a blog about <topic>", "change headline to <words>", "change subtitle to <words>", "change announcement to <words>", "remove announcement", "hide <ticker|closing soon|cities|how it works|photo|doodle> section", "show <ticker|closing soon|cities|how it works|photo|doodle> section", "change accent colour to <purple|green|red|blue|orange|pink|teal|default>", "undo website change", "show my posts", "unpublish post <number>", "review the website features and defects", "upload a photo", "upload a video", "show connectors", "draw <description of a new picture>"];
 
 /** Earlier free chat, so follow-up questions make sense. Search results are never included. */
 const chatHistory = (chat: number) => (getDb().prepare("SELECT command, reply FROM brain_log WHERE tool='chat' AND chat_id=? ORDER BY id DESC LIMIT 4").all(chat) as { command: string; reply: string }[])
@@ -37,18 +37,18 @@ function background() {
 }
 
 /** Splits the command into steps. With an AI, free wording is first rewritten into known phrases. */
-async function think(command: string, chat: number): Promise<{ list: string[]; answer?: string }> {
+async function think(command: string, chat: number, deep = false): Promise<{ list: string[]; answer?: string }> {
   const plain = steps(command);
   // Orders about money, reminders and routines are read on this computer only; they never go to an AI.
-  const local = ["money", "remind", "routine_add", "routine_list", "routine_stop", "check_ai", "today", "save_leads", "draft", "remember", "recall", "forget", "write_post", "status", "set", "theme", "upload", "share", "connectors", "publish_post", "write_blog", "site", "list_posts", "unpublish_post", "delete_post"];
+  const local = ["image", "money", "remind", "routine_add", "routine_list", "routine_stop", "check_ai", "today", "save_leads", "draft", "remember", "recall", "forget", "write_post", "status", "set", "theme", "upload", "share", "connectors", "publish_post", "write_blog", "site", "list_posts", "unpublish_post", "delete_post"];
   if (plain.every((x) => local.includes(understand(x).tool))) return { list: plain };
   // Without a clear AI reading, only an obvious order is acted on. A sentence is never guessed at.
   const unsure = (sorry: string) => (plain.every((x) => plainOrder(x) && understand(x).tool !== "help") ? { list: plain, answer: sorry } : { list: [], answer: sorry });
   if (aiName()) {
     try {
       const prompt = `You operate a work-finding app. Rewrite the owner's request as steps, each using exactly one of these phrasings: ${PHRASES.join(" | ")}. For job searches <words> is 1 or 2 plain words naming the skill (for "I make company logos, hunt me some gigs" write "find logo jobs"). The owner may use slang, short forms, typos, Urdu or Hindi written in English letters, or any mix: work out what they mean (\"koi logo ka kaam dhundo yaar\" means find logo jobs; \"aaj kya karun\" means what should I do today). Always write the steps in English phrasings. Include only what the owner asked for. Use the background and the earlier requests to fill gaps such as the skill or city, for words like "more" or "same".
-      ${background()}Earlier requests: ${JSON.stringify(recentRequests(getDb()))}. Reply as JSON {"steps":["..."],"answer":""}. If the request is a question, small talk, or none apply, reply {"steps":[],"answer":"..."} where answer follows these rules: Answer briefly and honestly, in plain words, for someone trying to earn money from freelance work and local clients. Do not invent facts, prices or listings. Reply in the same language and tone the owner used, slang is fine. You cannot browse, send messages or submit bids, so never claim you did. The owner CAN upload their own photos and videos here: they press +, attach, type "post this" and press Send. This website has exactly these features: ${JSON.stringify(FEATURES)} and these limits: ${JSON.stringify(LIMITS)}; never invent others. ${background()}Earlier conversation: ${JSON.stringify(chatHistory(chat))}. Request: ${JSON.stringify(command)}`;
-      const raw = JSON.parse(await askAi(prompt, true)) as { answer?: unknown };
+      ${background()}Earlier requests: ${JSON.stringify(recentRequests(getDb()))}. Reply as JSON {"steps":["..."],"answer":""}. If the request is a question, small talk, or none apply, reply {"steps":[],"answer":"..."} where answer follows these rules: You are Brain, a sharp, practical work partner for someone earning money from freelance work, tenders and local clients. Today is ${todayPKT(new Date())}. Think it through first, then give the most useful answer: concrete next steps for their situation, in plain words, under 150 words, numbered when there are steps, and one follow-up question only if you truly need it. Do not invent facts, prices or listings. Write in English unless the owner themselves wrote in Urdu or Hindi. You cannot browse, send messages or submit bids, so never claim you did. The owner CAN upload their own photos and videos here: they press +, attach, type "post this" and press Send. This website has exactly these features: ${JSON.stringify(FEATURES)} and these limits: ${JSON.stringify(LIMITS)}; never invent others. ${background()}Earlier conversation: ${JSON.stringify(chatHistory(chat))}. Request: ${JSON.stringify(command)}`;
+      const raw = JSON.parse(await askAi(prompt, true, process.env, fetch, [], deep)) as { answer?: unknown };
       const list = acceptSteps(raw);
       if (list.length) return { list };
       const said = typeof raw.answer === "string" ? raw.answer.trim() : "";
@@ -164,6 +164,7 @@ async function act(d: DatabaseSync, i: Intent, place: Place | null, found: Reply
     const label = ({ myName: "your name", offer: "what you offer", country: "your country", autoRefresh: "automatic checking", keywords: "the job words to keep" } as Record<string, string>)[i.query];
     return { text: `Set ${label} to “${i.city}”.`, links: [{ label: "Settings", href: "/earnos/settings" }] };
   }
+  if (i.tool === "image") return { text: `Opening the image maker for “${i.query}”.`, links: [{ label: "Make this picture", href: `/earnos/images?prompt=${encodeURIComponent(i.query)}` }] };
   if (i.tool === "theme") return { text: `Switched the colours to ${i.query === "auto" ? "follow the sun" : i.query}.`, theme: i.query };
   if (i.tool === "publish_post") {
     const waiting = listPosts(d, true).filter((p) => p.draft === 1);
@@ -262,9 +263,9 @@ async function act(d: DatabaseSync, i: Intent, place: Place | null, found: Reply
 }
 
 /** One command in; one reply per step. Every command and reply is kept. */
-export async function runBrain(command: string, place: Place | null, chat = 0): Promise<string | undefined> {
+export async function runBrain(command: string, place: Place | null, chat = 0, deep = false): Promise<string | undefined> {
   const d = getDb();
-  const { list, answer } = await think(command, chat);
+  const { list, answer } = await think(command, chat, deep);
   const log = (said: string, tool: string, reply: Reply) => d.prepare("INSERT INTO brain_log(at,command,tool,reply,chat_id) VALUES(?,?,?,?,?)").run(new Date().toISOString(), said, tool, JSON.stringify(reply), chat);
   if (answer && !list.length) { log(command, "chat", { text: answer }); return; }
   const done: { said: string; tool: string; reply: Reply }[] = [];

@@ -40,7 +40,7 @@ export async function POST(request: Request) {
       }
       await runBrainWithFiles(message, files, chat);
     } else {
-      const theme = await runBrain(message, await getPlace(), chat);
+      const theme = await runBrain(message, await getPlace(), chat, fd.get("deep") === "1");
       if (theme) (await cookies()).set("theme", theme, { path: "/", maxAge: 31_536_000, sameSite: "lax" });
     }
     const turns = turnsAfter(chat, mark);

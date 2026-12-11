@@ -35,3 +35,9 @@ body:has(.chat) .chat-side .btn .icon{color:inherit}
 .signin li p{margin:2px 0 0;font-size:.88rem;color:var(--muted)}
 /* without this the browser paints a white box behind Google's button in dark mode */
 .signin iframe{color-scheme:light}
+
+.tools .deep{margin-left:auto;display:inline-flex;align-items:center;gap:6px;background:transparent;color:var(--muted);border:1px solid var(--line);font-weight:500;font-size:.88rem}
+.tools .deep[aria-pressed=true]{background:var(--tint);color:var(--ink);border-color:var(--brand)}
+.tools .deep~.send{margin-left:0}
+.maker textarea{width:100%;margin-bottom:10px}.maker .act{margin-left:auto;display:inline-flex;align-items:center;gap:8px}
+.made{margin:16px 0 0}.made img{display:block;max-width:100%;max-height:70vh;margin:0 auto 12px;border-radius:8px}
