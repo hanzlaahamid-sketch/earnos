@@ -1,11 +1,12 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+import os from "node:os";
 
 /** Pictures and videos the owner uploads, kept as files next to the database (not inside it). */
 export const MAX_PICTURE_BYTES = 8_000_000;
 export const MAX_VIDEO_BYTES = 100_000_000;
-export const uploadDir = () => path.join(path.dirname(process.env.HUB_DB_PATH || path.join(process.cwd(), "data", "hub.db")), "uploads");
+export const uploadDir = () => process.env.VERCEL ? path.join(os.tmpdir(), "earnos-uploads") : path.join(path.dirname(process.env.HUB_DB_PATH || path.join(process.cwd(), "data", "hub.db")), "uploads");
 export const TYPES = { jpg: "image/jpeg", png: "image/png", gif: "image/gif", webp: "image/webp", mp4: "video/mp4", webm: "video/webm" } as const;
 export const NAME = /^[0-9a-f-]{36}\.(jpg|png|gif|webp|mp4|webm)$/;
 

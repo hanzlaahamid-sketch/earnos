@@ -7,8 +7,10 @@ import "./theme.css";
 import "./identity.css";
 import "./culture.css";
 import "./vivid.css";
+import "./night.css";
 import { Bricolage_Grotesque, Instrument_Sans, Rozha_One } from "next/font/google";
 import { Nav } from "@/components/Nav";
+import { load } from "@/lib/sync";
 import { Footer } from "@/components/Footer";
 import { isOwner, authConfigured } from "@/lib/auth";
 
@@ -22,6 +24,7 @@ export const metadata: Metadata = {
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  await load(30_000);
   const owner = await isOwner();
   const theme = (await cookies()).get("theme")?.value;
   const { announcement } = getSite(getDb());

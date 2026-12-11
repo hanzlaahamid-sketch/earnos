@@ -2,15 +2,17 @@ import Link from "next/link";
 import { Noto_Nastaliq_Urdu } from "next/font/google";
 import { Icon, type IconName } from "./Icon";
 import { Mark } from "./Art";
+import { Skyline, type City } from "./Skyline";
 
 const urdu = Noto_Nastaliq_Urdu({ subsets: ["arabic"], weight: "700", preload: false });
 
 export interface Stop { href: string; title: string; note: string; icon: IconName; shape: "stamp" | "ticket" | "plate" | "book" }
 
 /** The Rozgaar Atlas: a map of the ways to earn here. Each stop is drawn as the real object it stands for. */
-export function Atlas({ title, sub, stops }: { title: string; sub: string; stops: Stop[] }) {
+export function Atlas({ title, sub, stops, city }: { title: string; sub: string; stops: Stop[]; city: City }) {
   return (
     <section className="atlas" aria-labelledby="atlas-title">
+      <div className="atlas-city" aria-hidden="true"><Skyline city={city} /><Skyline city={city} /><Skyline city={city} /></div>
       <p className={`urdu ${urdu.className}`} lang="ur" dir="rtl">روزگار</p>
       <h1 id="atlas-title">{title}</h1>
       <p className="atlas-sub">{sub}</p>

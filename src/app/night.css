@@ -1,0 +1,43 @@
+/* Night is properly dark: deep gradients, city silhouettes, soft light only where something should glow. Loaded last. */
+.skyline{display:none}
+html[data-phase=night]{color-scheme:dark;
+  --bg:#0a0b16;--surface:#14162a;--ink:#ecebfa;--muted:#a3a2c3;--line:#2a2d4a;--brand:#ffc247;--brand-ink:#17130f;--field:#0f1122;--tint:#1e2140;--glow:0 10px 30px rgb(0 0 0/.4);
+  --c1:#7b3fd1;--c2:#0e8a8f;--c3:#c2356f;--c4:#3d58d6;--on:#fff;--petal-a:#ffc247;--petal-b:#fff1cf;--petal-c:#231c5c;--heart:#f4f2ff;--mark-a:#ffc247;--mark-b:#7b3fd1;--mark-c:#f4f2ff;
+  --wash:radial-gradient(70% 45% at 12% 0%,#2a1b5e 0,transparent 70%),radial-gradient(60% 45% at 100% 5%,#0b3552 0,transparent 70%),radial-gradient(70% 55% at 80% 100%,#4a1640 0,transparent 70%),linear-gradient(#070812,#0c0e1d 60%,#0a0b16);
+  --sky:linear-gradient(#0c1030,#231650 62%,#4a1f4f);--sky-ink:#f4f2ff}
+html[data-phase=night] .skyline{display:block;width:100%}
+html[data-phase=night] .skyline .towers{fill:#05060e}
+html[data-phase=night] .skyline .arch{fill:#2b2360;stroke:#2b2360}
+html[data-phase=night] .skyline .lit{fill:#ffcf6b;opacity:.85}
+
+/* the city stands along the foot of the home map */
+.atlas-city{display:none}
+html[data-phase=night] .atlas-city{display:grid;grid-template-columns:repeat(3,1fr);position:absolute;left:0;right:0;bottom:0;z-index:-1}
+html[data-phase=night] .atlas-city .skyline{height:130px}
+.atlas-city .skyline:nth-child(2){transform:scaleX(-1)}
+html[data-phase=night] .atlas{padding-bottom:112px}
+@media (max-width:700px){html[data-phase=night] .atlas-city{grid-template-columns:1fr}.atlas-city .skyline:nth-child(n+2){display:none!important}}
+html[data-phase=night] .atlas{background:linear-gradient(#0d1033,#201448 55%,#43194a);border-color:#33305c}
+html[data-phase=night] .atlas::before{opacity:.05}
+html[data-phase=night] .atlas h1{text-shadow:0 2px 24px rgb(10 8 40/.8)}
+.skylines{display:none}
+html[data-phase=night] .skylines{display:grid;grid-template-columns:repeat(3,1fr);height:150px;background:linear-gradient(transparent,#231650);margin-bottom:-1px}
+html[data-phase=night] .skylines .skyline{height:150px}
+@media (max-width:700px){html[data-phase=night] .skylines{grid-template-columns:1fr}.skylines .skyline:nth-child(n+2){display:none!important}}
+
+html[data-phase=night] footer.foot{background:linear-gradient(#0d0b26,#07060f);margin-top:0}
+html[data-phase=night] footer.foot .paint{opacity:.55;height:18px}
+html[data-phase=night] footer.foot::before{opacity:.5}
+
+/* anything that was tinted with white gets a dark tint instead */
+html[data-phase=night] .browse a{background:linear-gradient(150deg,color-mix(in srgb,var(--tone) 38%,#14162a),#101224 75%);border-color:color-mix(in srgb,var(--tone) 45%,#14162a)}
+html[data-phase=night] .browse b{color:color-mix(in srgb,var(--tone) 45%,#fff)}
+html[data-phase=night] .ticker b,html[data-phase=night] .urdu,html[data-phase=night] .doodle em{color:var(--petal-a)}
+html[data-phase=night] .stop.stamp,html[data-phase=night] .ticket.k-contract::after{color:var(--petal-a);border-color:var(--petal-a)}
+html[data-phase=night] .b-ok{background:#12372c;border-color:#2c7a5c;color:#8ff0c4}
+html[data-phase=night] .b-bad{background:#40161f;border-color:#8a3345;color:#ffb3c0}
+html[data-phase=night] .b-warn{background:#3d2c0c;border-color:#8a6720;color:#ffd98a}
+html[data-phase=night] .msg{color:#8ff0c4}html[data-phase=night] .msg.bad{color:#ffb3c0}
+html[data-phase=night] .notice{border-color:var(--line)}
+html[data-phase=night] .bubble.out{background:var(--tint)}
+html[data-phase=night] .photo{filter:brightness(.55) saturate(.8)}

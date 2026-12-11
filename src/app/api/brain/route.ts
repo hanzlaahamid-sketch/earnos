@@ -1,10 +1,12 @@
 import { cookies } from "next/headers";
+import { save } from "@/lib/sync";
 import { revalidatePath } from "next/cache";
 import { isOwner } from "@/lib/auth";
 import { getPlace } from "@/lib/place";
 import { runBrain, runBrainWithFiles } from "@/lib/brain/run";
 import { saveUpload, kindOf, TYPES, MAX_PICTURE_BYTES, MAX_VIDEO_BYTES } from "@/lib/uploads";
 
+export const maxDuration = 120;
 const reply = (ok: boolean, message: string, status = ok ? 200 : 400) => Response.json({ ok, message }, { status });
 
 /** One chat message, with optional photos or videos. Owner only, and only from this site's own pages. */
@@ -32,6 +34,7 @@ export async function POST(request: Request) {
       const theme = await runBrain(message, await getPlace());
       if (theme) (await cookies()).set("theme", theme, { path: "/", maxAge: 31_536_000, sameSite: "lax" });
     }
+    await save();
     revalidatePath("/", "layout");
     return reply(true, "Done");
   } catch (e) {

@@ -2,10 +2,12 @@ import "server-only";
 import crypto from "node:crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { sessionSecret } from "./secret";
+import { load } from "./sync";
 
 const COOKIE = "earnos_session";
 const TTL_MS = 8 * 3600_000;
-const secret = () => process.env.EARNOS_SESSION_SECRET ?? "";
+const secret = () => sessionSecret();
 export const authConfigured = () => !!process.env.EARNOS_ADMIN_PASSWORD && secret().length >= 32;
 
 const sign = (payload: string) => crypto.createHmac("sha256", secret()).update(payload).digest("base64url");
@@ -28,7 +30,9 @@ export async function isOwner(): Promise<boolean> {
   if (!authConfigured()) return false;
   const v = (await cookies()).get(COOKIE)?.value; if (!v) return false;
   const [who, exp, sig] = v.split(".");
-  return who === "owner" && Number(exp) > Date.now() && !!sig && safeEq(sig, sign(`${who}.${exp}`));
+  const ok = who === "owner" && Number(exp) > Date.now() && !!sig && safeEq(sig, sign(`${who}.${exp}`));
+  if (ok) await load();
+  return ok;
 }
 /** Call at the top of every private page and server action — the proxy is a convenience, not the security boundary. */
 export async function requireOwner() { if (!(await isOwner())) redirect("/earnos/login"); }

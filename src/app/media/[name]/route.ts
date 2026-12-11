@@ -2,12 +2,13 @@ import fs from "node:fs";
 import path from "node:path";
 import { Readable } from "node:stream";
 import { NAME, TYPES, uploadDir } from "@/lib/uploads";
+import { fetchUpload } from "@/lib/cloud";
 
 /** Serves uploaded files. Byte ranges are supported so videos can be skipped through. */
 export async function GET(request: Request, { params }: { params: Promise<{ name: string }> }) {
   const { name } = await params;
   const file = NAME.test(name) ? path.join(uploadDir(), name) : null;
-  if (!file || !fs.existsSync(file)) return new Response("Not found", { status: 404 });
+  if (!file || (!fs.existsSync(file) && !(await fetchUpload(name, uploadDir())))) return new Response("Not found", { status: 404 });
   const size = fs.statSync(file).size;
   const range = /^bytes=(\d*)-(\d*)$/.exec(request.headers.get("range") ?? "");
   let start = 0, end = size - 1;

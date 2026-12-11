@@ -1,5 +1,6 @@
 import { revalidatePath } from "next/cache";
 import { isOwner } from "@/lib/auth";
+import { save } from "@/lib/sync";
 import { getDb, audit } from "@/lib/db";
 import { addPost } from "@/lib/library";
 import { saveUpload, removeUpload, videoLink, MAX_PICTURE_BYTES, MAX_VIDEO_BYTES } from "@/lib/uploads";
@@ -22,6 +23,7 @@ export async function POST(request: Request) {
     image = picture ? saveUpload(picture, "picture") : text("link").trim() || null;
     addPost(getDb(), { title: text("title"), body: text("body"), image: image ?? "", video: video ?? "", kind: text("kind") });
     audit("post_created", { video: !!video, picture: !!image }, "owner");
+    await save();
     revalidatePath("/library");
     revalidatePath("/blog");
     return reply(true, "Posted.");

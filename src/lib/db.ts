@@ -18,6 +18,8 @@ function previewCopy() {
   if (!fs.existsSync(file)) fs.copyFileSync(path.join(process.cwd(), "showcase", "hub.db"), file);
   return file;
 }
+/** Releases the file so a newer copy can take its place. */
+export function closeDb() { db?.close(); db = null; }
 export function getDb(): DatabaseSync {
   if (db) return db;
   const file = process.env.VERCEL ? previewCopy() : process.env.HUB_DB_PATH ?? path.join(process.cwd(), "data", "hub.db");

@@ -228,3 +228,14 @@ describe("connectors", () => {
     expect(acceptSteps({ steps: ["share post 1 to discord", "show connectors"] })).toEqual(["show connectors"]);
   });
 });
+
+import { sessionSecret } from "@/lib/secret";
+import { cloudOn } from "@/lib/cloud";
+describe("online settings", () => {
+  it("derives a sign-in secret from the database secret and stays offline on the owner's computer", () => {
+    expect(sessionSecret({ SUPABASE_JWT_SECRET: "abc" } as unknown as NodeJS.ProcessEnv)).toHaveLength(64);
+    expect(sessionSecret({} as NodeJS.ProcessEnv)).toBe("");
+    expect(cloudOn()).toBe(false);
+    expect(aiName({ AI_API_KEY: "k" } as unknown as NodeJS.ProcessEnv)).toBe("Gemini");
+  });
+});

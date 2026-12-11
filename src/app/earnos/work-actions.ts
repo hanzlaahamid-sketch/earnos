@@ -1,6 +1,7 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { requireOwner } from "@/lib/auth";
+import { save } from "@/lib/sync";
 import { getDb, audit } from "@/lib/db";
 import { addLead, importLeads, LEAD_FIELDS, type LeadInput } from "@/lib/leads";
 import { saveTracking, markVerified, createDraft, updateDraft, decideDraft, markSent } from "@/lib/workflow";
@@ -27,6 +28,7 @@ async function run(event: string, fn: () => { message: string; details?: string[
   try {
     const r = fn();
     audit(event, { message: r.message }, "owner");
+    await save();
     revalidatePath("/earnos", "layout");
     return { ok: true, ...r };
   } catch (e) { return { ok: false, message: (e as Error).message }; }
@@ -100,6 +102,7 @@ export async function removeSearch(id: number) {
 export async function runFeeds() {
   await requireOwner();
   const results = await refreshAllFeeds("manual");
+  await save();
   revalidatePath("/earnos", "layout");
   return { ok: results.some((r) => r.result.ok), message: "Feed check finished.", details: results.map((r) => r.result.ok ? `${r.name}: ${r.result.inserted} new, ${r.result.updated} updated` : `${r.name}: ${r.result.error}`) };
 }
@@ -165,6 +168,7 @@ export async function countryTenders(): Promise<Result> {
   await requireOwner();
   const place = await getPlace();
   const r = await refreshWorldBank(place?.country ?? "", "manual");
+  await save();
   revalidatePath("/", "layout");
   return r.ok ? { ok: true, message: `${place!.name}: ${r.inserted} new, ${r.updated} updated open notices.` } : { ok: false, message: r.error };
 }
@@ -186,6 +190,7 @@ export async function publishPost(id: number) {
 export async function newChat() {
   await requireOwner();
   getDb().prepare("INSERT INTO app_settings(key,value) VALUES('chat_since',(SELECT COALESCE(MAX(id),0) FROM brain_log)) ON CONFLICT(key) DO UPDATE SET value=excluded.value").run();
+  await save();
   revalidatePath("/earnos/brain");
 }
 export async function connect(id: string, _: Result, fd: FormData) {

@@ -3,7 +3,7 @@
  * Only the owner's own typed command is sent. Listings and web content are never fed back to it.
  */
 export function aiName(env = process.env): string | null {
-  if (env.AI_PROVIDER === "gemini" && env.AI_API_KEY) return "Gemini";
+  if ((env.AI_PROVIDER === "gemini" || !env.AI_PROVIDER) && env.AI_API_KEY) return "Gemini";
   if (env.AI_PROVIDER === "ollama") return "Ollama (this computer)";
   return null;
 }

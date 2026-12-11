@@ -4,6 +4,7 @@ import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import { assertSafeUrl } from "./security/url.ts";
 import { uploadDir, NAME, TYPES } from "./uploads.ts";
+import { sessionSecret } from "./secret.ts";
 
 /**
  * Connectors send one of the owner's posts to another service, only when the owner asks.
@@ -20,6 +21,7 @@ export const isConnector = (x: string): x is ConnectorId => Object.hasOwn(CONNEC
 type Config = Record<string, string>;
 
 function key(): Buffer {
+  if (process.env.VERCEL) return crypto.createHash("sha256").update(sessionSecret()).digest();
   const file = path.join(path.dirname(uploadDir()), "connector.key");
   if (!fs.existsSync(file)) { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, crypto.randomBytes(32), { flag: "wx" }); }
   return fs.readFileSync(file);
