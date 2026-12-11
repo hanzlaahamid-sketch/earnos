@@ -11,11 +11,14 @@ export const FEATURES = [
   "Brain: chat in plain words or slang, reminders, daily routines, writing posts and articles; upload your own photos and videos with the + button",
   "Public site: opportunities, construction tenders, posts with pictures and video, blog, bid planner",
   "Connectors: send posts to Telegram, Discord, WordPress or any webhook, and share links for WhatsApp, X and LinkedIn",
+  "Website control by chat: change the headline, subtitle or announcement, hide or show home sections, change the accent colour, undo, and write posts and articles",
+  "Sign in with Google: only the owner's address opens the private workspace",
   "Sunrise-to-night colour themes, and your country detected from the time zone",
 ];
 export const LIMITS = [
-  "The website runs only on this computer, so nobody else can visit it",
-  "Only one person can sign in; visitors cannot create accounts",
+  "The brain changes content and settings, not the program code: brand new features need a developer",
+  ...(process.env.VERCEL ? ["Online uploads are limited to about 4 MB, so most videos do not fit"] : ["This copy runs on the owner's computer, so nobody else can visit it"]),
+  "Anyone can sign in with Google, but only the owner gets the private workspace",
   "It cannot submit bids or message people for you, and posts go elsewhere only through a connector or a share button",
   "Tender coverage is partial, and jobs are mostly remote ones",
   "The free map server is often busy, so lead searches can be slow or fail",

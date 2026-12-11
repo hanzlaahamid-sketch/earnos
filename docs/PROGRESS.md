@@ -55,3 +55,4 @@ Owner approvals needed: Supabase project, deployment, any paid service, outreach
 - 2026-12-11: Rozgaar Atlas home hero, SARKARI stamp on tender tickets, truck-art colour moved to the footer, quieter sunset.
 - 2026-12-11: light gradients at every hour (no dark mode), scroll-driven motion, ticker, closing-soon rail, browse by city/kind, how-it-works route, saved tenders, calendar file.
 - 2026-12-11: dark night theme with Karachi/Shanghai/New York silhouettes. Supabase (earnos-db, via Vercel Marketplace) keeps the online database file and uploads in a private storage bucket; last write wins. Owner still has to add EARNOS_ADMIN_PASSWORD and AI_API_KEY in Vercel.
+- 2026-12-11: Sign in with Google (OWNER_EMAIL is the owner, others are visitors); needs GOOGLE_CLIENT_ID. Brain can hide/show home sections, change accent colour and undo. Daily /api/cron on Vercel. Owner runs scripts/send-key.cjs to put the Gemini key online. Vercel AI Gateway was rejected: it needs a card.

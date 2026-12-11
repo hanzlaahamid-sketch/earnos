@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { checkPassword, createSession, destroySession, loginAllowed, loginFailed, requireOwner } from "@/lib/auth";
+import { verifyGoogle, ownerEmail } from "@/lib/google";
 import { refreshPpra } from "@/lib/refresh";
 import { getDb, audit } from "@/lib/db";
 import { save } from "@/lib/sync";
@@ -12,6 +13,14 @@ export async function login(_: unknown, fd: FormData): Promise<{ error: string }
   if (!loginAllowed(ip)) return { error: "Too many attempts. Try again in 15 minutes." };
   if (!checkPassword(String(fd.get("password") ?? ""))) { loginFailed(ip); audit("login_failed", { ip }); return { error: "Incorrect password, or private access is not configured (see README)." }; }
   await createSession(); audit("login_ok", { ip }, "owner");
+  redirect("/earnos");
+}
+export async function googleLogin(credential: string): Promise<{ error: string }> {
+  const email = await verifyGoogle(credential);
+  if (!email) return { error: "Google could not confirm that sign-in. Try again." };
+  await createSession(email);
+  if (email !== ownerEmail()) redirect("/");
+  audit("login_ok", { with: "google" }, "owner");
   redirect("/earnos");
 }
 export async function logout() { await destroySession(); redirect("/earnos/login"); }

@@ -41,6 +41,11 @@ export function understand(command: string, now = new Date()): Intent {
   if (/^(?:show|list)(?: me)?(?: all)?(?: my)? (?:posts|blogs|blog posts|articles)$/.test(t)) return { tool: "list_posts", query: "" };
   const blog = /^(?:please )?(?:write|draft|make|create) (?:me )?(?:a |an )?(?:blog(?: post)?|article)(?: about| on| for)? (.+)$/.exec(t);
   if (blog) return { tool: "write_blog", query: blog[1].slice(0, 200) };
+  const section = /^(?:please )?(hide|show)(?: the)? (ticker|closing soon|cities|how it works|photo|doodle)(?: section)?$/.exec(t);
+  if (section) return { tool: "site", query: section[1], city: section[2] };
+  const accent = /^(?:please )?(?:change|set|make)(?: the)?(?: website| site)? accent(?: colou?r)?(?: to)? (purple|green|red|blue|orange|pink|teal|default)$/.exec(t);
+  if (accent) return { tool: "site", query: "accent", city: accent[1] };
+  if (/^(?:please )?undo(?: the)?(?: last)?(?: website| site)? change$/.test(t)) return { tool: "site", query: "undo" };
   const words = /^(?:change|set|update|make) (?:the )?(?:home ?page |website |site )?(headline|title|heading|subtitle|tagline|announcement|banner)(?: to| say| saying|:)? (.+)$/i.exec(raw);
   if (words) return { tool: "site", query: /announce|banner/i.test(words[1]) ? "announcement" : /sub|tag/i.test(words[1]) ? "subtitle" : "title", city: words[2].slice(0, 200) };
   if (/^(?:remove|clear|turn off) (?:the )?(?:announcement|banner)$/.test(t)) return { tool: "site", query: "announcement", city: "" };

@@ -239,3 +239,25 @@ describe("online settings", () => {
     expect(aiName({ AI_API_KEY: "k" } as unknown as NodeJS.ProcessEnv)).toBe("Gemini");
   });
 });
+
+import { verifyGoogle } from "@/lib/google";
+describe("google sign-in", () => {
+  const token = { aud: "app", iss: "https://accounts.google.com", email: "Me@Example.test", email_verified: "true", exp: String(Date.now() / 1000 + 600) };
+  const google = (body: object, status = 200) => (async () => new Response(JSON.stringify(body), { status })) as unknown as typeof fetch;
+  it("accepts only a verified token made for this app", async () => {
+    expect(await verifyGoogle("t", "app", google(token))).toBe("me@example.test");
+    expect(await verifyGoogle("t", "app", google({ ...token, aud: "someone-else" }))).toBeNull();
+    expect(await verifyGoogle("t", "app", google({ ...token, email_verified: "false" }))).toBeNull();
+    expect(await verifyGoogle("t", "app", google({ ...token, exp: "1" }))).toBeNull();
+    expect(await verifyGoogle("t", "app", google(token, 400))).toBeNull();
+    expect(await verifyGoogle("t", "", google(token))).toBeNull();
+  });
+});
+describe("website orders", () => {
+  it("reads section, colour and undo orders without an AI", () => {
+    expect(understand("hide the ticker section")).toMatchObject({ tool: "site", query: "hide", city: "ticker" });
+    expect(understand("change accent colour to green")).toMatchObject({ tool: "site", query: "accent", city: "green" });
+    expect(understand("undo website change")).toMatchObject({ tool: "site", query: "undo" });
+    expect(understand("hide post 3").tool).toBe("unpublish_post");
+  });
+});

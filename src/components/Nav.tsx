@@ -24,7 +24,7 @@ const MENUS: { label: string; cards: Card[] }[] = [
 ];
 const PUBLIC = [["/opportunities", "Opportunities"], ["/construction", "Construction"], ["/saved", "Saved"], ["/tools", "Tools"], ["/library", "Posts"], ["/blog", "Blog"], ["/about", "About"]];
 
-export function Nav({ owner, theme, preview }: { owner: boolean; theme?: string; preview?: boolean }) {
+export function Nav({ owner, theme, preview, member }: { owner: boolean; theme?: string; preview?: boolean; member?: string | null }) {
   const [open, setOpen] = useState<string | null>(null);
   const ref = useRef<HTMLElement>(null);
 
@@ -59,7 +59,8 @@ export function Nav({ owner, theme, preview }: { owner: boolean; theme?: string;
           {owner ? (<>
             <Link href="/earnos/settings" className="round" aria-label="Settings" title="Settings" onClick={() => setOpen(null)}><Icon name="settings" size={20} /></Link>
             <form action={logout}><button className="pill">Sign out</button></form>
-          </>) : !preview && <Link href="/earnos/login" className="pill">Sign in</Link>}
+          </>) : member ? <form action={logout} className="row"><span className="meta" title={member}>{member.split("@")[0]}</span><button className="pill">Sign out</button></form>
+          : !preview && <Link href="/earnos/login" className="pill">Sign in</Link>}
         </div>
       </div>
       {menu && (

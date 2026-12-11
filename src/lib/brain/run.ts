@@ -18,12 +18,12 @@ import { createDraft, updateDraft, listDrafts } from "../workflow";
 import { FIELDS } from "../sources/osm";
 import { findBusinesses, geocode } from "../find";
 import { listOpportunities } from "../queries";
-import { getSettings, saveSettings, setSite, type Site } from "../settings";
+import { getSettings, saveSettings, setSite, showSection, undoSite, type Site } from "../settings";
 import type { Place } from "../geo/place";
 
 export interface Reply { text: string; lines?: string[]; links?: { label: string; href: string }[]; pictures?: number[]; records?: number[]; theme?: string; draft?: number; media?: string[]; pick?: boolean; found?: { field: string; city: string; list: Business[] } }
 
-const PHRASES = ["find <words> jobs", "find <dentists|clinics|restaurants|schools|hotels|salons|gyms|real estate|construction|shops|car workshops|law firms> in <city>", "add them to my call list", "write messages to my new leads", "remind me to call <name> tomorrow", "I received <amount> from <who>", "I spent <amount> on <what>", "show <words> tenders", "find free pictures of <thing>", "make ways to bring traffic", "what should I do today", "every morning find <words> jobs", "show routines", "stop routine <number>", "remember that <fact about me>", "what do you remember", "write a post about <topic>", "write bids for those jobs", "write a bid for <words> job", "check everything", "my name is <name>", "I offer <service>", "use <night|day|sunset|dawn|auto> theme", "turn <on|off> automatic checking", "only keep <words> jobs", "write a blog about <topic>", "change headline to <words>", "change subtitle to <words>", "change announcement to <words>", "remove announcement", "show my posts", "unpublish post <number>", "review the website features and defects", "upload a photo", "upload a video", "show connectors"];
+const PHRASES = ["find <words> jobs", "find <dentists|clinics|restaurants|schools|hotels|salons|gyms|real estate|construction|shops|car workshops|law firms> in <city>", "add them to my call list", "write messages to my new leads", "remind me to call <name> tomorrow", "I received <amount> from <who>", "I spent <amount> on <what>", "show <words> tenders", "find free pictures of <thing>", "make ways to bring traffic", "what should I do today", "every morning find <words> jobs", "show routines", "stop routine <number>", "remember that <fact about me>", "what do you remember", "write a post about <topic>", "write bids for those jobs", "write a bid for <words> job", "check everything", "my name is <name>", "I offer <service>", "use <night|day|sunset|dawn|auto> theme", "turn <on|off> automatic checking", "only keep <words> jobs", "write a blog about <topic>", "change headline to <words>", "change subtitle to <words>", "change announcement to <words>", "remove announcement", "hide <ticker|closing soon|cities|how it works|photo|doodle> section", "show <ticker|closing soon|cities|how it works|photo|doodle> section", "change accent colour to <purple|green|red|blue|orange|pink|teal|default>", "undo website change", "show my posts", "unpublish post <number>", "review the website features and defects", "upload a photo", "upload a video", "show connectors"];
 
 /** Earlier free chat, so follow-up questions make sense. Search results are never included. */
 const chatHistory = () => (getDb().prepare("SELECT command, reply FROM brain_log WHERE tool='chat' ORDER BY id DESC LIMIT 4").all() as { command: string; reply: string }[])
@@ -70,7 +70,7 @@ async function trafficPlan(d: DatabaseSync, topic: string, place: Place | null):
     "Add your page to your WhatsApp status and email signature.",
     `Ask five people you serve what they search for, and make one page for each answer${topic ? `, starting with “${topic}”` : ""}.`,
     "Put the free deadline planner (Tools) forward: something useful gets shared more than adverts.",
-    "Put the site online before promoting it. Right now it only runs on your computer, so visitors cannot reach it.",
+    ...(process.env.VERCEL ? [] : ["Put the site online before promoting it. Right now it only runs on your computer, so visitors cannot reach it."]),
   ] };
 }
 
@@ -175,6 +175,10 @@ async function act(d: DatabaseSync, i: Intent, place: Place | null, found: Reply
     return { text: "I wrote a draft article. Read it, then publish it.", lines: [String(made.title ?? i.query)], draft: id, links: [{ label: "Read the draft", href: `/blog/${id}` }] };
   }
   if (i.tool === "site") {
+    const see = [{ label: "See the website", href: "/" }];
+    if (i.query === "undo") return { text: undoSite(d) ? "Put the website back to how it was before the last change." : "There is no website change to undo.", links: see };
+    if (i.query === "hide" || i.query === "show") { showSection(d, i.city!, i.query === "show"); return { text: `${i.query === "show" ? "Showing" : "Hid"} the ${i.city} section on the home page. Say “undo change” to reverse it.`, links: see }; }
+    if (i.query === "accent") { setSite(d, "accent", i.city === "default" ? "" : i.city!); return { text: i.city === "default" ? "Back to the normal accent colour." : `The accent colour is now ${i.city}.`, links: see }; }
     const key = i.query as keyof Site;
     setSite(d, key, i.city ?? "");
     const label = key === "title" ? "home page headline" : key === "subtitle" ? "home page subtitle" : "announcement bar";

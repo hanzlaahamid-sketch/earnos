@@ -1,9 +1,15 @@
-"use client";
-import { useActionState } from "react";
-import { login } from "../actions";
+import { GoogleButton } from "@/components/GoogleButton";
+import { googleClientId } from "@/lib/google";
+import { PasswordForm } from "./PasswordForm";
+
+export const metadata = { title: "Sign in" };
+export const dynamic = "force-dynamic";
+
 export default function Login() {
-  const [state, act, pending] = useActionState(login, undefined);
-  return (<div className="card" style={{ maxWidth: 380, margin: "40px auto" }}><h1 style={{ fontSize: "1.4rem" }}>Owner sign-in</h1>
-    <form action={act}><label htmlFor="password">Password</label><input id="password" name="password" type="password" autoComplete="current-password" required style={{ width: "100%" }} />
-      {state?.error && <p role="alert" style={{ color: "var(--bad)" }}>{state.error}</p>}<p><button disabled={pending}>{pending ? "Checking…" : "Sign in"}</button></p></form></div>);
+  const id = googleClientId(), password = !!process.env.EARNOS_ADMIN_PASSWORD;
+  return (<div className="card" style={{ maxWidth: 380, margin: "40px auto" }}><h1 style={{ fontSize: "1.4rem" }}>Sign in</h1>
+    {id && <GoogleButton clientId={id} />}
+    {password && <PasswordForm />}
+    {!id && !password && <p className="meta">Sign-in is not set up yet.</p>}
+  </div>);
 }

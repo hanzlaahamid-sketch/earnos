@@ -16,11 +16,12 @@ export const dynamic = "force-dynamic";
 export default async function Home() {
   const place = await getPlace(); const country = place?.country;
   const s = stats(country); const site = getSite(getDb()); const owner = await isOwner();
+  const hidden = new Set(site.hidden.split(","));
   const latest = listOpportunities({ module: "construction", status: "active", country }).rows.slice(0, 6);
   return (
     <>
-      {process.env.VERCEL && <Doodle />}
-      <Ticker country={country} />
+      {process.env.VERCEL && !hidden.has("doodle") && <Doodle />}
+      {!hidden.has("ticker") && <Ticker country={country} />}
       <Atlas city={cityFor(country)} title={site.title || (place ? `Find work in ${place.name}` : "Find your next piece of work")} sub={site.subtitle || "A map of the ways to earn, with the original notice one click away."}
         stops={owner ? [
           { href: "/earnos/opportunities?type=government_tender", title: "Tenders", note: `${s.active} open now`, icon: "draft", shape: "stamp" },
@@ -34,12 +35,12 @@ export default async function Home() {
           { href: "/blog", title: "Notes", note: "Finding and winning work", icon: "chat", shape: "book" },
         ]} />
 
-      <ClosingSoon country={country} />
-      <Browse country={country} />
-      <Story />
-      <div className="parallax">
-      <Photo file="hero-site.jpg" alt="Construction site with scaffolding below the Margalla Hills" priority />
-      </div>
+      {!hidden.has("closing soon") && <ClosingSoon country={country} />}
+      {!hidden.has("cities") && <Browse country={country} />}
+      {!hidden.has("how it works") && <Story />}
+      {!hidden.has("photo") && <div className="parallax">
+        <Photo file="hero-site.jpg" alt="Construction site with scaffolding below the Margalla Hills" priority />
+      </div>}
 
       <h2>Source status</h2>
       <div className="card">

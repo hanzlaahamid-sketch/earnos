@@ -6,8 +6,8 @@ import { refreshAllFeeds, refreshWorldBank } from "./refresh-feeds";
 import { runDueRoutines } from "./brain/run";
 import { placeFromTz } from "./geo/place";
 
-/** Runs only while the app is running; it does not register anything with the operating system. */
-async function tick() {
+/** One round of due routines and source checks. On the owner's computer a timer calls it; online, a daily job does. */
+export async function tick() {
   try {
     const s = getSettings(getDb());
     await runDueRoutines(placeFromTz(Intl.DateTimeFormat().resolvedOptions().timeZone, s.country || s.detected || undefined));

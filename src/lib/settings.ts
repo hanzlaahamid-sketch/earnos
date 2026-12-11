@@ -45,12 +45,27 @@ export function rememberCountry(d: DatabaseSync, cc: string) {
 }
 
 /** Words on the public website that the owner (or the brain, on their order) can change. */
-export interface Site { title: string; subtitle: string; announcement: string }
+export interface Site { title: string; subtitle: string; announcement: string; hidden: string; accent: string }
+export const SECTIONS = ["ticker", "closing soon", "cities", "how it works", "photo", "doodle"] as const;
+export const ACCENTS: Record<string, string> = { purple: "#5b2a86", green: "#1f7a4d", red: "#b3263e", blue: "#2447b3", orange: "#b4520a", pink: "#b0246b", teal: "#0b7285", default: "" };
 export function getSite(d: DatabaseSync): Site {
   const row = d.prepare("SELECT value FROM app_settings WHERE key='site'").get() as { value: string } | undefined;
-  return { title: "", subtitle: "", announcement: "", ...(row ? (JSON.parse(row.value) as Partial<Site>) : {}) };
+  return { title: "", subtitle: "", announcement: "", hidden: "", accent: "", ...(row ? (JSON.parse(row.value) as Partial<Site>) : {}) };
 }
+const put = (d: DatabaseSync, key: string, value: unknown) => d.prepare("INSERT INTO app_settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").run(key, JSON.stringify(value));
+const history = (d: DatabaseSync): Site[] => { const row = d.prepare("SELECT value FROM app_settings WHERE key='site_history'").get() as { value: string } | undefined; return row ? (JSON.parse(row.value) as Site[]) : []; };
 export function setSite(d: DatabaseSync, key: keyof Site, value: string) {
-  const next = { ...getSite(d), [key]: value.trim().slice(0, 200) };
-  d.prepare("INSERT INTO app_settings(key,value) VALUES('site',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").run(JSON.stringify(next));
+  const now = getSite(d);
+  put(d, "site_history", [now, ...history(d)].slice(0, 20));
+  put(d, "site", { ...now, [key]: value.trim().slice(0, 200) });
+}
+export function showSection(d: DatabaseSync, section: string, show: boolean) {
+  const rest = getSite(d).hidden.split(",").filter((x) => x && x !== section);
+  setSite(d, "hidden", (show ? rest : [...rest, section]).join(","));
+}
+export function undoSite(d: DatabaseSync): boolean {
+  const [last, ...older] = history(d);
+  if (!last) return false;
+  put(d, "site", last); put(d, "site_history", older);
+  return true;
 }

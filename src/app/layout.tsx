@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { cookies } from "next/headers";
 import { getDb } from "@/lib/db";
-import { getSite } from "@/lib/settings";
+import { getSite, ACCENTS } from "@/lib/settings";
 import "./theme.css";
 import "./identity.css";
 import "./culture.css";
@@ -12,7 +12,7 @@ import { Bricolage_Grotesque, Instrument_Sans, Rozha_One } from "next/font/googl
 import { Nav } from "@/components/Nav";
 import { load } from "@/lib/sync";
 import { Footer } from "@/components/Footer";
-import { isOwner, authConfigured } from "@/lib/auth";
+import { isOwner, authConfigured, signedInEmail } from "@/lib/auth";
 
 const head = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-head" });
 const body = Instrument_Sans({ subsets: ["latin"], variable: "--font-body" });
@@ -27,14 +27,16 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   await load(30_000);
   const owner = await isOwner();
   const theme = (await cookies()).get("theme")?.value;
-  const { announcement } = getSite(getDb());
+  const { announcement, accent } = getSite(getDb());
+  const tint = ACCENTS[accent];
+  const member = owner ? null : await signedInEmail();
   return (
     <html lang="en" className={`${head.variable} ${body.variable} ${truck.variable}`} suppressHydrationWarning>
-      <body suppressHydrationWarning>
+      <body suppressHydrationWarning style={tint ? ({ "--brand": tint, "--brand-ink": "#fff", "--c1": tint } as React.CSSProperties) : undefined}>
         <script dangerouslySetInnerHTML={{ __html: "try{var p=localStorage.getItem('phase');if(p)document.documentElement.dataset.phase=p}catch(e){}" }} />
         <a href="#main" style={{ position: "absolute", left: -999 }} className="skip">Skip to content</a>
         <div className="scroll-bar" aria-hidden="true" />
-        <Nav owner={owner} theme={theme} preview={!!process.env.VERCEL && !authConfigured()} />
+        <Nav owner={owner} member={member} theme={theme} preview={!!process.env.VERCEL && !authConfigured()} />
         {announcement && <p className="announce">{announcement}</p>}
         <main id="main"><div className="wrap">{children}</div></main>
         <Footer owner={owner} preview={!!process.env.VERCEL && !authConfigured()} />
