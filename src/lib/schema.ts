@@ -12,6 +12,7 @@ const COLUMNS: [table: string, name: string, ddl: string][] = [
   ["opportunities", "next_action", "TEXT"],
   ["opportunities", "notes", "TEXT"],
   ["opportunities", "verified_at", "TEXT"], // when a person last checked it against the original source
+  ["brain_log", "chat_id", "INTEGER NOT NULL DEFAULT 0"],
 ];
 
 export function addMissingColumns(d: DatabaseSync) {

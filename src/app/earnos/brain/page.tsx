@@ -9,7 +9,8 @@ import { ActionForm } from "@/components/ActionForm";
 import { Composer } from "@/components/Composer";
 import { OppCard } from "@/components/ui";
 import { Mark } from "@/components/Art";
-import { publishItem, publishPost, newChat } from "../work-actions";
+import { listChats } from "@/lib/brain/chats";
+import { publishItem, publishPost } from "../work-actions";
 export const dynamic = "force-dynamic";
 
 const STARTERS = [
@@ -20,22 +21,37 @@ const STARTERS = [
   "find free pictures of mosques", "remind me to call Ali tomorrow", "I received 5000 from Ali", "make ways to bring traffic", "use sunset theme",
 ];
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+export default async function Page({ searchParams }: { searchParams: Promise<{ q?: string; chat?: string }> }) {
   await requireOwner();
-  const q = (await searchParams).q;
+  const { q, chat } = await searchParams;
   const db = getDb(); const ai = aiName();
-  const since = Number((db.prepare("SELECT value FROM app_settings WHERE key='chat_since'").get() as { value: string } | undefined)?.value ?? 0);
-  const log = (db.prepare("SELECT * FROM brain_log WHERE id>? ORDER BY id DESC LIMIT 30").all(since) as unknown as { id: number; command: string; reply: string }[]).reverse();
+  const chats = listChats();
+  // a given order (?q=) starts fresh; otherwise the most recent chat opens
+  const current = chat === "temp" || chat === "new" ? chat : chat && /^-?\d+$/.test(chat) ? chat : q ? "new" : String(chats[0]?.id ?? "new");
+  const log = current === "temp" || current === "new" ? [] : (db.prepare("SELECT * FROM brain_log WHERE chat_id=? ORDER BY id DESC LIMIT 40").all(Number(current)) as unknown as { id: number; command: string; reply: string }[]).reverse();
+  const routines = !!db.prepare("SELECT 1 FROM brain_log WHERE chat_id=-1 LIMIT 1").get();
   // the owner's own past requests come first in the predictions
   const past = (db.prepare("SELECT command FROM brain_log GROUP BY command ORDER BY MAX(id) DESC LIMIT 30").all() as { command: string }[]).map((r) => r.command).filter((c) => c !== "(attachment)");
   const suggestions = [...new Set([...past, ...STARTERS])];
   return (
+    <div className="chat-shell">
+      <input type="checkbox" id="chat-toggle" className="chat-toggle" key={`t${current}`} />
+      <label htmlFor="chat-toggle" className="chat-toggle-label">Chats</label>
+      <aside className="chat-side" aria-label="Chats">
+        <Link href="/earnos/brain?chat=new" className="btn">+ New chat</Link>
+        <Link href="/earnos/brain?chat=temp" className="extra" aria-current={current === "temp" ? "page" : undefined}>◌ Temporary chat</Link>
+        <h2>Your chats</h2>
+        <ul className="chat-list">
+          {chats.map((x) => <li key={x.id}><Link href={`/earnos/brain?chat=${x.id}`} aria-current={current === String(x.id) ? "page" : undefined} title={x.title}>{x.title}</Link></li>)}
+          {chats.length === 0 && <li className="meta">No chats yet.</li>}
+        </ul>
+        {routines && <Link href="/earnos/brain?chat=-1" className="extra" aria-current={current === "-1" ? "page" : undefined}>Daily routines</Link>}
+        <Link href="/earnos/connectors" className="extra">Connectors</Link>
+      </aside>
     <div className="chat">
-      <div className="chat-head">
-        <div><h1>Brain</h1>{!ai && <p className="meta">No AI connected: simple commands only</p>}</div>
-        <div className="row"><Link href="/earnos/connectors" className="btn ghost">Connectors</Link><form action={newChat}><button className="ghost">New chat</button></form></div>
-      </div>
-      <Composer suggestions={suggestions} count={log.length} start={typeof q === "string" ? q.slice(0, 300) : ""}>
+      {current === "temp" && <p className="temp-note">Temporary chat: nothing said here is kept in your chat list. Things you ask for, like saving leads or writing a draft, still happen.</p>}
+      {!ai && <p className="meta">No AI connected: simple commands only</p>}
+      <Composer key={current} chat={current} suggestions={suggestions} count={log.length} start={typeof q === "string" ? q.slice(0, 300) : ""}>
         {log.length === 0 && <div className="welcome"><Mark size={56} /><h2>What should I get done?</h2><p>Talk normally. Slang and Roman Urdu are fine. I find, write, remind and run your website; sending stays with you.</p></div>}
         {log.map((l) => {
           const r = JSON.parse(l.reply) as Reply;
@@ -66,6 +82,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
           </section>);
         })}
       </Composer>
+    </div>
     </div>
   );
 }

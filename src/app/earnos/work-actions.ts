@@ -187,12 +187,6 @@ export async function removePost(id: number) {
 export async function publishPost(id: number) {
   return run("post_published", () => { approvePost(getDb(), id); revalidatePath("/library"); revalidatePath("/blog"); return { message: "Published." }; });
 }
-export async function newChat() {
-  await requireOwner();
-  getDb().prepare("INSERT INTO app_settings(key,value) VALUES('chat_since',(SELECT COALESCE(MAX(id),0) FROM brain_log)) ON CONFLICT(key) DO UPDATE SET value=excluded.value").run();
-  await save();
-  revalidatePath("/earnos/brain");
-}
 export async function connect(id: string, _: Result, fd: FormData) {
   return run("connector_saved", () => {
     if (!isConnector(id)) throw new Error("Unknown connector");

@@ -1,13 +1,33 @@
 "use client";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
+import type { TempTurn } from "@/lib/brain/chats";
+import { Mark } from "./Art";
+
+/** What was said in a temporary chat. It lives only in this open page. */
+function Temporary({ turns }: { turns: TempTurn[] }) {
+  return turns.map((t, i) => (
+    <section key={i} className="turn">
+      <p className="said">{t.command}</p>
+      <div className="answer"><Mark size={30} /><div>
+        <p style={{ whiteSpace: "pre-wrap" }}>{t.reply.text.replace(/\*\*/g, "")}</p>
+        {t.reply.lines && <ul className="clean">{t.reply.lines.map((x, n) => <li key={n} style={{ whiteSpace: "pre-wrap" }}>{x}</li>)}</ul>}
+        {!!t.records?.length && <ul className="clean">{t.records.map((r) => <li key={r.href}><Link href={r.href}>{r.title}</Link></li>)}</ul>}
+        {/* eslint-disable-next-line @next/next/no-img-element -- remote pictures from many hosts */}
+        {!!t.pictures?.length && <div className="said-media">{t.pictures.map((p) => <img key={p} src={p} alt="" referrerPolicy="no-referrer" />)}</div>}
+        {t.reply.links && <p className="row">{t.reply.links.map((x) => <Link key={x.href + x.label} href={x.href}>{x.label}</Link>)}</p>}
+      </div></div>
+    </section>));
+}
 
 /** The message box: Enter sends, Tab takes the grey suggestion, + attaches photos or videos. */
-export function Composer({ suggestions, count, start, children }: { suggestions: string[]; count: number; start: string; children: React.ReactNode }) {
+export function Composer({ chat, suggestions, count, start, children }: { chat: string; suggestions: string[]; count: number; start: string; children: React.ReactNode }) {
   const router = useRouter();
   const [text, setText] = useState(start);
   const [files, setFiles] = useState<File[]>([]);
   const [sent, setSent] = useState<string | null>(null);
+  const [temp, setTemp] = useState<TempTurn[]>([]);
   const [error, setError] = useState("");
   const [refreshing, startRefresh] = useTransition();
   const list = useRef<HTMLDivElement>(null);
@@ -22,26 +42,34 @@ export function Composer({ suggestions, count, start, children }: { suggestions:
     return (words.length ? suggestions.filter((s) => words.some((w) => s.toLowerCase().includes(w))) : suggestions).filter((s) => s !== text).slice(0, 4);
   }, [typed, text, suggestions]);
 
-  useEffect(() => { const el = list.current; if (el) el.scrollTop = el.scrollHeight; }, [count, busy]);
+  useEffect(() => { const el = list.current; if (el) el.scrollTop = el.scrollHeight; }, [count, busy, temp]);
 
   async function send() {
     const message = text.trim();
     if (busy || (!message && !files.length)) return;
     const fd = new FormData();
     fd.set("message", message);
+    fd.set("chat", chat);
+    if (chat === "temp") fd.set("history", JSON.stringify(temp.slice(-6).map(({ command, reply }) => ({ command, reply }))));
     files.forEach((f) => fd.append("files", f));
     setError(""); setSent(message || `${files.length} file${files.length > 1 ? "s" : ""}`); setText("");
+    let opened = "";
     try {
-      const r = (await (await fetch("/api/brain", { method: "POST", body: fd })).json()) as { ok: boolean; message: string };
+      const r = (await (await fetch("/api/brain", { method: "POST", body: fd })).json()) as { ok: boolean; message: string; chat?: number; turns?: TempTurn[] };
       if (!r.ok) { setError(r.message); setText(message); }
-      else { setFiles([]); if (picker.current) picker.current.value = ""; }
+      else {
+        setFiles([]); if (picker.current) picker.current.value = "";
+        if (r.turns) setTemp((old) => [...old, ...r.turns!]);
+        else if (chat === "new") opened = String(r.chat);
+      }
     } catch { setError("That did not go through. Try again."); setText(message); }
-    startRefresh(() => { router.refresh(); setSent(null); });
+    startRefresh(() => { if (opened) router.replace(`/earnos/brain?chat=${opened}`); else router.refresh(); setSent(null); });
   }
 
   return (<>
     <div className="messages" ref={list}>
-    {children}
+    {temp.length === 0 && sent === null && children}
+    <Temporary turns={temp} />
     {sent !== null && <div className="turn"><p className="said">{sent}</p><div className="answer"><div className="dots" role="status" aria-label="Thinking"><span /><span /><span /></div></div></div>}
     </div>
     <div className="composer">
