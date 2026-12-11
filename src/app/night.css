@@ -1,14 +1,14 @@
 /* Night is properly dark: deep gradients, city silhouettes, soft light only where something should glow. Loaded last. */
 .skyline{display:none}
 html[data-phase=night]{color-scheme:dark;
-  --bg:#0a0b16;--surface:#14162a;--ink:#ecebfa;--muted:#a3a2c3;--line:#2a2d4a;--brand:#ffc247;--brand-ink:#17130f;--field:#0f1122;--tint:#1e2140;--glow:0 10px 30px rgb(0 0 0/.4);
-  --c1:#7b3fd1;--c2:#0e8a8f;--c3:#c2356f;--c4:#3d58d6;--on:#fff;--petal-a:#ffc247;--petal-b:#fff1cf;--petal-c:#231c5c;--heart:#f4f2ff;--mark-a:#ffc247;--mark-b:#7b3fd1;--mark-c:#f4f2ff;
-  --wash:radial-gradient(70% 45% at 12% 0%,#2a1b5e 0,transparent 70%),radial-gradient(60% 45% at 100% 5%,#0b3552 0,transparent 70%),radial-gradient(70% 55% at 80% 100%,#4a1640 0,transparent 70%),linear-gradient(#070812,#0c0e1d 60%,#0a0b16);
-  --sky:linear-gradient(#0c1030,#231650 62%,#4a1f4f);--sky-ink:#f4f2ff}
+  --bg:#0a0a0b;--surface:#151517;--ink:#f2f2f3;--muted:#a2a3a9;--line:#2a2b2e;--brand:#f2f2f3;--brand-ink:#0a0a0b;--field:#101012;--tint:#222327;--glow:0 10px 30px rgb(0 0 0/.45);
+  --c1:#47484f;--c2:#5b5c63;--c3:#35363c;--c4:#6c6d75;--on:#fff;--petal-a:#f2f2f3;--petal-b:#c9cacf;--petal-c:#3a3b41;--heart:#f2f2f3;--mark-a:#f2f2f3;--mark-b:#7b7c84;--mark-c:#0a0a0b;
+  --wash:radial-gradient(70% 45% at 12% 0%,#222327 0,transparent 70%),radial-gradient(60% 45% at 100% 5%,#1b1c1f 0,transparent 70%),linear-gradient(#060607,#0b0b0c 60%,#0a0a0b);
+  --sky:linear-gradient(#101012,#222327 62%,#303136);--sky-ink:#f2f2f3}
 html[data-phase=night] .skyline{display:block;width:100%}
 html[data-phase=night] .skyline .towers{fill:#05060e}
-html[data-phase=night] .skyline .arch{fill:#2b2360;stroke:#2b2360}
-html[data-phase=night] .skyline .lit{fill:#ffcf6b;opacity:.85}
+html[data-phase=night] .skyline .arch{fill:#2c2d32;stroke:#2c2d32}
+html[data-phase=night] .skyline .lit{fill:#d9dade;opacity:.75}
 
 /* the city stands along the foot of the home map */
 .atlas-city{display:none}
@@ -17,15 +17,14 @@ html[data-phase=night] .atlas-city .skyline{height:130px}
 .atlas-city .skyline:nth-child(2){transform:scaleX(-1)}
 html[data-phase=night] .atlas{padding-bottom:112px}
 @media (max-width:700px){html[data-phase=night] .atlas-city{grid-template-columns:1fr}.atlas-city .skyline:nth-child(n+2){display:none!important}}
-html[data-phase=night] .atlas{background:linear-gradient(#0d1033,#201448 55%,#43194a);border-color:#33305c}
 html[data-phase=night] .atlas::before{opacity:.05}
 html[data-phase=night] .atlas h1{text-shadow:0 2px 24px rgb(10 8 40/.8)}
 .skylines{display:none}
-html[data-phase=night] .skylines{display:grid;grid-template-columns:repeat(3,1fr);height:150px;background:linear-gradient(transparent,#231650);margin-bottom:-1px}
+html[data-phase=night] .skylines{display:grid;grid-template-columns:repeat(3,1fr);height:150px;background:linear-gradient(transparent,#151517);margin-bottom:-1px}
 html[data-phase=night] .skylines .skyline{height:150px}
 @media (max-width:700px){html[data-phase=night] .skylines{grid-template-columns:1fr}.skylines .skyline:nth-child(n+2){display:none!important}}
 
-html[data-phase=night] footer.foot{background:linear-gradient(#0d0b26,#07060f);margin-top:0}
+html[data-phase=night] footer.foot{background:linear-gradient(#101012,#050506);margin-top:0}
 html[data-phase=night] footer.foot .paint{opacity:.55;height:18px}
 html[data-phase=night] footer.foot::before{opacity:.5}
 
@@ -41,3 +40,14 @@ html[data-phase=night] .msg{color:#8ff0c4}html[data-phase=night] .msg.bad{color:
 html[data-phase=night] .notice{border-color:var(--line)}
 html[data-phase=night] .bubble.out{background:var(--tint)}
 html[data-phase=night] .photo{filter:brightness(.55) saturate(.8)}
+
+/* the New York street stands behind the main section at night; it is only downloaded in dark mode */
+html[data-phase=night] .atlas{border-color:var(--line);color:#fff;
+  background:linear-gradient(180deg,rgb(8 8 9/.82),rgb(8 8 9/.55) 45%,rgb(8 8 9/.8)),url("/_next/image?url=%2Fimages%2Fny-realestate.jpg&w=1920&q=75") center 40%/cover;
+  background-image:linear-gradient(180deg,rgb(8 8 9/.82),rgb(8 8 9/.55) 45%,rgb(8 8 9/.8)),image-set(url("/_next/image?url=%2Fimages%2Fny-realestate.jpg&w=1920&q=75") 1x,url("/_next/image?url=%2Fimages%2Fny-realestate.jpg&w=3840&q=75") 2x)}
+html[data-phase=night] .atlas::before,html[data-phase=night] .atlas-city{display:none}
+html[data-phase=night] .atlas{padding-bottom:34px}
+html[data-phase=night] .atlas :is(h1,.urdu){color:#fff;text-shadow:0 2px 18px rgb(0 0 0/.7)}
+html[data-phase=night] .atlas .atlas-sub{color:#e4e4e7}
+html[data-phase=night] .atlas .stop{background-color:rgb(16 16 18/.86)}
+html[data-phase=night] .atlas .stop>span{color:#c9cacf}

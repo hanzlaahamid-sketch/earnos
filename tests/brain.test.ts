@@ -307,14 +307,7 @@ describe("fast pictures", () => {
   });
 });
 
-import { zoneFor } from "@/lib/zone";
-describe("US zone", () => {
-  it("gives the US its own look, with a choice that wins", () => {
-    expect(zoneFor("US", undefined)).toBe("us");
-    expect(zoneFor("PK", undefined)).toBe("home");
-    expect(zoneFor("PK", "us")).toBe("us");
-    expect(zoneFor("US", "home")).toBe("home");
-  });
+describe("casual English", () => {
   it("understands casual ways of asking", () => {
     expect(understand("yo gimme logo design gigs").tool).toBe("find_jobs");
     expect(understand("howdy, round me up some dentists in Austin").tool).toBe("find_leads");

@@ -67,3 +67,4 @@ Owner approvals needed: Supabase project, deployment, any paid service, outreach
 - 2026-12-11: optional fast pictures via Cloudflare Workers AI (CF_ACCOUNT_ID, CF_API_TOKEN, cap 50 a day); owner runs scripts/send-cloudflare.mjs. Not yet tried against Cloudflare. Falls back to AI Horde when unset.
 - 2026-12-11: US zone (New York look, black/grey/white, 4K photo from ElevenLabs flux-3-image) for US time zones; preview at /us, back with /us?off=1. US tenders are not collected.
 - 2026-12-11: the US zone follows the visitor's IP country (x-vercel-ip-country), so a VPN counts; time zone is the fallback.
+- 2026-12-11: owner dropped the separate US site. Night mode is now black, grey and white, with the New York picture behind the home page's main section; /us is gone.
