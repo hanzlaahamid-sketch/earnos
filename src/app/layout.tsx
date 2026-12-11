@@ -8,6 +8,7 @@ import "./identity.css";
 import "./culture.css";
 import "./vivid.css";
 import "./night.css";
+import "./chat.css";
 import { Bricolage_Grotesque, Instrument_Sans, Rozha_One } from "next/font/google";
 import { Nav } from "@/components/Nav";
 import { load } from "@/lib/sync";

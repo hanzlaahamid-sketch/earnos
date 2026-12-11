@@ -38,8 +38,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
       <input type="checkbox" id="chat-toggle" className="chat-toggle" key={`t${current}`} />
       <label htmlFor="chat-toggle" className="chat-toggle-label">Chats</label>
       <aside className="chat-side" aria-label="Chats">
-        <Link href="/earnos/brain?chat=new" className="btn">+ New chat</Link>
-        <Link href="/earnos/brain?chat=temp" className="extra" aria-current={current === "temp" ? "page" : undefined}>◌ Temporary chat</Link>
+        <Link href="/earnos/brain?chat=new" className="btn">New chat</Link>
+        <Link href="/earnos/brain?chat=temp" className="extra" aria-current={current === "temp" ? "page" : undefined}>Temporary chat</Link>
         <h2>Your chats</h2>
         <ul className="chat-list">
           {chats.map((x) => <li key={x.id}><Link href={`/earnos/brain?chat=${x.id}`} aria-current={current === String(x.id) ? "page" : undefined} title={x.title}>{x.title}</Link></li>)}
