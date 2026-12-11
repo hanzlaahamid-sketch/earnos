@@ -8,7 +8,7 @@ export interface Intent { tool: Tool; query: string; field?: FieldId; city?: str
 const FILLER = new Set("a an the find get search look for from me my on in to of and or with please can you i want need add link links here post put show some new any freelancer freelance jobs job gigs gig work content picture pictures image images photo photos free copyright copyrighted private not that is which are public domain create make ways way traffic visitors site website bring could would should hunt down paid pay that this those them company companies some someone earn money online".split(" "));
 const keywords = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{N}+#. ]+/gu, " ").split(/\s+/).filter((w) => w && !FILLER.has(w)).join(" ").slice(0, 80).trim();
 
-const FIELD_WORDS: Record<FieldId, RegExp> = { dentist: /dentist|dental/, clinic: /clinic|doctor|hospital|pharmac/, restaurant: /restaurant|cafe|café|food/, school: /school|college|academy/, hotel: /hotel|guest ?house/, salon: /salon|beauty|barber/, gym: /\bgym|fitness/, realestate: /real ?estate|propert|estate agent/, builders: /construction|builder|hardware|architect|contractors?\b/, shops: /\bshops?\b|retail|store/, auto: /\bcars?\b|workshop|mechanic|motor/, offices: /lawyer|account|\bit firms?\b|consultant|compan/ };
+const FIELD_WORDS: Record<FieldId, RegExp> = { dentist: /dentist|dental/, clinic: /clinic|doctor|hospital|pharmac/, restaurant: /restaurant|cafe|café|food/, school: /school|college|academy/, hotel: /hotel|guest ?house/, salon: /salon|beauty|barber/, gym: /\bgym|fitness/, realestate: /real ?estate|propert|estate agent/, builders: /construction|builder|hardware|architect|contractors?\b/, shops: /\bshops?\b|retail|store/, auto: /\bcars?\b|workshop|mechanic|motor/, offices: /lawyer|accountants?\b|accounting|\bit firms?\b|consultant|companies/ };
 
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 function when(t: string, now: Date): string | undefined {
@@ -25,7 +25,7 @@ export function understand(command: string, now = new Date()): Intent {
   const city = /\bin ([a-z][a-z .'-]{2,30}?)(?: (?:without|with|that|for|who|and)\b|[,.!?]|$)/.exec(t)?.[1]?.trim();
   const field = (Object.keys(FIELDS) as FieldId[]).find((f) => FIELD_WORDS[f].test(t));
 
-  const keep = /^(?:please )?(?:remember|note)(?: that)? (.+)$/i.exec(command.trim().replace(/[.!]+$/, ""));
+  const keep = /^(?:please )?(?:remember|note|keep (?:this |that |it )?in mind)(?: that)?[:,]? (.+)$/i.exec(command.trim().replace(/[.!]+$/, ""));
   if (keep && !/^(?:to )?(?:call|message|follow)/i.test(keep[1])) return { tool: "remember", query: keep[1].slice(0, 200) };
   if (/what do you (?:remember|know about me)|show (?:my )?(?:memory|memories)/.test(t)) return { tool: "recall", query: "" };
   const drop = /\bforget (?:memory |fact )?(\d+)/.exec(t);
@@ -100,9 +100,12 @@ export function understand(command: string, now = new Date()): Intent {
   if (/content|picture|image|photo|post\b/.test(t) && !/\bjobs?\b/.test(t)) return { tool: "find_content", query: keywords(t) };
   if (/tender|contract(?!or)/.test(t)) return { tool: "tenders", query: keywords(t) };
   if (/\bjobs?\b|freelanc|\bgigs?\b|\bwork\b|projects?/.test(t)) return { tool: "find_jobs", query: keywords(t) };
-  if (field && /lead|find|call|business|client|customer|\bin\b/.test(t)) return { tool: "find_leads", query: "", field, city };
+  if (field && (/\b(?:leads?|find|search|get|show|list|call|business(?:es)?|clients?|customers?|dhundo)\b/.test(t) || (city && t.split(/\s+/).length <= 6))) return { tool: "find_leads", query: "", field, city };
   return { tool: "help", query: "" };
 }
+
+/** Short and starting like an order. Only these are carried out when the AI cannot be reached. */
+export const plainOrder = (command: string) => command.trim().split(/\s+/).length <= 12 && /^(?:please )?(?:find|show|get|search|list|write|draft|make|create|remind|check|add|save|use|hide|unpublish|publish|delete|remove|change|set|undo|remember|forget|keep|every|stop|turn|share|post|upload|what should i do|what do you remember|i (?:received|spent|expect|offer)|my name is|my country is)\b/i.test(command.trim());
 
 /** "find dentists in Lahore and add them to my call list" is two steps. At most four. */
 export const steps = (command: string) => command.split(/\s*(?:;|\bthen\b|\band (?=(?:add|save) (?:them|these|those)\b|(?:write|draft) |remind ))\s*/i).map((s) => s.trim()).filter(Boolean).slice(0, 4);

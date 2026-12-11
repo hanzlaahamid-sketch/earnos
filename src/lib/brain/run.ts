@@ -2,7 +2,7 @@ import "server-only";
 import type { DatabaseSync } from "node:sqlite";
 import { getDb, audit } from "../db";
 import { politeFetchText } from "../security/fetcher";
-import { understand, steps, acceptSteps, type Intent } from "./understand";
+import { understand, steps, acceptSteps, plainOrder, type Intent } from "./understand";
 import { saveLeads, draftForNew, setReminder, recordMoney, briefing, REPEATABLE, addRoutine, listRoutines, stopRoutine, dueRoutines, markRoutine, remember, memories, forget, recentRequests, statusReport, jobsToBid } from "./skills";
 import { dialCode, currencyOf } from "../geo/place";
 import { todayPKT } from "../today";
@@ -42,6 +42,8 @@ async function think(command: string, chat: number): Promise<{ list: string[]; a
   // Orders about money, reminders and routines are read on this computer only; they never go to an AI.
   const local = ["money", "remind", "routine_add", "routine_list", "routine_stop", "check_ai", "today", "save_leads", "draft", "remember", "recall", "forget", "write_post", "status", "set", "theme", "upload", "share", "connectors", "publish_post", "write_blog", "site", "list_posts", "unpublish_post", "delete_post"];
   if (plain.every((x) => local.includes(understand(x).tool))) return { list: plain };
+  // Without a clear AI reading, only an obvious order is acted on. A sentence is never guessed at.
+  const unsure = (sorry: string) => (plain.every((x) => plainOrder(x) && understand(x).tool !== "help") ? { list: plain, answer: sorry } : { list: [], answer: sorry });
   if (aiName()) {
     try {
       const prompt = `You operate a work-finding app. Rewrite the owner's request as steps, each using exactly one of these phrasings: ${PHRASES.join(" | ")}. For job searches <words> is 1 or 2 plain words naming the skill (for "I make company logos, hunt me some gigs" write "find logo jobs"). The owner may use slang, short forms, typos, Urdu or Hindi written in English letters, or any mix: work out what they mean (\"koi logo ka kaam dhundo yaar\" means find logo jobs; \"aaj kya karun\" means what should I do today). Always write the steps in English phrasings. Include only what the owner asked for. Use the background and the earlier requests to fill gaps such as the skill or city, for words like "more" or "same".
@@ -51,11 +53,9 @@ async function think(command: string, chat: number): Promise<{ list: string[]; a
       if (list.length) return { list };
       const said = typeof raw.answer === "string" ? raw.answer.trim() : "";
       if (said) return { list: [], answer: said.slice(0, 1500) };
-      if (plain.every((x) => understand(x).tool !== "help")) return { list: plain };
-      return { list: [], answer: "I did not understand that. Say it another way." };
+      return unsure("I did not understand that, so I did nothing. Say it another way.");
     } catch (e) {
-      // Without the AI, fall back to keywords; say so only if those understand nothing.
-      return { list: plain.every((x) => understand(x).tool === "help") ? [] : plain, answer: `The AI did not answer (${(e as Error).message}). Try again in a minute.` };
+      return unsure(`The AI is busy, so I did nothing. Send that again in a moment. (${(e as Error).message})`);
     }
   }
   return { list: plain };

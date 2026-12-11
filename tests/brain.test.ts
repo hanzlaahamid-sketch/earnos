@@ -102,7 +102,7 @@ describe("busy AI model", () => {
     const asked: string[] = [];
     const fake = (async (url: string) => { asked.push(url); return asked.length === 1 ? new Response("", { status: 503 }) : new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: "ok" }] } }] })); }) as unknown as typeof fetch;
     expect(await askAi("hi", false, env, fake)).toBe("ok");
-    expect(asked[1]).not.toContain("flash-lite");
+    expect(asked[1]).not.toBe(asked[0]);
     let calls = 0;
     const hangs = (async () => { if (++calls === 1) throw new DOMException("slow", "TimeoutError"); return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: "ok" }] } }] })); }) as unknown as typeof fetch;
     expect(await askAi("hi", false, env, hangs)).toBe("ok");
@@ -260,4 +260,28 @@ describe("website orders", () => {
     expect(understand("undo website change")).toMatchObject({ tool: "site", query: "undo" });
     expect(understand("hide post 3").tool).toBe("unpublish_post");
   });
+});
+
+import { plainOrder } from "@/lib/brain/understand";
+describe("never guessing", () => {
+  const sentence = "keep this in mind this is the owner account type i am logged into and i am your developer your demo name is brain and i am hanzla";
+  it("reads a note about the owner as something to remember, not a business search", () => {
+    expect(understand(sentence).tool).toBe("remember");
+    expect(understand("this is the owner account i am logged in to").tool).toBe("help");
+    expect(understand("dentists in Lahore").tool).toBe("find_leads");
+  });
+  it("acts without the AI only on short, obvious orders", () => {
+    expect(plainOrder("find logo design jobs")).toBe(true);
+    expect(plainOrder("how do i get my first client in karachi")).toBe(false);
+    expect(plainOrder("i think my account has a problem")).toBe(false);
+  });
+  it("asks a second model when the first one hangs", async () => {
+    const env = { AI_PROVIDER: "gemini", AI_API_KEY: "k" } as unknown as NodeJS.ProcessEnv;
+    let calls = 0;
+    const fake = ((_: string, init: RequestInit) => ++calls === 1
+      ? new Promise<Response>((_, no) => init.signal!.addEventListener("abort", () => no(new Error("aborted"))))
+      : Promise.resolve(new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: "ok" }] } }] })))) as unknown as typeof fetch;
+    expect(await askAi("hi", false, env, fake)).toBe("ok");
+    expect(calls).toBe(2);
+  }, 10_000);
 });
