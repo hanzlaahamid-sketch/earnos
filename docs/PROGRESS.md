@@ -1,5 +1,8 @@
 # Progress log
 
+## 2026-12-11 — online preview
+Private repo github.com/hanzlaahamid-sketch/earnos; Vercel project earnos, connected to it; live at https://earnos-sand.vercel.app. Read-only public pages from showcase/hub.db (`npm run snapshot`, then commit and push to refresh). No env vars set, so the private area is locked. NOT done: Supabase. The app uses SQLite on local disk; putting the owner workspace online needs a Postgres port plus file storage. Vercel CLI needs a hostname workaround on this PC (emoji in computer name).
+
 ## 2026-12-11 — connectors
 /earnos/connectors: Telegram (with photo/video), Discord, WordPress (as draft), generic webhook; keys encrypted with data/connector.key; share links for WhatsApp, X, LinkedIn. Sends only by button or a typed order, never by AI. Not tested against the real services (no accounts/keys). Removed the model-name line from the chat.
 

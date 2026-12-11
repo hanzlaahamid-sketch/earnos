@@ -51,3 +51,7 @@ next-env.d.ts
 
 # database backups (contain private data)
 /backups/
+
+.vercel
+.env*
+!.env.example
