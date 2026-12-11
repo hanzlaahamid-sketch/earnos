@@ -51,3 +51,5 @@ Tests: 22 vitest tests pass; lint, tsc, `next build` clean; live refresh verifie
 Owner approvals needed: Supabase project, deployment, any paid service, outreach/sending.
 
 - 2026-12-11: full footer (brand, links, source credits, disclaimer); sign in/out stays visible on phones.
+
+- 2026-12-11: Rozgaar Atlas home hero, SARKARI stamp on tender tickets, truck-art colour moved to the footer, quieter sunset.

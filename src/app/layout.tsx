@@ -5,6 +5,7 @@ import { getDb } from "@/lib/db";
 import { getSite } from "@/lib/settings";
 import "./theme.css";
 import "./identity.css";
+import "./culture.css";
 import { Bricolage_Grotesque, Instrument_Sans, Rozha_One } from "next/font/google";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
