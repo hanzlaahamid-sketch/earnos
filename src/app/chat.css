@@ -33,3 +33,5 @@ body:has(.chat) .chat-side .btn .icon{color:inherit}
 .signin ul{list-style:none;margin:20px 0 0;padding:16px 0 0;border-top:1px solid var(--line);display:grid;gap:14px;text-align:left}
 .signin li{display:flex;gap:12px}.signin li>span{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:8px;background:var(--tint);color:var(--ink)}
 .signin li p{margin:2px 0 0;font-size:.88rem;color:var(--muted)}
+/* without this the browser paints a white box behind Google's button in dark mode */
+.signin iframe{color-scheme:light}
