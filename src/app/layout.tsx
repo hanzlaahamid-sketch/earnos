@@ -8,7 +8,7 @@ import "./identity.css";
 import { Bricolage_Grotesque, Instrument_Sans, Rozha_One } from "next/font/google";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
-import { isOwner } from "@/lib/auth";
+import { isOwner, authConfigured } from "@/lib/auth";
 
 const head = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-head" });
 const body = Instrument_Sans({ subsets: ["latin"], variable: "--font-body" });
@@ -28,10 +28,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body suppressHydrationWarning>
         <script dangerouslySetInnerHTML={{ __html: "try{var p=localStorage.getItem('phase');if(p)document.documentElement.dataset.phase=p}catch(e){}" }} />
         <a href="#main" style={{ position: "absolute", left: -999 }} className="skip">Skip to content</a>
-        <Nav owner={owner} theme={theme} preview={!!process.env.VERCEL} />
+        <Nav owner={owner} theme={theme} preview={!!process.env.VERCEL && !authConfigured()} />
         {announcement && <p className="announce">{announcement}</p>}
         <main id="main"><div className="wrap">{children}</div></main>
-        <Footer owner={owner} preview={!!process.env.VERCEL} />
+        <Footer owner={owner} preview={!!process.env.VERCEL && !authConfigured()} />
       </body>
     </html>
   );
