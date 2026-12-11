@@ -12,12 +12,12 @@ export const FEATURES = [
   "Public site: opportunities, construction tenders, posts with pictures and video, blog, bid planner",
   "Connectors: send posts to Telegram, Discord, WordPress or any webhook, and share links for WhatsApp, X and LinkedIn",
   "Website control by chat: change the headline, subtitle or announcement, hide or show home sections, change the accent colour, undo, and write posts and articles",
-  "Image maker: new AI pictures from a description, through the free Pollinations service",
+  "Image maker: new AI pictures from a description, through AI Horde, a free volunteer-run service",
   "Sign in with Google: only the owner's address opens the private workspace",
   "Sunrise-to-night colour themes, and your country detected from the time zone",
 ];
 export const LIMITS = [
-  "The free image service allows about one picture every 45 seconds",
+  "Free pictures wait in a queue: usually 30 seconds to 3 minutes",
   "The brain changes content and settings, not the program code: brand new features need a developer",
   ...(process.env.VERCEL ? ["Online uploads are limited to about 4 MB, so most videos do not fit"] : ["This copy runs on the owner's computer, so nobody else can visit it"]),
   "Anyone can sign in with Google, but only the owner gets the private workspace",
