@@ -1,0 +1,6 @@
+/data
+/backups
+/exports
+.env*
+!.env.example
+*.bat

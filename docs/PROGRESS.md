@@ -1,0 +1,50 @@
+# Progress log
+
+## 2026-12-11 — connectors
+/earnos/connectors: Telegram (with photo/video), Discord, WordPress (as draft), generic webhook; keys encrypted with data/connector.key; share links for WhatsApp, X, LinkedIn. Sends only by button or a typed order, never by AI. Not tested against the real services (no accounts/keys). Removed the model-name line from the chat.
+
+## 2026-12-11 — chat interface, blog, website control
+/earnos/brain is a chat (Enter sends, Tab accepts predicted text, attach photos/videos, New chat). AI reads slang and Roman Urdu; looks at attached photos (sent to Google); makes drafts from attachments. /blog with drafts. Brain edits home headline/subtitle/announcement, lists/unpublishes posts; delete and publish only by a typed order or button. 60 tests; AI paths live-checked. The chat screen has NOT been checked visually.
+
+## 2026-12-11 — video posts; brain does more
+Posts take pictures (8 MB) and video (100 MB or YouTube link), stored in data/uploads (NOT included in npm run backup). Brain: memory, follow-ups from earlier requests, post drafts (publish only by typed order or button), bid drafts (never submitted), status report, settings and theme by request. 58 tests; Gemini live-checked.
+
+## 2026-12-11 — brain acts
+Chains of orders (“... and add them ... and write messages”), briefing, save leads to call list, draft messages (never sent), reminders, money entries, daily routines (run by the app while it is running), AI connection check. With an AI, free wording is rewritten into known phrases only; unmatched questions get an answer. Verified live: Lahore dentists -> call list -> 5 drafts -> routine. 53 tests. Not done: 3D model search, place photos, learning from skips.
+
+## 2026-12-10 — the brain (owner)
+/earnos/brain: typed instructions -> find_jobs (Freelancer public search), find_leads, find_content (Openverse CC0/public domain, publish by button to /library), tenders, traffic ideas. Works without AI by keyword understanding; AI_PROVIDER=gemini|ollama adds a model that may only choose among those tools. Machine has 6 GB RAM and no GPU. Check Freelancer's API terms before using this beyond personal searches.
+
+## 2026-12-10 — listing cards
+Contracts and jobs are painted tickets with days-left on the stub; found businesses and the call queue are truck number plates. Compared against Freelancer and Guru, which use plain rows.
+
+## 2026-12-10 — cards in our own colours
+Owner feedback: the previous pass copied the reference. Removed the green palette and strip; kept only the card idea, redrawn as arched truck-panel cards with painted rosettes, coloured by the live sun theme.
+
+## 2026-12-10 — identity and navbar
+One navbar for public and private pages: real tender count strip, forest bar, Find/Reach/Track menus of tall cards with original isometric drawings (src/components/Art.tsx, identity.css), after a Dribbble reference the owner chose. Our own logo mark (sun on three steps), Urbanist type.
+
+## 2026-12-10 — worldwide, sun theme, lead finding, calls
+Country, city and currency from the browser time zone (override in Settings). Theme follows the real sun (dawn, day, truck-art sunset, night). New sources: World Bank procurement notices per country; OpenStreetMap business search (free server, sometimes full; verified 55 Islamabad restaurants with phones). Find leads, Calls with script and one-tap result. 44 tests.
+Not covered: national tender portals other than Pakistan; local job boards.
+
+## 2026-12-10 — contacts, messaging, pictures
+Added: private Contacts and a manual message log (opens WhatsApp/email/SMS with the text filled in; the owner sends; Do-not-contact blocks drafting; opt-out recorded from a reply). Pictures in public/images were generated with ChatGPT at 1672x941 and upscaled with ffmpeg to 3840x2160 (not native 4K); replace the files with native 4K renders when available. 38 tests.
+
+## 2026-12-10 — automation, settings, visuals
+Added: scheduled checking while the app runs (src/instrumentation.ts); Remotive + Jobicy remote-job feeds (private, credited, max once per 6 h); Settings page; saved searches with new-match flags on Today; icons; pipeline chart; removed the empty Market Pulse and Research pages. 36 tests; live run fetched 150 PPRA, 50 Jobicy, 14 Remotive on a throwaway database.
+Pictures: slots ready for public/images/{hero-site,blueprints,desk}.jpg at 3840x2160 (hidden until the files exist). ElevenLabs free daily image limit reached before 4K renders; flow PeEi3rrAmHHdrbhHCFtv has the three prompts set to Seedream 5.5 at 3840x2160.
+
+## 2026-12-10 — 5-day sprint, Day 1
+Added: opportunity `type`, `next_action`, `notes`, `verified_at` columns (additive upgrade on start); public pages and counts limited to government tenders so private leads cannot leak; `npm run backup` / `npm run restore`.
+
+Also built the same day (Days 2-4 core): manual lead entry and CSV import; type filter; pipeline stages, next action and follow-up dates; template drafts with exact-text approval and manual 'I sent it'; money ledger (only received is cash); Today page. 33 tests; clicked through on a throwaway database copy.
+Not built: automatic sources beyond PPRA, scheduled refresh, saved searches, survey, deployment, AI drafting.
+
+## 2026-12-09 — Milestone 1 (Phase 1 foundation)
+Built: Next 16 project; PPRA adapter + saved-fixture tests; SSRF-safe polite fetcher; status/dedupe/100-pt scoring; idempotent refresh job with run history & overlap guard; protected job endpoint; public site (home, opportunities, construction, detail, tools, about, placeholders for Market Pulse/Research); private EarnOS (login, overview, explorer w/ score breakdown, sources/refresh/pause); full Postgres schema + RLS draft.
+Decisions: SQLite locally (no credentials/cost); `cacheComponents` disabled; owner-password auth until Supabase exists; dedupe key includes reference no. (real-data collision found); contact email parsed strictly (real-data bug found).
+Tests: 22 vitest tests pass; lint, tsc, `next build` clean; live refresh verified against epms.ppra.gov.pk (50 records, 17 construction, idempotent re-run skipped; forged cookie rejected; public pages show no scores).
+Owner approvals needed: Supabase project, deployment, any paid service, outreach/sending.
+
+- 2026-12-11: full footer (brand, links, source credits, disclaimer); sign in/out stays visible on phones.

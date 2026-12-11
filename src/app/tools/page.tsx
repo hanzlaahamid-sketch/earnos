@@ -1,0 +1,23 @@
+import { Planner } from "@/components/Planner";
+import { Photo } from "@/components/Photo";
+export const metadata = { title: "Tools" };
+const checks = [
+  "Is the buyer allowed to accept bids from my type of firm (see eligibility section)?",
+  "Does the tender require registration (e.g. PEC category, tax registration, sales-tax, chamber/trade licence)? Do I hold it, current?",
+  "Experience: does it require similar completed projects, of what value and period? Can I document them?",
+  "Financial: turnover, bank statements, solvency certificate or audited accounts required?",
+  "Bid security / earnest money: amount, form (e.g. pay order), and who it must be payable to.",
+  "Document fee and how documents are obtained (online or in person).",
+  "Technical capacity: key staff, machinery, site presence the documents demand.",
+  "Is a joint venture or local partner permitted or required?",
+  "Submission method, exact closing time, opening time, and bid validity period.",
+  "Evaluation basis (lowest evaluated bid, QCBS, etc.) and any disqualification clauses.",
+];
+export default function Page() {
+  return (<><h1>Tools</h1><p className="lede">Practical, assumption-explicit helpers. Nothing here invents prices or gives professional advice.</p>
+    <Photo file="blueprints.jpg" alt="Rolled drawings, a hard hat and a ruler on a drafting table" />
+    <h2>Tender deadline planner</h2><Planner />
+    <h2>Tender eligibility checklist</h2>
+    <div className="card"><p className="meta">Work through this against the actual tender documents. If any answer is “don’t know”, treat eligibility as unresolved rather than assuming you qualify.</p>
+      <ul style={{ listStyle: "none", padding: 0 }}>{checks.map((c, i) => <li key={i} style={{ margin: "8px 0" }}><label style={{ display: "flex", gap: 10, color: "inherit", fontSize: "1rem" }}><input type="checkbox" style={{ minHeight: 0, marginTop: 5 }} /> {c}</label></li>)}</ul></div></>);
+}

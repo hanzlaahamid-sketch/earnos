@@ -1,0 +1,72 @@
+import "server-only";
+import { getDb } from "./db";
+import { deriveStatus } from "./pipeline/status";
+import { manualStatus } from "./leads";
+import { countryName } from "./geo/place";
+import type { OppStatus, OppType } from "./types";
+
+/** Public pages see government tenders only. Every other type is private unless the caller is owner-only code. */
+const PUBLIC_ONLY = "source_id IN ('ppra-active-tenders','worldbank')";
+/** Government tenders of one country: PPRA is Pakistan; World Bank rows carry the country name. */
+const tendersOf = (cc: string) => (cc === "PK" ? "(source_id='ppra-active-tenders' OR (source_id='worldbank' AND location=?))" : "(source_id='worldbank' AND location=?)");
+
+export interface OppRow {
+  id: number; source_id: string; external_id: string; canonical_url: string; title: string; issuer: string | null; office: string | null; location: string | null;
+  module: string; sector: string | null; procurement_category: string | null; procurement_type: string | null; procurement_method: string | null; nature: string | null;
+  reference_no: string | null; source_status: string | null; status: OppStatus; published_at: string | null; closes_at: string | null; closing_timezone: string | null;
+  estimated_value: number | null; currency: string | null; bid_security: string | null; document_fee: string | null; contact_name: string | null; contact_email: string | null;
+  type: OppType; next_action: string | null; notes: string | null; verified_at: string | null;
+  source_name: string | null;
+  verification: string; classification_basis: string; missing_json: string; first_seen_at: string; last_checked_at: string; last_changed_at: string; score: number; score_json: string;
+}
+export interface Filters { country?: string; type?: string; q?: string; module?: string; status?: string; category?: string; page?: number }
+const PAGE = 25;
+
+export function listOpportunities(f: Filters, withScore = false, includePrivate = false) {
+  const db = getDb(); const w: string[] = ["is_test=0"]; const a: (string | number)[] = [];
+  if (!includePrivate) w.push(PUBLIC_ONLY);
+  if (f.country && /^[A-Z]{2}$/.test(f.country)) {
+    const mine = tendersOf(f.country);
+    w.push(includePrivate ? `(${mine} OR source_id='manual' OR (source_id IN ('remotive','jobicy','freelancer') AND open_to(location,?)=1))` : mine);
+    a.push(countryName(f.country));
+    if (includePrivate) a.push(f.country);
+  }
+  if (f.module === "construction" || f.module === "business") { w.push("module=?"); a.push(f.module); }
+  const st = f.status ?? "active";
+  const past = "closes_at IS NOT NULL AND julianday(closes_at) <= julianday('now')";
+  if (st === "active") w.push(`status='active' AND NOT (${past})`);
+  else if (st === "expired") w.push(`(status='expired' OR (status='active' AND ${past}))`);
+  else if (st !== "all") { w.push("status=?"); a.push(st); }
+  if (f.type && includePrivate) { w.push("type=?"); a.push(f.type); }
+  if (f.category) { w.push("procurement_category=?"); a.push(f.category); }
+  if (f.q) { w.push("(title LIKE ? OR issuer LIKE ? OR external_id LIKE ? OR reference_no LIKE ? OR location LIKE ? OR sector LIKE ?)"); const q = `%${f.q.slice(0, 80)}%`; a.push(q, q, q, q, q, q); }
+  const where = w.join(" AND ");
+  const total = (db.prepare(`SELECT COUNT(*) c FROM opportunities WHERE ${where}`).get(...a) as { c: number }).c;
+  const page = Math.max(1, f.page ?? 1);
+  const order = withScore ? "score DESC, closes_at IS NULL, closes_at ASC, first_seen_at DESC" : "closes_at ASC";
+  const rows = db.prepare(`SELECT * FROM opportunities WHERE ${where} ORDER BY ${order} LIMIT ${PAGE} OFFSET ${(page - 1) * PAGE}`).all(...a) as unknown as OppRow[];
+  return { rows, total, page, pages: Math.max(1, Math.ceil(total / PAGE)) };
+}
+
+export function getOpportunity(id: number, includePrivate = false) {
+  const db = getDb();
+  const o = db.prepare(`SELECT * FROM opportunities WHERE id=? AND is_test=0${includePrivate ? "" : ` AND ${PUBLIC_ONLY}`}`).get(id) as OppRow | undefined;
+  if (!o) return null;
+  // Status is re-derived at read time so a passed deadline is never shown as active.
+  o.status = o.source_id === "manual" ? manualStatus(o.closes_at) : o.source_id !== "ppra-active-tenders" && o.source_id !== "worldbank" ? (o.status === "active" ? manualStatus(o.closes_at) : o.status) : deriveStatus({ sourceStatus: o.source_status, closesAt: o.closes_at, verification: o.verification as never });
+  const changes = db.prepare("SELECT * FROM change_log WHERE opportunity_id=? ORDER BY id DESC LIMIT 20").all(id) as { changed_at: string; field: string; old_value: string | null; new_value: string | null }[];
+  const evidence = db.prepare("SELECT * FROM evidence WHERE opportunity_id=? ORDER BY id DESC LIMIT 5").all(id) as { url: string; excerpt: string; fetched_at: string }[];
+  return { o, changes, evidence };
+}
+
+export function stats(country?: string) {
+  const db = getDb();
+  const mine = country ? tendersOf(country) : PUBLIC_ONLY;
+  const args = country ? [countryName(country)] : [];
+  const count = (extra: string) => (db.prepare(`SELECT COUNT(*) c FROM opportunities WHERE is_test=0 AND ${mine}${extra}`).get(...args) as { c: number }).c;
+  const last = db.prepare("SELECT * FROM source_runs WHERE (source_id='ppra-active-tenders' OR source_id LIKE 'worldbank-%') AND status IN ('ok','error') ORDER BY id DESC LIMIT 1").get() as { finished_at: string; status: string; declared_total: number | null; error: string | null } | undefined;
+  return { active: count(" AND status='active'"), construction: count(" AND status='active' AND module='construction'"), total: count(""), last };
+}
+export const categories = () => (getDb().prepare("SELECT DISTINCT procurement_category c FROM opportunities WHERE procurement_category IS NOT NULL AND source_id='ppra-active-tenders' ORDER BY 1").all() as { c: string }[]).map((r) => r.c);
+export const sourceRuns = () => getDb().prepare("SELECT * FROM source_runs ORDER BY id DESC LIMIT 20").all() as unknown as { id: number; source_id: string; started_at: string; finished_at: string | null; status: string; fetched: number; inserted: number; updated: number; duplicates: number; declared_total: number | null; error: string | null; trigger: string }[];
+export const sourceRow = () => getDb().prepare("SELECT * FROM sources WHERE id='ppra-active-tenders'").get() as { id: string; name: string; base_url: string; method: string; paused: number; min_interval_min: number } | undefined;

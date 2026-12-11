@@ -1,0 +1,318 @@
+import "server-only";
+import type { DatabaseSync } from "node:sqlite";
+import { getDb, audit } from "../db";
+import { politeFetchText } from "../security/fetcher";
+import { understand, steps, acceptSteps, type Intent } from "./understand";
+import { saveLeads, draftForNew, setReminder, recordMoney, briefing, REPEATABLE, addRoutine, listRoutines, stopRoutine, dueRoutines, markRoutine, remember, memories, forget, recentRequests, statusReport, jobsToBid } from "./skills";
+import { dialCode, currencyOf } from "../geo/place";
+import { todayPKT } from "../today";
+import type { Business } from "../sources/osm";
+import { aiName, askAi } from "./ai";
+import { FEATURES, LIMITS, problems } from "./about";
+import { freelancerUrl, parseFreelancer } from "../sources/freelancer";
+import { storeFeedItems } from "../feed-store";
+import { openverseUrl, parseOpenverse, saveToLibrary, addPost, listPosts, approvePost, getPost, hidePost, deletePost } from "../library";
+import { removeUpload } from "../uploads";
+import { CONNECTORS, connected, send, type ConnectorId } from "../connectors";
+import { createDraft, updateDraft, listDrafts } from "../workflow";
+import { FIELDS } from "../sources/osm";
+import { findBusinesses, geocode } from "../find";
+import { listOpportunities } from "../queries";
+import { getSettings, saveSettings, setSite, type Site } from "../settings";
+import type { Place } from "../geo/place";
+
+export interface Reply { text: string; lines?: string[]; links?: { label: string; href: string }[]; pictures?: number[]; records?: number[]; theme?: string; draft?: number; media?: string[]; pick?: boolean; found?: { field: string; city: string; list: Business[] } }
+
+const PHRASES = ["find <words> jobs", "find <dentists|clinics|restaurants|schools|hotels|salons|gyms|real estate|construction|shops|car workshops|law firms> in <city>", "add them to my call list", "write messages to my new leads", "remind me to call <name> tomorrow", "I received <amount> from <who>", "I spent <amount> on <what>", "show <words> tenders", "find free pictures of <thing>", "make ways to bring traffic", "what should I do today", "every morning find <words> jobs", "show routines", "stop routine <number>", "remember that <fact about me>", "what do you remember", "write a post about <topic>", "write bids for those jobs", "write a bid for <words> job", "check everything", "my name is <name>", "I offer <service>", "use <night|day|sunset|dawn|auto> theme", "turn <on|off> automatic checking", "only keep <words> jobs", "write a blog about <topic>", "change headline to <words>", "change subtitle to <words>", "change announcement to <words>", "remove announcement", "show my posts", "unpublish post <number>", "review the website features and defects", "upload a photo", "upload a video", "show connectors"];
+
+/** Earlier free chat, so follow-up questions make sense. Search results are never included. */
+const chatHistory = () => (getDb().prepare("SELECT command, reply FROM brain_log WHERE tool='chat' ORDER BY id DESC LIMIT 4").all() as { command: string; reply: string }[])
+  .reverse().map((r) => ({ owner: r.command, you: (JSON.parse(r.reply) as Reply).text.slice(0, 300) }));
+
+/** What the AI may know about the owner: what they offer and what they asked it to remember. */
+function background() {
+  const d = getDb(), s = getSettings(d);
+  const facts = [s.offer && `They offer: ${s.offer}`, ...memories(d).map((m) => m.fact)].filter(Boolean);
+  return facts.length ? `Background about the owner: ${JSON.stringify(facts)}. ` : "";
+}
+
+/** Splits the command into steps. With an AI, free wording is first rewritten into known phrases. */
+async function think(command: string): Promise<{ list: string[]; answer?: string }> {
+  const plain = steps(command);
+  // Orders about money, reminders and routines are read on this computer only; they never go to an AI.
+  const local = ["money", "remind", "routine_add", "routine_list", "routine_stop", "check_ai", "today", "save_leads", "draft", "remember", "recall", "forget", "write_post", "status", "set", "theme", "upload", "share", "connectors", "publish_post", "write_blog", "site", "list_posts", "unpublish_post", "delete_post"];
+  if (plain.every((x) => local.includes(understand(x).tool))) return { list: plain };
+  if (aiName()) {
+    try {
+      const prompt = `You operate a work-finding app. Rewrite the owner's request as steps, each using exactly one of these phrasings: ${PHRASES.join(" | ")}. For job searches <words> is 1 or 2 plain words naming the skill (for "I make company logos, hunt me some gigs" write "find logo jobs"). The owner may use slang, short forms, typos, Urdu or Hindi written in English letters, or any mix: work out what they mean (\"koi logo ka kaam dhundo yaar\" means find logo jobs; \"aaj kya karun\" means what should I do today). Always write the steps in English phrasings. Include only what the owner asked for. Use the background and the earlier requests to fill gaps such as the skill or city, for words like "more" or "same".
+      ${background()}Earlier requests: ${JSON.stringify(recentRequests(getDb()))}. Reply as JSON {"steps":["..."]}. If the request is a question or none apply, reply {"steps":[]}. Request: ${JSON.stringify(command)}`;
+      const list = acceptSteps(JSON.parse(await askAi(prompt, true)));
+      if (list.length) return { list };
+      return { list: [], answer: (await askAi(`Answer briefly and honestly, in plain words, for someone trying to earn money from freelance work and local clients. Do not invent facts, prices or listings. Reply in the same language and tone the owner used, slang is fine. You cannot browse, send messages or submit bids, so never claim you did. The owner CAN upload their own photos and videos here: they press +, attach, type \"post this\" and press Send. This website has exactly these features: ${JSON.stringify(FEATURES)} and these limits: ${JSON.stringify(LIMITS)}; never invent others. ${background()}Earlier conversation: ${JSON.stringify(chatHistory())}. Question: ${JSON.stringify(command)}`, false)).trim().slice(0, 1500) };
+    } catch (e) {
+      // Without the AI, fall back to keywords; say so only if those understand nothing.
+      return { list: plain.every((x) => understand(x).tool === "help") ? [] : plain, answer: `The AI did not answer (${(e as Error).message}). Try again in a minute.` };
+    }
+  }
+  return { list: plain };
+}
+
+async function trafficPlan(d: DatabaseSync, topic: string, place: Place | null): Promise<Reply> {
+  const open = listOpportunities({ country: place?.country }).total;
+  const s = getSettings(d);
+  if (aiName()) {
+    const text = await askAi(`Give 6 short, honest, free ways to bring visitors to a small website that lists government tenders and offers "${s.offer || "services"}" in ${place?.name ?? "my country"}. Topic: ${topic || "general"}. No spam, no fake reviews, no bought followers. One line each, no numbering.`, false);
+    return { text: "Ideas from the AI. Check them before acting.", lines: text.split("\n").map((l) => l.replace(/^[-*\d.\s]+/, "").trim()).filter(Boolean).slice(0, 8) };
+  }
+  return { text: "A starter plan (fixed advice; connect an AI for ideas tailored to your topic):", lines: [
+    `Share one useful tender a day from your ${open} open ones, with the official link, in groups that allow it.`,
+    "Publish a short weekly roundup of closing-soon tenders; people search for deadlines.",
+    "Add your page to your WhatsApp status and email signature.",
+    `Ask five people you serve what they search for, and make one page for each answer${topic ? `, starting with “${topic}”` : ""}.`,
+    "Put the free deadline planner (Tools) forward: something useful gets shared more than adverts.",
+    "Put the site online before promoting it. Right now it only runs on your computer, so visitors cannot reach it.",
+  ] };
+}
+
+/** The most recent businesses the brain found, so "add them" knows who "them" is. */
+function lastFound(d: DatabaseSync) {
+  for (const row of d.prepare("SELECT reply FROM brain_log ORDER BY id DESC LIMIT 10").all() as { reply: string }[]) {
+    const f = (JSON.parse(row.reply) as Reply).found;
+    if (f?.list.length) return f;
+  }
+  return null;
+}
+
+async function act(d: DatabaseSync, i: Intent, place: Place | null, found: Reply["found"] | null): Promise<Reply> {
+  const settings = getSettings(d);
+  if (i.tool === "today") {
+    const lines = briefing(d);
+    return lines.length ? { text: "Here is your day:", lines: lines.map((l) => l.text), links: [{ label: "Open Today", href: "/earnos" }] } : { text: "Nothing is waiting. Good next step: find dentists in your city and add them to your call list." };
+  }
+  if (i.tool === "save_leads") {
+    const from = found ?? lastFound(d);
+    if (!from) return { text: "First tell me who to find, for example: find dentists in Lahore." };
+    const r = saveLeads(d, from.list, from.field, from.city, dialCode(place?.country));
+    return { text: `Added ${r.added} to your call list${r.skipped ? ` (${r.skipped} were already saved or had an unusable number)` : ""}.`, links: [{ label: "Open calls", href: "/earnos/calls" }] };
+  }
+  if (i.tool === "draft") {
+    let pitch = "";
+    if (aiName() && (settings.offer || memories(d).length)) {
+      try {
+        // Only the owner's offer goes to the AI, never a contact's name or number; the code adds those.
+        pitch = (await askAi(`Write 2 short, honest sentences for a first message to a local business, ending with one easy question. No greeting, no signature, no placeholders, no invented claims. ${background()}`, false)).trim().slice(0, 500);
+        if (/[\[\]{}]/.test(pitch)) pitch = "";
+      } catch { pitch = ""; }
+    }
+    const made = draftForNew(d, settings.myName, settings.offer, 5, pitch);
+    if (!made.length) return { text: "No new contacts without a message. Find and save some leads first." };
+    return { text: `Wrote ${made.length} draft ${made.length === 1 ? "message" : "messages"}. Read each one, then send it from your own phone.${settings.myName && settings.offer ? "" : " Add your name and what you offer in Settings to fill the gaps."}`, links: made.map((m) => ({ label: m.name, href: `/earnos/contacts/${m.id}` })) };
+  }
+  if (i.tool === "remind") {
+    const r = setReminder(d, i.query, i.date!);
+    return r.ok ? { text: `I will remind you about ${r.name} on ${r.date}.`, links: [{ label: r.name, href: `/earnos/contacts/${r.id}` }] } : { text: r.reason };
+  }
+  if (i.tool === "money") {
+    const currency = currencyOf(place?.country);
+    recordMoney(d, i.kind!, i.amount!, currency, i.query);
+    return { text: `Recorded ${currency} ${i.amount!.toLocaleString("en")} as ${i.kind === "received" ? "received" : i.kind === "cost" ? "a cost" : "expected (not counted as cash)"}. Remove it under Money if that is wrong.`, links: [{ label: "Money", href: "/earnos/money" }] };
+  }
+  if (i.tool === "remember") {
+    const id = remember(d, i.query);
+    return { text: `I will remember that (${id}): “${i.query}”. Say “forget ${id}” to remove it.` };
+  }
+  if (i.tool === "recall") {
+    const all = memories(d);
+    return all.length ? { text: "What I remember:", lines: all.map((m) => `${m.id}. ${m.fact}`) } : { text: "Nothing yet. For example: remember that I design logos and charge 5000 PKR." };
+  }
+  if (i.tool === "forget") return { text: forget(d, i.id!) ? "Forgotten." : `There is no memory ${i.id}.` };
+  if (i.tool === "write_post") {
+    if (!aiName()) return { text: "Writing posts needs the AI. Connect it, or write the post yourself under Post." };
+    const raw = await askAi(`Write a short social post about: ${JSON.stringify(i.query)}. ${background()}Honest, plain language, no invented facts, prices, numbers or testimonials. Reply as JSON {"title":"...","body":"..."}.`, true);
+    const post = JSON.parse(raw) as { title?: string; body?: string };
+    const postId = addPost(d, { title: String(post.title ?? i.query), body: String(post.body ?? ""), draft: true });
+    return { text: "I wrote a draft. Read it, then press Publish. Nothing is public yet.", draft: postId, lines: [String(post.title ?? ""), String(post.body ?? "")].filter(Boolean), links: [{ label: "Review the draft", href: "/library" }] };
+  }
+  if (i.tool === "status") return { text: "Here is where things stand:", lines: statusReport(d), links: [{ label: "Today", href: "/earnos" }, { label: "Sources", href: "/earnos/sources" }] };
+  if (i.tool === "bid") {
+    const recent = (d.prepare("SELECT reply FROM brain_log ORDER BY id DESC LIMIT 6").all() as { reply: string }[]).flatMap((r) => (JSON.parse(r.reply) as Reply).records ?? []);
+    const jobs = jobsToBid(d, i.query, recent);
+    if (!jobs.length) return { text: "I found no open job without a draft to bid on. First ask me to find some, for example: find logo jobs." };
+    let ai = 0;
+    for (const j of jobs) {
+      const draftId = createDraft(d, j.id, "proposal");
+      if (!aiName()) continue;
+      try {
+        // The job title comes from outside. The AI can only return text here, and you read it before using it.
+        const body = (await askAi(`You are the freelancer applying. Write your short, honest bid to the client who posted the job titled ${JSON.stringify(j.title)}. ${background()}That background describes you, not the client: say "I" for yourself and "you" for the client. Say what you would do and ask one useful question. No invented experience, clients or prices; write [your price] and [your name] where needed. Plain text only.`, false)).trim();
+        const cur = listDrafts(d, j.id).find((x) => x.id === draftId)!;
+        if (body) { updateDraft(d, draftId, { recipient: cur.recipient, subject: cur.subject, body }); ai++; }
+      } catch { /* the template draft stays */ }
+    }
+    return { text: `Wrote ${jobs.length} bid ${jobs.length === 1 ? "draft" : "drafts"}${ai ? "" : " from the template"}. I cannot submit them: open each, fill the [gaps], copy it to the job site and send it there.`, links: jobs.map((j) => ({ label: j.title.slice(0, 60), href: `/earnos/opportunities/${j.id}` })) };
+  }
+  if (i.tool === "set") {
+    const cur = getSettings(d);
+    const form: Record<string, string> = { autoRefresh: cur.autoRefresh ? "on" : "", remotive: cur.remotive ? "on" : "", jobicy: cur.jobicy ? "on" : "", intervalHours: String(cur.intervalHours), ppraPages: String(cur.ppraPages), keywords: cur.keywords, country: cur.country, myName: cur.myName, offer: cur.offer,
+      categories: cur.profile.preferredCategories.join(", "), minValue: String(cur.profile.minValuePkr), goodValue: String(cur.profile.goodValuePkr), pec: cur.profile.registeredWithPEC === null ? "" : cur.profile.registeredWithPEC ? "yes" : "no" };
+    form[i.query] = i.query === "autoRefresh" ? (i.city === "on" ? "on" : "") : i.city!;
+    saveSettings(d, form);
+    const label = ({ myName: "your name", offer: "what you offer", country: "your country", autoRefresh: "automatic checking", keywords: "the job words to keep" } as Record<string, string>)[i.query];
+    return { text: `Set ${label} to “${i.city}”.`, links: [{ label: "Settings", href: "/earnos/settings" }] };
+  }
+  if (i.tool === "theme") return { text: `Switched the colours to ${i.query === "auto" ? "follow the sun" : i.query}.`, theme: i.query };
+  if (i.tool === "publish_post") {
+    const waiting = listPosts(d, true).filter((p) => p.draft === 1);
+    const post = i.id ? waiting.find((p) => p.id === i.id) : waiting[0];
+    if (!post) return { text: "There is no draft post waiting." };
+    approvePost(d, post.id);
+    return { text: `Published “${post.title}” on your Posts page.`, links: [{ label: "See it", href: "/library" }] };
+  }
+  if (i.tool === "write_blog") {
+    if (!aiName()) return { text: "Writing articles needs the AI. Connect it, or write it yourself on the Blog page." };
+    const made = JSON.parse(await askAi(`Write a helpful blog article about: ${JSON.stringify(i.query)}. ${background()}300 to 500 words, plain language, short paragraphs. No invented facts, statistics, prices or testimonials. Reply as JSON {"title":"...","body":"..."}.`, true)) as { title?: string; body?: string };
+    const id = addPost(d, { title: String(made.title ?? i.query), body: String(made.body ?? ""), draft: true, kind: "blog" });
+    return { text: "I wrote a draft article. Read it, then publish it.", lines: [String(made.title ?? i.query)], draft: id, links: [{ label: "Read the draft", href: `/blog/${id}` }] };
+  }
+  if (i.tool === "site") {
+    const key = i.query as keyof Site;
+    setSite(d, key, i.city ?? "");
+    const label = key === "title" ? "home page headline" : key === "subtitle" ? "home page subtitle" : "announcement bar";
+    return { text: i.city ? `Changed the ${label} to “${i.city}”. Visitors see it now.` : `Removed the ${label}.`, links: [{ label: "See the website", href: "/" }] };
+  }
+  if (i.tool === "list_posts") {
+    const all = listPosts(d, true).slice(0, 15);
+    return all.length ? { text: "Your posts and articles:", lines: all.map((p) => `${p.id}. ${p.title} (${p.kind === "blog" ? "article" : "post"}, ${p.draft ? "draft" : "public"})`) } : { text: "You have no posts yet." };
+  }
+  if (i.tool === "unpublish_post") return { text: hidePost(d, i.id!) ? `Post ${i.id} is now hidden from visitors.` : `There is no post ${i.id}.` };
+  if (i.tool === "delete_post") {
+    const p = getPost(d, i.id!, true);
+    if (!p) return { text: `There is no post ${i.id}.` };
+    deletePost(d, p.id); removeUpload(p.image); removeUpload(p.video);
+    return { text: `Deleted “${p.title}”.` };
+  }
+  if (i.tool === "review") {
+    const found = problems(d, !!aiName());
+    const lines = ["WHAT IT DOES", ...FEATURES, "PROBLEMS I CAN SEE NOW", ...(found.length ? found : ["None detected in your data."]), "KNOWN LIMITS", ...LIMITS];
+    if (aiName()) {
+      try {
+        const ideas = await askAi(`You advise the owner of a small earning website. Using only these facts, give the 4 most useful improvements, most important first, one line each, no numbering. Features: ${JSON.stringify(FEATURES)}. Problems now: ${JSON.stringify(found)}. Limits: ${JSON.stringify(LIMITS)}. The owner asked: ${JSON.stringify(i.query)}. Reply in the owner's language.`, false);
+        lines.push("WHAT I WOULD IMPROVE FIRST (AI opinion)", ...ideas.split("\n").map((x) => x.replace(/^[-*\d.\s]+/, "").trim()).filter(Boolean).slice(0, 4));
+      } catch { /* the facts above still stand */ }
+    }
+    return { text: "Here is the whole picture. I check data and settings; I cannot read the code, so hidden bugs may not show.", lines };
+  }
+  if (i.tool === "upload") return { text: `Yes. Choose your ${i.query} below (or press +), type “post this”, and press Send. I save it as a draft, and you press Publish.`, pick: true };
+  if (i.tool === "connectors") {
+    const on = connected(d);
+    return { text: on.length ? `Connected: ${on.map((c) => CONNECTORS[c].label).join(", ")}.` : "Nothing is connected yet. You can add Telegram, Discord, WordPress or any webhook.", links: [{ label: "Open Connectors", href: "/earnos/connectors" }] };
+  }
+  if (i.tool === "share") {
+    const post = i.id ? getPost(d, i.id, true) : listPosts(d, false)[0];
+    if (!post) return { text: "There is no public post to share. Give its number, or publish one first." };
+    return { text: `${await send(d, i.query as ConnectorId, post)} (“${post.title}”)`, links: [{ label: "Connectors", href: "/earnos/connectors" }] };
+  }
+  if (i.tool === "routine_add") {
+    if (!REPEATABLE.has(understand(i.query).tool)) return { text: "Each morning I can repeat a job search, a lead search, a tender search or your briefing. For example: every morning find logo design jobs." };
+    const id = addRoutine(d, i.query);
+    return { text: `Routine ${id} saved: “${i.query}”, once a day while the app is running.` };
+  }
+  if (i.tool === "routine_list") {
+    const all = listRoutines(d);
+    return all.length ? { text: "Your routines:", lines: all.map((r) => `${r.id}. ${r.command}${r.last_run ? ` (last run ${r.last_run})` : ""}`) } : { text: "No routines yet. Try: every morning find logo design jobs." };
+  }
+  if (i.tool === "routine_stop") return { text: stopRoutine(d, i.id!) ? `Routine ${i.id} stopped.` : `There is no routine ${i.id}.` };
+  if (i.tool === "check_ai") {
+    if (!aiName()) return { text: "No AI is connected. Add AI_PROVIDER and AI_API_KEY to .env.local, then restart the app." };
+    return { text: `${aiName()} answered: ${(await askAi("Reply with the single word: ready", false)).trim().slice(0, 60)}` };
+  }
+  if (i.tool === "find_jobs") {
+    const query = i.query || settings.offer;
+    if (!query) return { text: "What kind of jobs? For example: find logo design jobs." };
+    const items = parseFreelancer(await politeFetchText(freelancerUrl(query), { accept: "application/json", retries: 1 }), query);
+    const r = storeFeedItems(d, { id: "freelancer" as never, name: "Freelancer.com" }, items, "");
+    const records = items.slice(0, 8).map((x) => (d.prepare("SELECT id FROM opportunities WHERE source_id='freelancer' AND external_id=?").get(x.externalId) as { id: number }).id);
+    return { text: items.length ? `Found ${items.length} Freelancer jobs for “${query}” (${r.inserted} new). Saved with their links.` : `No Freelancer jobs matched “${query}”. Try other words.`, records, links: [{ label: "All jobs", href: `/earnos/opportunities?type=freelance` }] };
+  }
+  if (i.tool === "find_content") {
+    if (!i.query) return { text: "Pictures of what? For example: find free pictures of construction." };
+    const found = parseOpenverse(await politeFetchText(openverseUrl(i.query), { accept: "application/json", retries: 1 }));
+    return { text: found.length ? `${found.length} pictures of “${i.query}” marked CC0 or public domain. Look at each source before publishing; the mark is set by whoever uploaded it.` : `Nothing free found for “${i.query}”.`, pictures: saveToLibrary(d, found), links: [{ label: "See your posts", href: "/library" }] };
+  }
+  if (i.tool === "find_leads" && i.field) {
+    if (!place) return { text: "Set your country in Settings first." };
+    const at = i.city && i.city.toLowerCase() !== place.city.toLowerCase() ? await geocode(i.city, place.country) : place;
+    const list = await findBusinesses(i.field, at.lat, at.lon, 20, false);
+    return { text: `${list.length} ${FIELDS[i.field].label.toLowerCase()} with a phone number near ${i.city || place.city}.`, lines: list.slice(0, 8).map((b) => `${b.name} · ${b.phone}`), found: { field: i.field, city: i.city || place.city, list: list.slice(0, 40) }, links: [{ label: "Choose in Find leads", href: "/earnos/find" }] };
+  }
+  if (i.tool === "tenders") {
+    const r = listOpportunities({ type: "government_tender", country: place?.country, q: i.query }, true, true);
+    return { text: `${r.total} open ${r.total === 1 ? "tender" : "tenders"}${i.query ? ` matching “${i.query}”` : ""}.`, records: r.rows.slice(0, 6).map((o) => o.id), links: [{ label: "All contracts", href: `/earnos/opportunities?type=government_tender` }] };
+  }
+  if (i.tool === "traffic") return trafficPlan(d, i.query, place);
+  return { text: "Tell me what to get done. For example:", lines: ["what should I do today", "find dentists in Lahore and add them to my call list and write messages", "remind me to call Ali tomorrow", "I received 5000 from Ali", "every morning find logo design jobs", "write bids for those jobs", "write a post about my services", "check everything", "use sunset theme", "find logo design jobs from Freelancer", "find dentists in Lahore", "find free pictures of construction", "show road tenders", "make ways to bring traffic to my site"] };
+}
+
+/** One command in; one reply per step. Every command and reply is kept. */
+export async function runBrain(command: string, place: Place | null): Promise<string | undefined> {
+  const d = getDb();
+  const { list, answer } = await think(command);
+  const log = (said: string, tool: string, reply: Reply) => d.prepare("INSERT INTO brain_log(at,command,tool,reply) VALUES(?,?,?,?)").run(new Date().toISOString(), said, tool, JSON.stringify(reply));
+  if (answer && !list.length) { log(command, "chat", { text: answer }); return; }
+  const done: { said: string; tool: string; reply: Reply }[] = [];
+  const note = answer ? " (The AI did not answer, so I went by key words.)" : "";
+  let found: Reply["found"] | null = null;
+  for (const step of list) {
+    const intent = understand(step);
+    let reply: Reply;
+    try { reply = await act(d, intent, place, found); }
+    catch (e) { done.push({ said: step, tool: intent.tool, reply: { text: `I could not do that: ${(e as Error).message}` } }); break; } // later steps depend on earlier ones
+    found = reply.found ?? found;
+    if (note && !done.length) reply.text += note;
+    done.push({ said: step, tool: intent.tool, reply });
+    audit("brain_command", { tool: intent.tool }, "owner");
+  }
+  // newest first on screen, so log the steps in reverse to read top to bottom
+  const theme = done.map((x) => x.reply.theme).find(Boolean);
+  for (const x of done) log(x.said, x.tool, x.reply);
+  return theme;
+}
+
+/** Runs each saved routine once a day, after 6 in the morning. */
+export async function runDueRoutines(place: Place | null, now = new Date()) {
+  const d = getDb();
+  if (now.getHours() < 6) return;
+  const today = todayPKT(now);
+  for (const r of dueRoutines(d, today)) {
+    markRoutine(d, r.id, today); // marked first, so a failing source is not retried all day
+    await runBrain(r.command, place);
+  }
+}
+
+/** A message with attached photos or videos: make a draft from them, or look at the photo and answer. */
+export async function runBrainWithFiles(message: string, files: { url: string; mime: string; data?: string }[]) {
+  const d = getDb();
+  const log = (tool: string, reply: Reply) => d.prepare("INSERT INTO brain_log(at,command,tool,reply) VALUES(?,?,?,?)").run(new Date().toISOString(), message || "(attachment)", tool, JSON.stringify(reply));
+  const pictures = files.filter((f) => f.data).map((f) => ({ mime: f.mime, data: f.data! }));
+  const media = files.map((f) => f.url);
+  const wantsPost = !message || !pictures.length || /\b(post|blog|article|upload|publish|share|put|add|website|site|lagao|dalo)\b/i.test(message);
+  if (!wantsPost) {
+    if (!pictures.length || !aiName()) { log("chat", { text: "Connect the AI so I can look at pictures.", media }); return; }
+    try {
+      const text = await askAi(`The owner attached a picture and wrote: ${JSON.stringify(message)}. Answer briefly and honestly in their language. ${background()}`, false, process.env, fetch, pictures);
+      log("chat", { text: text.trim().slice(0, 1500), media });
+    } catch (e) { log("chat", { text: `The AI did not answer (${(e as Error).message}). Try again in a minute.`, media }); }
+    return;
+  }
+  const kind = /\b(blog|article)\b/i.test(message) ? "blog" : "post";
+  let title = message.replace(/^(?:please )?(?:post|upload|publish|share)\b(?: this| it| these)?(?: as| to| on)?(?: a| the| my)?(?: blog| article| post)?[:,-]?\s*/i, "").trim().slice(0, 100);
+  let body = "";
+  if (aiName() && pictures.length) {
+    try {
+      const made = JSON.parse(await askAi(`Write a title and a short honest caption for this picture. The owner said: ${JSON.stringify(message)}. ${background()}Do not invent facts. Reply as JSON {"title":"...","body":"..."}.`, true, process.env, fetch, pictures)) as { title?: string; body?: string };
+      title = String(made.title ?? title); body = String(made.body ?? "");
+    } catch { /* keep the owner's own words */ }
+  }
+  const ids = files.map((f, n) => addPost(d, { title: (title || "New post") + (n ? ` (${n + 1})` : ""), body: n ? "" : body, image: f.mime.startsWith("image/") ? f.url : "", video: f.mime.startsWith("video/") ? f.url : "", draft: true, kind }));
+  log(kind === "blog" ? "write_blog" : "write_post", { text: `Saved ${ids.length === 1 ? "a draft" : ids.length + " drafts"}. Only you can see ${ids.length === 1 ? "it" : "them"} until you publish.`, lines: [title, body].filter(Boolean), media, draft: ids[0], links: [{ label: "Review", href: kind === "blog" ? `/blog/${ids[0]}` : "/library" }] });
+}

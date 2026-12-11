@@ -1,0 +1,38 @@
+import type { Metadata } from "next";
+import "./globals.css";
+import { cookies } from "next/headers";
+import { getDb } from "@/lib/db";
+import { getSite } from "@/lib/settings";
+import "./theme.css";
+import "./identity.css";
+import { Bricolage_Grotesque, Instrument_Sans, Rozha_One } from "next/font/google";
+import { Nav } from "@/components/Nav";
+import { Footer } from "@/components/Footer";
+import { isOwner } from "@/lib/auth";
+
+const head = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-head" });
+const body = Instrument_Sans({ subsets: ["latin"], variable: "--font-body" });
+const truck = Rozha_One({ subsets: ["latin"], weight: "400", variable: "--font-truck" });
+
+export const metadata: Metadata = {
+  title: { default: "EarnOS — contracts, jobs and leads where you are", template: "%s · EarnOS" },
+  description: "Source-linked tenders, remote jobs and business leads for your country, with transparent research and practical tools.",
+};
+
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const owner = await isOwner();
+  const theme = (await cookies()).get("theme")?.value;
+  const { announcement } = getSite(getDb());
+  return (
+    <html lang="en" className={`${head.variable} ${body.variable} ${truck.variable}`} suppressHydrationWarning>
+      <body suppressHydrationWarning>
+        <script dangerouslySetInnerHTML={{ __html: "try{var p=localStorage.getItem('phase');if(p)document.documentElement.dataset.phase=p}catch(e){}" }} />
+        <a href="#main" style={{ position: "absolute", left: -999 }} className="skip">Skip to content</a>
+        <Nav owner={owner} theme={theme} preview={!!process.env.VERCEL} />
+        {announcement && <p className="announce">{announcement}</p>}
+        <main id="main"><div className="wrap">{children}</div></main>
+        <Footer owner={owner} preview={!!process.env.VERCEL} />
+      </body>
+    </html>
+  );
+}
