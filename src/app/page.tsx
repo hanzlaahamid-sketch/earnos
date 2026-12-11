@@ -10,6 +10,9 @@ import { isOwner } from "@/lib/auth";
 import { getPlace } from "@/lib/place";
 import { getDb } from "@/lib/db";
 import { getSite } from "@/lib/settings";
+import { cookies } from "next/headers";
+import { UsHome } from "@/components/UsHome";
+import { zoneFor } from "@/lib/zone";
 
 export const dynamic = "force-dynamic";
 
@@ -17,6 +20,7 @@ export default async function Home() {
   const place = await getPlace(); const country = place?.country;
   const s = stats(country); const site = getSite(getDb()); const owner = await isOwner();
   const hidden = new Set(site.hidden.split(","));
+  if (zoneFor(country, (await cookies()).get("zone")?.value) === "us") return <UsHome owner={owner} title={site.title} subtitle={site.subtitle} />;
   const latest = listOpportunities({ module: "construction", status: "active", country }).rows.slice(0, 6);
   return (
     <>

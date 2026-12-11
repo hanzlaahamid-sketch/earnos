@@ -21,7 +21,9 @@ function when(t: string, now: Date): string | undefined {
 
 /** Plain keyword understanding. Works with no AI and no internet. */
 export function understand(command: string, now = new Date()): Intent {
-  const t = command.toLowerCase().trim().replace(/[.!]+$/, "");
+  // everyday ways of saying "find", whatever kind of English it is
+  const t = command.toLowerCase().trim().replace(/[.!]+$/, "").replace(/^(?:yo |ay |hey |howdy |y'?all |aight |bruh )+/, "")
+    .replace(/\b(?:gimme|lemme (?:get|see)|hook me up with|round (?:me )?up|rustle (?:me )?up|pull up|holla at me with|i'?m (?:lookin['g]?|looking) for|i'?m tryna (?:find|get))\b/g, "find");
   const city = /\bin ([a-z][a-z .'-]{2,30}?)(?: (?:without|with|that|for|who|and)\b|[,.!?]|$)/.exec(t)?.[1]?.trim();
   const field = (Object.keys(FIELDS) as FieldId[]).find((f) => FIELD_WORDS[f].test(t));
 
@@ -108,7 +110,7 @@ export function understand(command: string, now = new Date()): Intent {
 }
 
 /** Short and starting like an order. Only these are carried out when the AI cannot be reached. */
-export const plainOrder = (command: string) => command.trim().split(/\s+/).length <= 12 && /^(?:please )?(?:find|show|get|search|list|draw|generate|design|write|draft|make|create|remind|check|add|save|use|hide|unpublish|publish|delete|remove|change|set|undo|remember|forget|keep|every|stop|turn|share|post|upload|what should i do|what do you remember|i (?:received|spent|expect|offer)|my name is|my country is)\b/i.test(command.trim());
+export const plainOrder = (command: string) => command.trim().split(/\s+/).length <= 12 && /^(?:please )?(?:find|gimme|lemme|round up|rustle up|pull up|hook me up|show|get|search|list|draw|generate|design|write|draft|make|create|remind|check|add|save|use|hide|unpublish|publish|delete|remove|change|set|undo|remember|forget|keep|every|stop|turn|share|post|upload|what should i do|what do you remember|i (?:received|spent|expect|offer)|my name is|my country is)\b/i.test(command.trim());
 
 /** "find dentists in Lahore and add them to my call list" is two steps. At most four. */
 export const steps = (command: string) => command.split(/\s*(?:;|\bthen\b|\band (?=(?:add|save) (?:them|these|those)\b|(?:write|draft) |remind ))\s*/i).map((s) => s.trim()).filter(Boolean).slice(0, 4);

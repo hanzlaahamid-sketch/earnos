@@ -306,3 +306,17 @@ describe("fast pictures", () => {
     await expect(makePicture("a door", { ...env, CF_ACCOUNT_ID: "../x" }, answer(200, {}))).rejects.toThrow("32");
   });
 });
+
+import { zoneFor } from "@/lib/zone";
+describe("US zone", () => {
+  it("gives the US its own look, with a choice that wins", () => {
+    expect(zoneFor("US", undefined)).toBe("us");
+    expect(zoneFor("PK", undefined)).toBe("home");
+    expect(zoneFor("PK", "us")).toBe("us");
+    expect(zoneFor("US", "home")).toBe("home");
+  });
+  it("understands casual ways of asking", () => {
+    expect(understand("yo gimme logo design gigs").tool).toBe("find_jobs");
+    expect(understand("howdy, round me up some dentists in Austin").tool).toBe("find_leads");
+  });
+});
