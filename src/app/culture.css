@@ -50,7 +50,7 @@ html[data-phase=sunset] .tall{border:0;box-shadow:inset 0 0 0 6px transparent,in
 @media (max-width:420px){.map ol{grid-template-columns:1fr}}
 
 /* night: the deep purple is too faint for words, so use the bright accent */
-html[data-phase=night] .urdu,html[data-phase=night] .doodle em,html[data-phase=night] .stop.stamp{color:var(--petal-a)}
-html[data-phase=night] .ticket.k-contract::after,html[data-phase=night] .stop.stamp{border-color:var(--petal-a)}
-html[data-phase=night] .ticket.k-contract::after{color:var(--petal-a)}
+
+
+
 .d-arrow{left:0;bottom:-30px}

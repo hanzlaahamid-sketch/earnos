@@ -4,6 +4,7 @@ import { OppCard, fmtUtcAgo } from "@/components/ui";
 import { Photo } from "@/components/Photo";
 import { Doodle } from "@/components/Doodle";
 import { Atlas } from "@/components/Atlas";
+import { Ticker, ClosingSoon, Browse, Story } from "@/components/Explore";
 import { isOwner } from "@/lib/auth";
 import { getPlace } from "@/lib/place";
 import { getDb } from "@/lib/db";
@@ -18,6 +19,7 @@ export default async function Home() {
   return (
     <>
       {process.env.VERCEL && <Doodle />}
+      <Ticker country={country} />
       <Atlas title={site.title || (place ? `Find work in ${place.name}` : "Find your next piece of work")} sub={site.subtitle || "A map of the ways to earn, with the original notice one click away."}
         stops={owner ? [
           { href: "/earnos/opportunities?type=government_tender", title: "Tenders", note: `${s.active} open now`, icon: "draft", shape: "stamp" },
@@ -31,7 +33,12 @@ export default async function Home() {
           { href: "/blog", title: "Notes", note: "Finding and winning work", icon: "chat", shape: "book" },
         ]} />
 
+      <ClosingSoon country={country} />
+      <Browse country={country} />
+      <Story />
+      <div className="parallax">
       <Photo file="hero-site.jpg" alt="Construction site with scaffolding below the Margalla Hills" priority />
+      </div>
 
       <h2>Source status</h2>
       <div className="card">

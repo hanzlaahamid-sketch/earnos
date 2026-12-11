@@ -70,3 +70,19 @@ export function stats(country?: string) {
 export const categories = () => (getDb().prepare("SELECT DISTINCT procurement_category c FROM opportunities WHERE procurement_category IS NOT NULL AND source_id='ppra-active-tenders' ORDER BY 1").all() as { c: string }[]).map((r) => r.c);
 export const sourceRuns = () => getDb().prepare("SELECT * FROM source_runs ORDER BY id DESC LIMIT 20").all() as unknown as { id: number; source_id: string; started_at: string; finished_at: string | null; status: string; fetched: number; inserted: number; updated: number; duplicates: number; declared_total: number | null; error: string | null; trigger: string }[];
 export const sourceRow = () => getDb().prepare("SELECT * FROM sources WHERE id='ppra-active-tenders'").get() as { id: string; name: string; base_url: string; method: string; paused: number; min_interval_min: number } | undefined;
+
+/** Counts of open public tenders by city and by category, for the browse tiles. */
+export function browseCounts(country?: string) {
+  const mine = country ? tendersOf(country) : PUBLIC_ONLY;
+  const args = country ? [countryName(country)] : [];
+  const where = `is_test=0 AND status='active' AND (closes_at IS NULL OR julianday(closes_at) > julianday('now')) AND ${mine}`;
+  const rows = getDb().prepare(`SELECT location, procurement_category c FROM opportunities WHERE ${where}`).all(...args) as { location: string | null; c: string | null }[];
+  const count = (values: (string | null | undefined)[], max: number) => {
+    const by = new Map<string, number>();
+    for (const v of values) if (v) by.set(v, (by.get(v) ?? 0) + 1);
+    return [...by].sort((a, b) => b[1] - a[1]).slice(0, max).map(([name, n]) => ({ name, n }));
+  };
+  // PPRA writes "Lahore - Pakistan"; rows that only name a country are left out of the city list
+  const city = (l: string | null) => { const [first, rest] = String(l ?? "").split(" - "); return rest && first.trim() ? first.trim().replace(/\b\w/, (x) => x.toUpperCase()) : null; };
+  return { cities: count(rows.map((r) => city(r.location)), 8), categories: count(rows.map((r) => r.c), 6) };
+}

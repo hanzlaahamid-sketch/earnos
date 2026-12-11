@@ -6,6 +6,7 @@ import { getSite } from "@/lib/settings";
 import "./theme.css";
 import "./identity.css";
 import "./culture.css";
+import "./vivid.css";
 import { Bricolage_Grotesque, Instrument_Sans, Rozha_One } from "next/font/google";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
@@ -29,6 +30,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body suppressHydrationWarning>
         <script dangerouslySetInnerHTML={{ __html: "try{var p=localStorage.getItem('phase');if(p)document.documentElement.dataset.phase=p}catch(e){}" }} />
         <a href="#main" style={{ position: "absolute", left: -999 }} className="skip">Skip to content</a>
+        <div className="scroll-bar" aria-hidden="true" />
         <Nav owner={owner} theme={theme} preview={!!process.env.VERCEL && !authConfigured()} />
         {announcement && <p className="announce">{announcement}</p>}
         <main id="main"><div className="wrap">{children}</div></main>

@@ -53,3 +53,4 @@ Owner approvals needed: Supabase project, deployment, any paid service, outreach
 - 2026-12-11: full footer (brand, links, source credits, disclaimer); sign in/out stays visible on phones.
 
 - 2026-12-11: Rozgaar Atlas home hero, SARKARI stamp on tender tickets, truck-art colour moved to the footer, quieter sunset.
+- 2026-12-11: light gradients at every hour (no dark mode), scroll-driven motion, ticker, closing-soon rail, browse by city/kind, how-it-works route, saved tenders, calendar file.
