@@ -129,3 +129,16 @@ body:has(.chat) main>.wrap{flex:1;min-height:0;display:flex;flex-direction:colum
 label.btn{cursor:pointer;margin:0 0 8px;color:var(--brand-ink)}
 @media (max-height:620px){.suggest,.hint{display:none}}
 .share{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}.share a{font-weight:600}
+
+/* ---------- doodle shout-out ---------- */
+.doodle{position:relative;text-align:center;padding:34px 16px 44px;margin-bottom:20px}
+.doodle p{margin:0;display:flex;flex-direction:column;font-size:clamp(2.4rem,8vw,5.6rem);line-height:1.05;color:var(--ink);rotate:-2deg}
+.doodle em{font-style:normal;color:var(--c1);display:inline-block;rotate:-4deg;scale:1.12;margin:0 .12em}
+.doodle .d-hi{color:var(--ink)}
+.doodle svg{position:absolute}
+.d-star{width:clamp(26px,5vw,54px);fill:var(--petal-a);stroke:var(--ink);stroke-width:1.5}
+.d-star.one{top:4px;left:6%}.d-star.two{right:8%;bottom:30px;width:clamp(18px,3vw,34px);fill:var(--c2)}
+.d-heart{width:clamp(28px,5vw,52px);top:10px;right:6%;fill:var(--c3);rotate:14deg}
+.d-line{left:18%;right:18%;width:64%;height:28px;bottom:10px;fill:none;stroke:var(--c1);stroke-width:6;stroke-linecap:round}
+.d-arrow{left:.5%;bottom:-14px;width:clamp(40px,7vw,80px);fill:none;stroke:var(--c2);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+@media (prefers-reduced-motion:no-preference){.d-star,.d-heart{animation:wiggle 2.4s ease-in-out infinite}.d-star.two{animation-delay:.6s}@keyframes wiggle{50%{transform:rotate(12deg) scale(1.12)}}}

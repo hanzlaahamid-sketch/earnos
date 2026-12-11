@@ -2,6 +2,7 @@ import Link from "next/link";
 import { listOpportunities, stats } from "@/lib/queries";
 import { OppCard, fmtUtcAgo } from "@/components/ui";
 import { Photo } from "@/components/Photo";
+import { Doodle } from "@/components/Doodle";
 import { Hero } from "@/components/Hero";
 import { getPlace } from "@/lib/place";
 import { getDb } from "@/lib/db";
@@ -15,6 +16,7 @@ export default async function Home() {
   const latest = listOpportunities({ module: "construction", status: "active", country }).rows.slice(0, 6);
   return (
     <>
+      {process.env.VERCEL && <Doodle />}
       <Hero title={site.title || (place ? `Find work in ${place.name}` : "Find your next piece of work")} sub={site.subtitle || "Government tenders with the original notice one click away, and tools to bid on time."} action="/opportunities" placeholder="Search tenders: road, school, supply…" />
 
       <Photo file="hero-site.jpg" alt="Construction site with scaffolding below the Margalla Hills" priority />
