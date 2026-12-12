@@ -18,6 +18,8 @@ import { createDraft, updateDraft, listDrafts } from "../workflow";
 import { tradeBySlug, TOOLS as TRADE_TOOLS } from "../trades";
 import { demand, openIdeas, addIdea } from "../radar";
 import { margin, money } from "../calc";
+import { planGoal, readWhatIf, whatIf, priceJob } from "../strategy";
+import { movedDeadlines } from "../queries";
 import { phoneAction, cleanNumber, type PhoneKind } from "../phone";
 import { callList } from "../contacts";
 import { followUpsDue } from "../contacts";
@@ -33,13 +35,25 @@ import type { Place } from "../geo/place";
 
 export interface Reply { actions?: { label: string; href: string }[]; text: string; lines?: string[]; links?: { label: string; href: string }[]; pictures?: number[]; records?: number[]; theme?: string; draft?: number; media?: string[]; pick?: boolean; found?: { field: string; city: string; list: Business[] } }
 
-const PHRASES = ["find <words> jobs", "find <dentists|clinics|restaurants|schools|hotels|salons|gyms|real estate|construction|shops|car workshops|law firms> in <city>", "add them to my call list", "write messages to my new leads", "remind me to call <name> tomorrow", "I received <amount> from <who>", "I spent <amount> on <what>", "show <words> tenders", "find free pictures of <thing>", "make ways to bring traffic", "what should I do today", "every morning find <words> jobs", "show routines", "stop routine <number>", "remember that <fact about me>", "what do you remember", "write a post about <topic>", "write bids for those jobs", "write a bid for <words> job", "check everything", "my name is <name>", "I offer <service>", "turn <on|off> automatic checking", "only keep <words> jobs", "write a blog about <topic>", "change headline to <words>", "change subtitle to <words>", "change announcement to <words>", "remove announcement", "hide <ticker|closing soon|cities|how it works|photo> section", "show <ticker|closing soon|cities|how it works|photo> section", "change accent colour to <purple|green|red|blue|orange|pink|teal|default>", "undo website change", "show my posts", "unpublish post <number>", "review the website features and defects", "upload a photo", "upload a video", "show connectors", "draw <description of a new picture>", "i am a <shopkeeper|trader|contractor|freelancer|consultant|manufacturer|restaurant|real estate agent|transporter|tutor|farmer>", "what is in demand", "what should i bid on", "how much did i earn this month", "who should i call", "find contact <name>", "call <name>", "text <name> saying <message>", "whatsapp <name> saying <message>", "email <name> saying <message>", "directions to <place>", "margin if i buy at <number> and sell at <number>"];
+const PHRASES = ["find <words> jobs", "find <dentists|clinics|restaurants|schools|hotels|salons|gyms|real estate|construction|shops|car workshops|law firms> in <city>", "add them to my call list", "write messages to my new leads", "remind me to call <name> tomorrow", "I received <amount> from <who>", "I spent <amount> on <what>", "show <words> tenders", "find free pictures of <thing>", "make ways to bring traffic", "what should I do today", "every morning find <words> jobs", "show routines", "stop routine <number>", "remember that <fact about me>", "what do you remember", "write a post about <topic>", "write bids for those jobs", "write a bid for <words> job", "check everything", "my name is <name>", "I offer <service>", "turn <on|off> automatic checking", "only keep <words> jobs", "write a blog about <topic>", "change headline to <words>", "change subtitle to <words>", "change announcement to <words>", "remove announcement", "hide <ticker|closing soon|cities|how it works|photo> section", "show <ticker|closing soon|cities|how it works|photo> section", "change accent colour to <purple|green|red|blue|orange|pink|teal|default>", "undo website change", "show my posts", "unpublish post <number>", "review the website features and defects", "upload a photo", "upload a video", "show connectors", "draw <description of a new picture>", "i am a <shopkeeper|trader|contractor|freelancer|consultant|manufacturer|restaurant|real estate agent|transporter|tutor|farmer>", "what is in demand", "what should i bid on", "how much did i earn this month", "who should i call", "find contact <name>", "my goal is <number> this month", "i have <number> hours a day", "make me a plan", "practise negotiation about <thing>", "stop practice", "what if i raise the price from <number> to <number>, cost <number>, sales <number>", "price a job: materials <number>, labour <number>, margin <number>%", "good morning", "call <name>", "text <name> saying <message>", "whatsapp <name> saying <message>", "email <name> saying <message>", "directions to <place>", "margin if i buy at <number> and sell at <number>"];
 
 /** Earlier free chat, so follow-up questions make sense. Search results are never included. */
 const chatHistory = (chat: number) => (getDb().prepare("SELECT command, reply FROM brain_log WHERE tool='chat' AND chat_id=? ORDER BY id DESC LIMIT 4").all(chat) as { command: string; reply: string }[])
   .reverse().map((r) => ({ owner: r.command, you: (JSON.parse(r.reply) as Reply).text.slice(0, 300) }));
 
 const myTrade = (d: DatabaseSync) => (d.prepare("SELECT value FROM app_settings WHERE key='trade'").get() as { value: string } | undefined)?.value ?? "";
+
+const stored = (d: DatabaseSync, key: string) => (d.prepare("SELECT value FROM app_settings WHERE key=?").get(key) as { value: string } | undefined)?.value ?? "";
+const store = (d: DatabaseSync, key: string, value: string) => d.prepare("INSERT INTO app_settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").run(key, value);
+
+/** One turn of a practice negotiation. Only what is typed in this chat reaches the AI. */
+async function coachTurn(d: DatabaseSync, chat: number, topic: string, said: string): Promise<Reply> {
+  const earlier = (d.prepare("SELECT command, reply FROM brain_log WHERE chat_id=? AND tool='coach' ORDER BY id DESC LIMIT 6").all(chat) as { command: string; reply: string }[]).reverse().map((r) => ({ me: r.command, you: (JSON.parse(r.reply) as Reply).text.slice(0, 300) }));
+  try {
+    const text = await askAi(`You are a practice partner for negotiation. Play a realistic but fair customer in Pakistan haggling about ${JSON.stringify(topic)}. Reply with one short line as the customer, then a line starting "Coach:" with one concrete tip about what the learner just said. Never invent facts about the learner. Conversation so far: ${JSON.stringify(earlier)}. The learner now says: ${JSON.stringify(said)}`, false);
+    return { text: text.trim().slice(0, 900) };
+  } catch (e) { return { text: `The practice partner did not answer (${(e as Error).message}). Send that again.` }; }
+}
 
 /** What the AI may know about the owner: what they offer and what they asked it to remember. */
 function background() {
@@ -58,7 +72,7 @@ function background() {
 async function think(command: string, chat: number, deep = false): Promise<{ list: string[]; answer?: string }> {
   const plain = steps(command);
   // Orders about money, reminders and routines are read on this computer only; they never go to an AI.
-  const local = ["phone", "earnings", "whom", "contact", "fit", "trade", "radar", "margin", "image", "money", "remind", "routine_add", "routine_list", "routine_stop", "check_ai", "today", "save_leads", "draft", "remember", "recall", "forget", "write_post", "status", "set", "theme", "upload", "share", "connectors", "publish_post", "write_blog", "site", "list_posts", "unpublish_post", "delete_post"];
+  const local = ["goal", "plan", "coach", "coach_stop", "whatif", "price", "fix_memory", "phone", "earnings", "whom", "contact", "fit", "trade", "radar", "margin", "image", "money", "remind", "routine_add", "routine_list", "routine_stop", "check_ai", "today", "save_leads", "draft", "remember", "recall", "forget", "write_post", "status", "set", "theme", "upload", "share", "connectors", "publish_post", "write_blog", "site", "list_posts", "unpublish_post", "delete_post"];
   if (plain.every((x) => local.includes(understand(x).tool))) return { list: plain };
   // Without a clear AI reading, only an obvious order is acted on. A sentence is never guessed at.
   const unsure = (sorry: string) => (plain.every((x) => plainOrder(x) && understand(x).tool !== "help") ? { list: plain, answer: sorry } : { list: [], answer: sorry });
@@ -108,7 +122,8 @@ function lastFound(d: DatabaseSync) {
 async function act(d: DatabaseSync, i: Intent, place: Place | null, found: Reply["found"] | null): Promise<Reply> {
   const settings = getSettings(d);
   if (i.tool === "today") {
-    const lines = briefing(d);
+    const moved = movedDeadlines(new Date(Date.now() - 86_400_000).toISOString(), place?.country).slice(0, 3);
+    const lines = [...briefing(d), ...moved.map((m) => ({ text: `Closing date moved: ${m.title.slice(0, 80)}`, href: `/earnos/opportunities/${m.id}` }))];
     return lines.length ? { text: "Here is your day:", lines: lines.map((l) => l.text), links: [{ label: "Open Today", href: "/earnos" }] } : { text: "Nothing is waiting. Good next step: find dentists in your city and add them to your call list." };
   }
   if (i.tool === "save_leads") {
@@ -188,6 +203,33 @@ async function act(d: DatabaseSync, i: Intent, place: Place | null, found: Reply
     const open = matchingTenders(place?.country, t.words, t.categories, 1).total;
     return { text: `Noted: you work as a ${t.name.toLowerCase()}. This week:`, lines: t.steps, links: [{ label: open ? `Your desk (${open} open tenders fit)` : "Your desk", href: `/business/${t.slug}` }, ...t.tools.map((id) => ({ label: TRADE_TOOLS[id][0], href: `/tools/${id}` }))] };
   }
+  if (i.tool === "goal") {
+    store(d, i.query === "hours" ? "goal_hours" : "goal_amount", String(i.amount));
+    return { text: i.query === "hours" ? `Noted: ${i.amount} hours a day.` : `Your goal for this month is ${currencyOf(place?.country)} ${money(i.amount!)}. Say “make me a plan”.` };
+  }
+  if (i.tool === "plan") {
+    const goal = Number(stored(d, "goal_amount"));
+    if (!goal) return { text: "Tell me the target first, for example: my goal is 50000 this month." };
+    const month = todayPKT(new Date()).slice(0, 7), currency = currencyOf(place?.country);
+    const received = moneyTotals(listMoney(d).filter((e) => e.on_date.startsWith(month))).find((t) => t.currency === currency)?.net ?? 0;
+    const p = planGoal(goal, Math.max(0, received), new Date(`${todayPKT(new Date())}T00:00:00Z`), Number(stored(d, "goal_hours")));
+    const today = todayPKT(new Date()), due = followUpsDue(d, today).length, calls = callList(d, today).length, t = tradeBySlug(myTrade(d));
+    const best = t ? rank(matchingTenders(place?.country, t.words, t.categories, 80).rows, t, place?.city ?? "").slice(0, 2) : [];
+    const steps = [due ? `Follow up with the ${due} people who are due.` : "", calls ? `Call ${Math.min(10, calls)} from your call list.` : "Build a call list: say find <businesses> in <city>.", ...best.map((b) => `Prepare for “${String(b.o.title).slice(0, 70)}” (${b.reasons.slice(-1)[0]}).`), t ? t.steps[0] : "Tell me what you do, so I can match tenders."].filter(Boolean);
+    return { text: p.gap === 0 ? `Goal reached: ${currency} ${money(p.received)} of ${money(p.goal)}.` : `${p.done}% there. ${currency} ${money(p.gap)} to go in ${p.daysLeft} days: about ${money(p.perDay)} a day${p.perHour ? `, ${money(p.perHour)} an hour` : ""}. Today:`, lines: steps, links: [{ label: "Today", href: "/earnos" }, { label: "Money", href: "/earnos/money" }] };
+  }
+  if (i.tool === "whatif") {
+    const w = readWhatIf(i.query);
+    if (!w) return { text: "Give me price, cost and sales, for example: what if i raise the price from 100 to 120, cost 80, sales 200, drop 10%." };
+    const r = whatIf(w);
+    return { text: `Profit goes from ${money(r.before)} to ${money(r.after)} (${r.difference >= 0 ? "up" : "down"} ${money(Math.abs(r.difference))}) selling ${money(r.newUnits)} at ${money(w.newPrice)}.`, lines: r.keepUnits === null ? ["At that price you lose money on every sale."] : [`You need ${money(r.keepUnits)} sales at the new price to earn what you earn now.`] };
+  }
+  if (i.tool === "price") {
+    const q = priceJob(i.query);
+    if (!q) return { text: "List the costs, for example: price a job: materials 5000, labour 3000, transport 500, margin 20%." };
+    return { text: `Charge about ${money(q.price)}: costs ${money(q.cost)} with a ${q.margin}% margin.`, lines: q.parts.map((p) => `${p.name}: ${money(p.amount)}`), links: [{ label: "Make the quotation", href: "/tools/quote" }] };
+  }
+  if (i.tool === "fix_memory") return { text: d.prepare("UPDATE brain_memory SET fact=? WHERE id=?").run(i.query, i.id!).changes ? `Memory ${i.id} now says: “${i.query}”.` : `There is no memory ${i.id}.` };
   if (i.tool === "phone") {
     const [kind, ...rest] = String(i.city).split("|"), message = rest.join("|"), dial = dialCode(place?.country) || "92";
     if (kind === "maps") return { text: "Ready. Tap to open it.", actions: [phoneAction("maps", { name: i.query })!] };
@@ -336,6 +378,12 @@ async function act(d: DatabaseSync, i: Intent, place: Place | null, found: Reply
 /** One command in; one reply per step. Every command and reply is kept. */
 export async function runBrain(command: string, place: Place | null, chat = 0, deep = false): Promise<string | undefined> {
   const d = getDb();
+  const practising = stored(d, `coach:${chat}`);
+  if (practising && understand(command).tool === "help") {
+    const reply = await coachTurn(d, chat, practising, command);
+    d.prepare("INSERT INTO brain_log(at,command,tool,reply,chat_id) VALUES(?,?,?,?,?)").run(new Date().toISOString(), command, "coach", JSON.stringify(reply), chat);
+    return;
+  }
   const { list, answer } = await think(command, chat, deep);
   const log = (said: string, tool: string, reply: Reply) => d.prepare("INSERT INTO brain_log(at,command,tool,reply,chat_id) VALUES(?,?,?,?,?)").run(new Date().toISOString(), said, tool, JSON.stringify(reply), chat);
   // what could not be done is written down, so it can be built or taught later
@@ -348,7 +396,16 @@ export async function runBrain(command: string, place: Place | null, chat = 0, d
     const intent = understand(step);
     if (intent.tool === "help") addIdea(d, "brain", `Brain could not do: “${step.slice(0, 200)}”`);
     let reply: Reply;
-    try { reply = await act(d, intent, place, found); }
+    try {
+      if (intent.tool === "coach") {
+        store(d, `coach:${chat}`, intent.query);
+        reply = aiName() ? await coachTurn(d, chat, intent.query, "Start: greet me as the customer and question my price.") : { text: "Practice needs the AI. A tip meanwhile: state your price once, then stay quiet and let them answer." };
+        reply.text += "\n(Say \u201cstop practice\u201d to finish.)";
+      } else if (intent.tool === "coach_stop") {
+        d.prepare("DELETE FROM app_settings WHERE key=?").run(`coach:${chat}`);
+        reply = { text: "Practice over. Note what worked while it is fresh: say remember that …" };
+      } else reply = await act(d, intent, place, found);
+    }
     catch (e) { done.push({ said: step, tool: intent.tool, reply: { text: `I could not do that: ${(e as Error).message}` } }); break; } // later steps depend on earlier ones
     found = reply.found ?? found;
     if (note && !done.length) reply.text += note;

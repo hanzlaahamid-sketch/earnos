@@ -81,3 +81,4 @@ Owner approvals needed: Supabase project, deployment, any paid service, outreach
 - 2026-12-13: Brain answers earnings, who to call and contact lookup locally.
 - 2026-12-13: daily weekday backups in Supabase Storage (backups/hub-0..6.db) and owner download at /earnos/backup.
 - 2026-12-13: voice agent in Brain (browser speech), voice search, one-tap call/text/WhatsApp/email/directions, /your-data (backup, restore, delete, text size, install), shortcuts, recently viewed, share, read aloud, same-day deadline warning. A PWA cannot act on the phone by itself.
+- 2026-12-13: Brain plans toward a monthly goal, practises negotiation, does what-if and job pricing, briefs in the morning, edits memories.

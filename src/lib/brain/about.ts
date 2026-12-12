@@ -16,6 +16,7 @@ export const FEATURES = [
   "A desk for each kind of business (/business) with matching tenders, steps, a message and tools: margin, quotation and invoice, khata credit book, stock, costing, commission",
   "Market radar: demand counted from listings, news headlines checked hourly, suggestions for the owner to approve",
   "Voice: talk to Brain and hear the answer, in English or Urdu. Phone orders (call, text, WhatsApp, email, directions) are prepared for one tap; a website cannot place calls or send by itself",
+  "Earning plan toward a monthly goal, negotiation practice, what-if and job pricing sums, morning brief, editable memory",
   "Sign in with Google: only the owner's address opens the private workspace",
   "One black, white and grey design, and your country detected from the time zone",
 ];
