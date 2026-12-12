@@ -331,6 +331,7 @@ export async function runBrain(command: string, place: Place | null, chat = 0, d
   let found: Reply["found"] | null = null;
   for (const step of list) {
     const intent = understand(step);
+    if (intent.tool === "help") addIdea(d, "brain", `Brain could not do: “${step.slice(0, 200)}”`);
     let reply: Reply;
     try { reply = await act(d, intent, place, found); }
     catch (e) { done.push({ said: step, tool: intent.tool, reply: { text: `I could not do that: ${(e as Error).message}` } }); break; } // later steps depend on earlier ones
