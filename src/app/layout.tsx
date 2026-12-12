@@ -31,7 +31,9 @@ export const metadata: Metadata = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   await load(30_000);
   const owner = await isOwner();
-  const { announcement, accent } = getSite(getDb());
+  const site = getSite(getDb()), accent = site.accent;
+  // the launch notice named a data date; sources are now read hourly, so it would mislead
+  const announcement = site.announcement.startsWith("Early preview. Tender data as of") ? "" : site.announcement;
   const tint = ACCENTS[accent];
   const member = owner ? null : await signedInEmail();
   return (

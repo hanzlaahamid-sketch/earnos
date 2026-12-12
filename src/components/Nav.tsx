@@ -24,7 +24,7 @@ const MENUS: { label: string; cards: Card[] }[] = [
     { href: "/earnos/money", title: "Money", text: "What you expect and what actually arrived", art: "money" },
     { href: "/earnos/sources", title: "Sources", text: "Where results come from and when last checked", art: "sources" } ] },
 ];
-const PUBLIC = [["/opportunities", "Opportunities"], ["/business", "Your business"], ["/construction", "Construction"], ["/saved", "Saved"], ["/tools", "Tools"], ["/library", "Posts"], ["/blog", "Blog"], ["/about", "About"]];
+const PUBLIC = [["/opportunities", "Opportunities"], ["/business", "Business"], ["/construction", "Construction"], ["/saved", "Saved"], ["/tools", "Tools"], ["/library", "Posts"], ["/blog", "Blog"], ["/about", "About"]];
 
 export function Nav({ owner, preview, member }: { owner: boolean; preview?: boolean; member?: string | null }) {
   const [open, setOpen] = useState<string | null>(null);
