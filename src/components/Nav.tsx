@@ -11,10 +11,11 @@ type Item = [href: string, label: string, icon: IconName];
 const PUBLIC: Item[] = [["/opportunities", "Opportunities", "search"], ["/business", "Business", "shop"], ["/construction", "Construction", "hardhat"], ["/tools", "Tools", "wrench"]];
 const MORE: [string, Item[]][] = [["More", [["/saved", "Saved", "bookmark"], ["/library", "Posts", "image"], ["/blog", "Blog", "draft"], ["/about", "About", "user"]]]];
 const OWNER: Item[] = [["/earnos/brain", "Brain", "chat"], ["/earnos", "Today", "today"]];
-const GROUPS: [string, Item[]][] = [
-  ["Find", [["/earnos/find", "Leads", "search"], ["/earnos/opportunities?type=government_tender", "Contracts", "draft"], ["/earnos/opportunities?type=freelance", "Jobs", "globe"], ["/earnos/leads", "Add your own", "plus"], ["/business", "By business", "shop"], ["/earnos/radar", "Market radar", "sources"]]],
-  ["Reach", [["/earnos/calls", "Calls", "phone"], ["/earnos/contacts", "Contacts", "people"], ["/earnos/connectors", "Connectors", "globe"], ["/library", "Posts", "image"], ["/blog", "Blog", "draft"]]],
-  ["Track", [["/earnos/pipeline", "Pipeline", "pipeline"], ["/earnos/money", "Money", "money"], ["/earnos/sources", "Sources", "clock"]]],
+type Card = [href: string, label: string, icon: IconName, text: string];
+const GROUPS: [string, Card[]][] = [
+  ["Find", [["/earnos/find", "Leads", "search", "Businesses with a phone number, by field and city"], ["/earnos/opportunities?type=government_tender", "Contracts", "draft", "Government tenders with their deadlines"], ["/earnos/opportunities?type=freelance", "Jobs", "globe", "Remote work open to your country"], ["/earnos/leads", "Add your own", "plus", "Type one in or import a list"], ["/business", "By business", "shop", "Tenders and tools for your line of work"], ["/earnos/radar", "Market radar", "sources", "What is in demand right now"]]],
+  ["Reach", [["/earnos/contacts", "Contacts", "people", "Messages you send yourself, and replies"], ["/earnos/calls", "Calls", "phone", "Who to ring next and what to say"], ["/earnos/connectors", "Connectors", "globe", "Send your posts to other websites"], ["/library", "Posts", "image", "Pictures and videos on your website"], ["/blog", "Blog", "draft", "Articles on your website"]]],
+  ["Track", [["/earnos/pipeline", "Pipeline", "pipeline", "Where every deal stands"], ["/earnos/money", "Money", "money", "What you expect and what arrived"], ["/earnos/sources", "Sources", "clock", "Where results come from and when checked"]]],
 ];
 
 /** One bar across the top: the main places as links, the rest in small lists. On a phone it all opens from one button. */
@@ -44,10 +45,17 @@ export function Nav({ owner, preview, member }: { owner: boolean; preview?: bool
         <div className="top-menu" id="top-menu">
           <nav aria-label="Main">
             {(owner ? OWNER : PUBLIC).map(link)}
-            {(owner ? GROUPS : MORE).map(([label, items]) => (
+            {!owner && MORE.map(([label, items]) => (
               <div className="drop" key={label}>
                 <button type="button" aria-expanded={menu === label} onClick={() => setMenu(menu === label ? null : label)}>{label}<Icon name="chevron" size={14} /></button>
                 <div className={menu === label ? "drop-list shown" : "drop-list"}>{items.map(link)}</div>
+              </div>))}
+            {owner && GROUPS.map(([label, cards]) => (
+              <div className="mega-item" key={label}>
+                <button type="button" aria-expanded={menu === label} onClick={() => setMenu(menu === label ? null : label)}>{label}<Icon name="chevron" size={14} /></button>
+                <div className={menu === label ? "mega shown" : "mega"}>
+                  {cards.map(([href, title, icon, text]) => <Link key={href} href={href} className="mega-card" onClick={shut}><Icon name={icon} size={24} /><strong>{title}</strong><span>{text}</span></Link>)}
+                </div>
               </div>))}
           </nav>
           <div className="top-end">

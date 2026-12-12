@@ -11,6 +11,11 @@ import { saveUpload, kindOf, TYPES, MAX_PICTURE_BYTES, MAX_VIDEO_BYTES } from "@
 export const maxDuration = 120;
 // set when saving after a reply failed, so the next reply can say so
 let unsaved = false;
+/** Only these fixed sentences can be added to the instructions. */
+const STYLES: Record<string, string> = {
+  short: "This time answer in at most 40 words. ", long: "This time ignore the word limit and answer fully, up to 350 words. ",
+  english: "This time write the answer in English. ", roman: "This time write the answer in Urdu using English letters. ", urdu: "This time write the answer in Urdu script. ",
+};
 const reply = (ok: boolean, message: string, status = ok ? 200 : 400) => Response.json({ ok, message }, { status });
 
 /** One chat message, with optional photos or videos. Owner only, and only from this site's own pages. */
@@ -40,7 +45,7 @@ export async function POST(request: Request) {
       }
       await runBrainWithFiles(message, files, chat);
     } else {
-      const theme = await runBrain(message, await getPlace(), chat, fd.get("deep") === "1");
+      const theme = await runBrain(message, await getPlace(), chat, fd.get("deep") === "1", (STYLES[String(fd.get("length"))] ?? "") + (STYLES[String(fd.get("language"))] ?? ""));
       if (theme) (await cookies()).set("theme", theme, { path: "/", maxAge: 31_536_000, sameSite: "lax" });
     }
     const turns = turnsAfter(chat, mark);

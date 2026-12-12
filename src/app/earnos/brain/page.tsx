@@ -27,8 +27,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
   const { q, chat } = await searchParams;
   const db = getDb(); const ai = aiName();
   const chats = listChats();
-  // a given order (?q=) starts fresh; otherwise the most recent chat opens
-  const current = chat === "temp" || chat === "new" ? chat : chat && /^-?\d+$/.test(chat) ? chat : q ? "new" : String(chats[0]?.id ?? "new");
+  // coming back always starts a new chat; earlier ones are in the list
+  const current = chat === "temp" || chat === "new" ? chat : chat && /^-?\d+$/.test(chat) ? chat : "new";
   const log = current === "temp" || current === "new" ? [] : (db.prepare("SELECT * FROM brain_log WHERE chat_id=? ORDER BY id DESC LIMIT 40").all(Number(current)) as unknown as { id: number; command: string; reply: string }[]).reverse();
   const routines = !!db.prepare("SELECT 1 FROM brain_log WHERE chat_id=-1 LIMIT 1").get();
   // the owner's own past requests come first in the predictions
@@ -40,7 +40,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
       <input type="checkbox" id="chat-toggle" className="chat-toggle" key={`t${current}`} />
       <label htmlFor="chat-toggle" className="chat-toggle-label">Chats</label>
       <aside className="chat-side" aria-label="Chats">
-        <Link href="/earnos/brain?chat=new" className="btn"><Icon name="plus" />New chat</Link>
+        {/* a full reload, so an open chat is really cleared */}
+        <a href="/earnos/brain?chat=new" className="btn"><Icon name="plus" />New chat</a>
         <Link href="/earnos/brain?chat=temp" className="extra" aria-current={current === "temp" ? "page" : undefined}><Icon name="ghost" />Temporary chat</Link>
         <h2>Your chats</h2>
         <ul className="chat-list">

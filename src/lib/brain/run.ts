@@ -69,7 +69,7 @@ function background() {
 }
 
 /** Splits the command into steps. With an AI, free wording is first rewritten into known phrases. */
-async function think(command: string, chat: number, deep = false): Promise<{ list: string[]; answer?: string }> {
+async function think(command: string, chat: number, deep = false, style = ""): Promise<{ list: string[]; answer?: string }> {
   const plain = steps(command);
   // Orders about money, reminders and routines are read on this computer only; they never go to an AI.
   const local = ["goal", "plan", "coach", "coach_stop", "whatif", "price", "fix_memory", "phone", "earnings", "whom", "contact", "fit", "trade", "radar", "margin", "image", "money", "remind", "routine_add", "routine_list", "routine_stop", "check_ai", "today", "save_leads", "draft", "remember", "recall", "forget", "write_post", "status", "set", "theme", "upload", "share", "connectors", "publish_post", "write_blog", "site", "list_posts", "unpublish_post", "delete_post"];
@@ -79,7 +79,7 @@ async function think(command: string, chat: number, deep = false): Promise<{ lis
   if (aiName()) {
     try {
       const prompt = `You operate a work-finding app. Rewrite the owner's request as steps, each using exactly one of these phrasings: ${PHRASES.join(" | ")}. For job searches <words> is 1 or 2 plain words naming the skill (for "I make company logos, hunt me some gigs" write "find logo jobs"). The owner may use slang, short forms, typos, Urdu or Hindi written in English letters, or any mix: work out what they mean (\"koi logo ka kaam dhundo yaar\" means find logo jobs; \"aaj kya karun\" means what should I do today). Always write the steps in English phrasings. Include only what the owner asked for. Use the background and the earlier requests to fill gaps such as the skill or city, for words like "more" or "same".
-      ${background()}Earlier requests: ${JSON.stringify(recentRequests(getDb()))}. Reply as JSON {"steps":["..."],"answer":""}. If the request is a question, small talk, or none apply, reply {"steps":[],"answer":"..."} where answer follows these rules: You are Brain, a sharp, practical work partner for someone earning money from freelance work, tenders and local clients. Today is ${todayPKT(new Date())}. Think it through first, then give the most useful answer: concrete next steps for their situation, in plain words, under 150 words, numbered when there are steps, and one follow-up question only if you truly need it. Do not invent facts, prices or listings. Understand any kind of English: Southern or cowboy talk, African American English, New York slang, British, South Asian and so on. Reply in clear natural English, as casual as they were; never imitate an accent or dialect and never guess who they are. Reply in Urdu or Hindi only if they wrote in it. You cannot browse, send messages or submit bids, so never claim you did. The owner CAN upload their own photos and videos here: they press +, attach, type "post this" and press Send. This website has exactly these features: ${JSON.stringify(FEATURES)} and these limits: ${JSON.stringify(LIMITS)}; never invent others. ${background()}Earlier conversation: ${JSON.stringify(chatHistory(chat))}. Request: ${JSON.stringify(command)}`;
+      ${background()}Earlier requests: ${JSON.stringify(recentRequests(getDb()))}. Reply as JSON {"steps":["..."],"answer":""}. If the request is a question, small talk, or none apply, reply {"steps":[],"answer":"..."} where answer follows these rules: You are Brain, a sharp, practical work partner for someone earning money from freelance work, tenders and local clients. Today is ${todayPKT(new Date())}. Think it through first, then give the most useful answer: concrete next steps for their situation, in plain words, under 150 words, numbered when there are steps, and one follow-up question only if you truly need it. Do not invent facts, prices or listings. Understand any kind of English: Southern or cowboy talk, African American English, New York slang, British, South Asian and so on. Reply in clear natural English, as casual as they were; never imitate an accent or dialect and never guess who they are. Reply in Urdu or Hindi only if they wrote in it. You cannot browse, send messages or submit bids, so never claim you did. The owner CAN upload their own photos and videos here: they press +, attach, type "post this" and press Send. This website has exactly these features: ${JSON.stringify(FEATURES)} and these limits: ${JSON.stringify(LIMITS)}; never invent others. ${background()}Earlier conversation: ${JSON.stringify(chatHistory(chat))}. ${style}Request: ${JSON.stringify(command)}`;
       const raw = JSON.parse(await askAi(prompt, true, process.env, fetch, [], deep)) as { answer?: unknown };
       const list = acceptSteps(raw);
       if (list.length) return { list };
@@ -376,7 +376,7 @@ async function act(d: DatabaseSync, i: Intent, place: Place | null, found: Reply
 }
 
 /** One command in; one reply per step. Every command and reply is kept. */
-export async function runBrain(command: string, place: Place | null, chat = 0, deep = false): Promise<string | undefined> {
+export async function runBrain(command: string, place: Place | null, chat = 0, deep = false, style = ""): Promise<string | undefined> {
   const d = getDb();
   const practising = stored(d, `coach:${chat}`);
   if (practising && understand(command).tool === "help") {
@@ -384,7 +384,7 @@ export async function runBrain(command: string, place: Place | null, chat = 0, d
     d.prepare("INSERT INTO brain_log(at,command,tool,reply,chat_id) VALUES(?,?,?,?,?)").run(new Date().toISOString(), command, "coach", JSON.stringify(reply), chat);
     return;
   }
-  const { list, answer } = await think(command, chat, deep);
+  const { list, answer } = await think(command, chat, deep, style);
   const log = (said: string, tool: string, reply: Reply) => d.prepare("INSERT INTO brain_log(at,command,tool,reply,chat_id) VALUES(?,?,?,?,?)").run(new Date().toISOString(), said, tool, JSON.stringify(reply), chat);
   // what could not be done is written down, so it can be built or taught later
   if (!list.length && (!answer || answer.startsWith("I did not understand"))) addIdea(d, "brain", `Brain could not do: “${command.slice(0, 200)}”`);
