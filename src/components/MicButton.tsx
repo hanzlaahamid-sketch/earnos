@@ -16,5 +16,5 @@ export function MicButton({ target }: { target: string }) {
     setOn(true);
     listen("en-US", (t) => { field.value = t; }, (t) => { setOn(false); if (t) { field.value = t; field.focus(); } });
   };
-  return <button type="button" className="mic" aria-pressed={on} aria-label="Search by voice" title="Search by voice" onClick={start}>{on ? "●" : "🎤"}</button>;
+  return <button type="button" className="mic" aria-pressed={on} aria-label="Search by voice" title="Search by voice" onClick={start}>{on ? "●" : <Icon name="mic" size={20} />}</button>;
 }

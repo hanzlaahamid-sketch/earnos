@@ -130,7 +130,7 @@ export function Composer({ chat, suggestions, count, start, children }: { chat: 
         </div>
         <div className="tools">
           <label className="attach" title="Attach photos or videos"><Icon name="clip" size={20} /><input id="chat-files" ref={picker} type="file" multiple accept="image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm" onChange={(e) => setFiles(Array.from(e.target.files ?? []).slice(0, 4))} /></label>
-          {able && <button type="button" className="voice" aria-pressed={voice} onClick={toggleVoice} title="Talk to Brain and hear the answer">{hearing ? "● Listening" : voice ? "Voice on" : "🎤 Talk"}</button>}
+          {able && <button type="button" className="voice" aria-pressed={voice} onClick={toggleVoice} title="Talk to Brain and hear the answer"><Icon name="mic" size={18} />{hearing ? "Listening" : voice ? "Voice on" : "Talk"}</button>}
           {able && <select className="voice-lang" aria-label="Spoken language" value={lang} onChange={(e) => setLang(e.target.value)}><option value="en-US">English</option><option value="en-PK">English (PK)</option><option value="ur-PK">اردو</option></select>}
           <button type="button" className="deep" aria-pressed={deep} onClick={() => setDeep(!deep)} title="Slower, with a stronger model"><Icon name="bulb" size={18} />Think harder</button>
           <button type="button" className="send" onClick={() => void send()} disabled={busy || (!text.trim() && !files.length)}>{busy ? "…" : <><Icon name="send" />Send</>}</button>
