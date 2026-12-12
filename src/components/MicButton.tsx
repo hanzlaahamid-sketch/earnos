@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { canListen, listen } from "./voice";
+import { Icon } from "./Icon";
 
 /** A microphone beside a search box: what you say is typed into the field with that id. */
 export function MicButton({ target }: { target: string }) {

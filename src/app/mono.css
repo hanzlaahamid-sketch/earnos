@@ -93,3 +93,5 @@ html[data-size=larger]{font-size:125%}html[data-size=larger] body{font-size:20px
 html[data-still="1"] *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 dialog.keys{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:22px;min-width:min(360px,90vw)}
 dialog.keys::backdrop{background:rgb(0 0 0/.6)}
+.tools .voice{display:inline-flex;align-items:center;gap:6px}
+.mic{display:inline-flex;align-items:center;justify-content:center}
