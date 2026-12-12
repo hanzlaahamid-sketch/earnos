@@ -1,6 +1,6 @@
 body{background:var(--wash);background-attachment:fixed}
 header.site,.nav,.mega{background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(10px)}
-.card,.atlas,.ticket{background-color:color-mix(in srgb,var(--surface) 92%,transparent)}
+.card,.ticket{background-color:color-mix(in srgb,var(--surface) 92%,transparent)}
 .hero{color:var(--sky-ink)}
 
 /* Movement that follows the scroll, the ticker and the home page sections. */
@@ -40,10 +40,6 @@ header.site,.nav,.mega{background:color-mix(in srgb,var(--surface) 88%,transpare
   @keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
   .reveal,.tickets>*,.browse>*,.story li{animation:rise linear both;animation-timeline:view();animation-range:entry 0% entry 45%}
   @keyframes rise{from{opacity:.15;transform:translateY(46px) scale(.97)}to{opacity:1;transform:none}}
-  .map li{animation:drop-in linear both;animation-timeline:view();animation-range:entry 0% cover 32%}
-  .map li:nth-child(even){animation-name:drop-in-low}
-  @keyframes drop-in{from{opacity:.2;transform:translateY(-30px) rotate(-4deg)}to{opacity:1;transform:none}}
-  @keyframes drop-in-low{from{opacity:.2;transform:translateY(40px) rotate(4deg)}to{opacity:1;transform:none}}
   .story::before{animation:draw linear both;animation-timeline:view();animation-range:entry 20% cover 70%}
   @keyframes draw{from{transform:scaleY(0)}to{transform:scaleY(1)}}
   .parallax{overflow:hidden;border-radius:var(--r,16px)}

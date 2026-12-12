@@ -13,15 +13,11 @@ body{background:var(--wash);background-attachment:fixed}
 .card,.ticket,.tall{border-color:var(--line)}
 
 /* accents: icons, dates and small labels only */
-.map li:nth-child(1),.deck>:nth-child(4n+1),.cards>:nth-child(4n+1),.browse a:nth-child(4n+1),.story li:nth-child(1),.signin li:nth-child(1){--accent:var(--a1)}
-.map li:nth-child(2),.deck>:nth-child(4n+2),.cards>:nth-child(4n+2),.browse a:nth-child(4n+2),.story li:nth-child(2),.signin li:nth-child(2){--accent:var(--a2)}
-.map li:nth-child(3),.deck>:nth-child(4n+3),.cards>:nth-child(4n+3),.browse a:nth-child(4n+3),.story li:nth-child(3),.signin li:nth-child(3){--accent:var(--a3)}
-.map li:nth-child(4),.deck>:nth-child(4n),.cards>:nth-child(4n),.browse a:nth-child(4n),.story li:nth-child(4){--accent:var(--a4)}
-.stop .icon,.deck .icon,.signin li .icon,.art .icon{color:var(--accent,var(--a1))}
-.pin{background:var(--accent)!important}
-.stop{border:1px solid var(--line)!important;border-top:2px solid var(--accent)!important;background:rgb(16 16 18/.88)!important;box-shadow:none!important}
-.stop strong{color:var(--ink)}.stop>span{color:#c9cacf}
-.route{stroke:#6d6e76}
+.deck>:nth-child(4n+1),.cards>:nth-child(4n+1),.browse a:nth-child(4n+1),.story li:nth-child(1),.signin li:nth-child(1){--accent:var(--a1)}
+.deck>:nth-child(4n+2),.cards>:nth-child(4n+2),.browse a:nth-child(4n+2),.story li:nth-child(2),.signin li:nth-child(2){--accent:var(--a2)}
+.deck>:nth-child(4n+3),.cards>:nth-child(4n+3),.browse a:nth-child(4n+3),.story li:nth-child(3),.signin li:nth-child(3){--accent:var(--a3)}
+.deck>:nth-child(4n),.cards>:nth-child(4n),.browse a:nth-child(4n),.story li:nth-child(4){--accent:var(--a4)}
+.deck .icon,.signin li .icon,.art .icon{color:var(--accent,var(--a1))}
 .browse a{background:var(--surface);border-color:var(--line)}.browse a:hover{border-color:var(--accent)}.browse b{color:var(--accent)}
 .story::before{background:linear-gradient(var(--a1),var(--a2),var(--a3),var(--a4))}.story li::before{border-color:var(--accent)}
 .ticket .days b,.ticket .stub b{color:var(--a3)}
@@ -30,12 +26,16 @@ body{background:var(--wash);background-attachment:fixed}
 .signin-badge{background:var(--tint);color:var(--a1);border:1px solid var(--line)}
 .scroll-bar{height:2px;background:linear-gradient(90deg,var(--a1),var(--a2),var(--a3),var(--a4))}
 
-/* the street behind the main section of the home page */
-.atlas{border-color:var(--line);color:#fff;
-  background:linear-gradient(180deg,rgb(8 8 9/.82),rgb(8 8 9/.55) 45%,rgb(8 8 9/.82)),url("/_next/image?url=%2Fimages%2Fny-realestate.jpg&w=1920&q=75") center 40%/cover;
-  background-image:linear-gradient(180deg,rgb(8 8 9/.82),rgb(8 8 9/.55) 45%,rgb(8 8 9/.82)),image-set(url("/_next/image?url=%2Fimages%2Fny-realestate.jpg&w=1920&q=75") 1x,url("/_next/image?url=%2Fimages%2Fny-realestate.jpg&w=3840&q=75") 2x)}
-.atlas h1{color:#fff;text-shadow:0 2px 18px rgb(0 0 0/.7);letter-spacing:-.02em}
-.atlas .atlas-sub{color:#e4e4e7}
+/* the street fills the whole home page and stays put while the page scrolls */
+body:has(.atlas)::before{content:"";position:fixed;inset:0;z-index:-1;
+  background:linear-gradient(180deg,rgb(8 8 9/.42),rgb(8 8 9/.6) 60%,rgb(8 8 9/.8)),url("/_next/image?url=%2Fimages%2Fny-realestate.jpg&w=1920&q=75") center/cover;
+  background-image:linear-gradient(180deg,rgb(8 8 9/.42),rgb(8 8 9/.6) 60%,rgb(8 8 9/.8)),image-set(url("/_next/image?url=%2Fimages%2Fny-realestate.jpg&w=1920&q=75") 1x,url("/_next/image?url=%2Fimages%2Fny-realestate.jpg&w=3840&q=75") 2x)}
+.atlas{min-height:min(68vh,620px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 12px;margin-bottom:16px;color:#fff}
+.atlas h1{margin:0;color:#fff;font-size:clamp(2.2rem,6vw,4.4rem);line-height:1.05;letter-spacing:-.02em;text-shadow:0 2px 24px rgb(0 0 0/.75)}
+.atlas-sub{margin:14px auto 24px;max-width:56ch;color:#f0f0f2;text-shadow:0 1px 12px rgb(0 0 0/.8)}
+.atlas .ask{width:min(640px,100%);border:1px solid rgb(255 255 255/.22);background:rgb(12 12 14/.78);backdrop-filter:blur(8px)}
+/* panels let the picture show through */
+body:has(.atlas) :is(.ticket,.card,.browse a,.story li,.ticker){background-color:rgb(12 12 14/.72);backdrop-filter:blur(8px)}
 
 /* the card picture in the menu: a plain framed icon */
 .art{display:grid;place-items:center;width:64px;height:64px;border:1px solid rgb(255 255 255/.22);border-radius:6px;background:rgb(255 255 255/.06)}
@@ -51,4 +51,3 @@ footer.foot :is(.brand,li a,.lead p,.credits,.credits a,.small){color:#c9cacf}
 .msg{color:var(--a2)}.msg.bad{color:var(--a4)}
 .notice{border-color:var(--line)}
 .bubble.out{background:var(--tint)}
-.photo{filter:grayscale(.9) brightness(.65)}

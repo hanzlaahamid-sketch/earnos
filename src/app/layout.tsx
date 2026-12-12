@@ -4,7 +4,6 @@ import { getDb } from "@/lib/db";
 import { getSite, ACCENTS } from "@/lib/settings";
 import "./theme.css";
 import "./identity.css";
-import "./culture.css";
 import "./vivid.css";
 import "./chat.css";
 import "./mono.css";

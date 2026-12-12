@@ -5,7 +5,6 @@ import { Photo } from "@/components/Photo";
 import { Doodle } from "@/components/Doodle";
 import { Atlas } from "@/components/Atlas";
 import { Ticker, ClosingSoon, Browse, Story } from "@/components/Explore";
-import { isOwner } from "@/lib/auth";
 import { getPlace } from "@/lib/place";
 import { getDb } from "@/lib/db";
 import { getSite } from "@/lib/settings";
@@ -14,25 +13,14 @@ export const dynamic = "force-dynamic";
 
 export default async function Home() {
   const place = await getPlace(); const country = place?.country;
-  const s = stats(country); const site = getSite(getDb()); const owner = await isOwner();
+  const s = stats(country); const site = getSite(getDb());
   const hidden = new Set(site.hidden.split(","));
   const latest = listOpportunities({ module: "construction", status: "active", country }).rows.slice(0, 6);
   return (
     <>
       {process.env.VERCEL && !hidden.has("doodle") && <Doodle />}
       {!hidden.has("ticker") && <Ticker country={country} />}
-      <Atlas title={site.title || (place ? `Find work in ${place.name}` : "Find your next piece of work")} sub={site.subtitle || "A map of the ways to earn, with the original notice one click away."}
-        stops={owner ? [
-          { href: "/earnos/opportunities?type=government_tender", title: "Tenders", note: `${s.active} open now`, icon: "draft", shape: "stamp" },
-          { href: "/earnos/opportunities?type=freelance", title: "Remote jobs", note: `${listOpportunities({ type: "freelance", country }, false, true).total} open to you`, icon: "globe", shape: "ticket" },
-          { href: "/earnos/find", title: "Leads", note: "Businesses to call", icon: "phone", shape: "plate" },
-          { href: "/earnos/brain", title: "Brain", note: "Tell it what to do", icon: "chat", shape: "book" },
-        ] : [
-          { href: "/opportunities", title: "Tenders", note: `${s.active} open now`, icon: "draft", shape: "stamp" },
-          { href: "/construction", title: "Construction", note: `${s.construction} open now`, icon: "pipeline", shape: "ticket" },
-          { href: "/tools", title: "Bid planner", note: "Work back from the deadline", icon: "clock", shape: "plate" },
-          { href: "/blog", title: "Notes", note: "Finding and winning work", icon: "chat", shape: "book" },
-        ]} />
+      <Atlas title={site.title || (place ? `Find work in ${place.name}` : "Find your next piece of work")} sub={site.subtitle || "A map of the ways to earn, with the original notice one click away."} />
 
       {!hidden.has("closing soon") && <ClosingSoon country={country} />}
       {!hidden.has("cities") && <Browse country={country} />}
