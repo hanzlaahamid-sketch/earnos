@@ -33,8 +33,8 @@ export function OppCard({ o, href, score }: { o: OppRow; href: string; score?: b
         <strong>{o.title}</strong>
         <span className="who">{o.issuer ?? "Organisation not stated"}{o.location ? ` · ${o.location}` : ""}</span>
         <span className="chips">
-          <StatusBadge s={o.status} own={own} />
-          {o.source_id === "manual" ? <span className="badge">Added by you</span> : o.source_id === "ppra-active-tenders" ? <VerifBadge v={o.verification} /> : <span className="badge">via {o.source_name}</span>}
+          {o.status !== "active" && <StatusBadge s={o.status} own={own} />}
+          {o.source_id === "manual" ? <span className="badge">Added by you</span> : o.source_id === "ppra-active-tenders" ? (o.verification === "detail_verified" ? <VerifBadge v={o.verification} /> : null) : <span className="badge">via {o.source_name}</span>}
           {o.procurement_category && <span className="badge">{o.procurement_category}</span>}
           {score && o.score !== null && <span className="badge">Score {o.score}/100</span>}
         </span>

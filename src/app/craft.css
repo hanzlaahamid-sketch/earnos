@@ -55,3 +55,5 @@ body:has(.atlas) footer.foot{margin-top:0}
 @media (max-width:600px){.atlas .ask{flex-direction:row;flex-wrap:wrap}.atlas .ask input{flex:1 1 0;min-width:0}.atlas .ask button:not(.mic){flex:1 1 100%}.atlas .ask .mic{flex:none;width:48px}}
 .btn.save,button.save{display:inline-flex;align-items:center;gap:6px}
 @media (max-width:600px){.atlas{min-height:52vh}}
+.ticket strong{-webkit-line-clamp:3}
+.ticket .foot .meta{color:var(--ink);font-weight:600}

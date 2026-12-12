@@ -26,9 +26,13 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
     <p className="meta"><Link href="/business">All kinds of business</Link></p>
     <h1>{trade.name}</h1>
     <p className="lede">{trade.line}.</p>
-    <h2>This week</h2>
+    <h2>Open tenders that fit{tenders.total ? ` (${tenders.total})` : ""}</h2>
+    {tenders.total === 0 ? <div className="card empty">No open tender matches this today. <Link href="/opportunities">See all of them</Link></div>
+      : <div className="tickets">{best.map(({ o, reasons }) => <div key={o.id}><OppCard o={o} href={`/opportunities/${o.id}`} /><p className="meta match">{reasons.join(" · ")}</p></div>)}</div>}
+    <p className="meta">Matched by words in the title and by category, so check the notice before assuming it suits you.</p>
+    <h2>What to do this week</h2>
     <ol className="steps">{trade.steps.map((s) => <li key={s}><p>{s}</p></li>)}</ol>
-    <h2>Your tools</h2>
+    <h2>Sums and paperwork</h2>
     <ul className="rows">{trade.tools.map((id) => <li key={id}><Link href={`/tools/${id}`}><strong>{TOOLS[id][0]}</strong><span>{TOOLS[id][1]}</span></Link></li>)}</ul>
     <ToolsQueue />
     <h2>A message to send</h2>
@@ -40,9 +44,5 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
         {trade.jobs && <Link href={`/earnos/opportunities?type=freelance&q=${encodeURIComponent(trade.jobs)}`}>Remote jobs: {trade.jobs}</Link>}
       </p>
     </>)}
-    <h2>Open tenders that fit{tenders.total ? ` (${tenders.total})` : ""}</h2>
-    {tenders.total === 0 ? <div className="card empty">No open tender matches this today. <Link href="/opportunities">See all of them</Link></div>
-      : <div className="tickets">{best.map(({ o, reasons }) => <div key={o.id}><OppCard o={o} href={`/opportunities/${o.id}`} /><p className="meta match">{reasons.join(" · ")}</p></div>)}</div>}
-    <p className="meta">Matched by words in the title and by category, so check the notice before assuming it suits you.</p>
   </>);
 }

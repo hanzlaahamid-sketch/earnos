@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { listOpportunities, stats } from "@/lib/queries";
 import { OppCard, fmtUtcAgo } from "@/components/ui";
-import { Photo } from "@/components/Photo";
 import { Atlas } from "@/components/Atlas";
 import { ClosingSoon, Browse, Story } from "@/components/Explore";
 import { getPlace } from "@/lib/place";
@@ -19,14 +18,13 @@ export default async function Home() {
     <>
       {/* tells search engines what the site is and how to search it */}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@type": "WebSite", name: "EarnOS", url: "https://earnos-sand.vercel.app/", potentialAction: { "@type": "SearchAction", target: "https://earnos-sand.vercel.app/opportunities?q={search_term_string}", "query-input": "required name=search_term_string" } }) }} />
-      <Atlas title={site.title || (place ? `Work open in ${place.name} today` : "Work that is open today")} sub={site.subtitle || `${s.active} government tenders${country === "PK" ? " from PPRA and the World Bank" : ""}. Every one links to its official notice.`} />
+      <Atlas title={site.title || (place ? `Find tenders worth bidding on in ${place.name}` : "Find tenders worth bidding on")} sub={site.subtitle || `${s.active} government tenders${country === "PK" ? " from PPRA and the World Bank" : ""}. Every one links to its official notice.`} />
 
       <div className="below">
       {!hidden.has("closing soon") && <ClosingSoon country={country} />}
       {!hidden.has("cities") && <Browse country={country} />}
       {!hidden.has("how it works") && <Story />}
       {!hidden.has("photo") && <div className="parallax">
-        <Photo file="hero-site.jpg" alt="Construction site with scaffolding below the Margalla Hills" priority />
       </div>}
 
       <h2>Source status</h2>
