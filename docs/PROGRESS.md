@@ -79,3 +79,4 @@ Owner approvals needed: Supabase project, deployment, any paid service, outreach
 - 2026-12-13: content security and permissions policies, error/not-found/loading pages, manifest, app icon, social card, offline page, privacy and terms, /api/health, structured data.
 - 2026-12-13: alerts (browser saved searches) with RSS feed, compare, weekly digest, bid documents checklist, stages and CSV on saved tenders.
 - 2026-12-13: Brain answers earnings, who to call and contact lookup locally.
+- 2026-12-13: daily weekday backups in Supabase Storage (backups/hub-0..6.db) and owner download at /earnos/backup.

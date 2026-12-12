@@ -95,3 +95,16 @@ export async function fetchUpload(name: string, dir: string) {
   sent.add(name);
   return true;
 }
+
+/** One copy per weekday, so there are always seven days to go back to and nothing to clean up. */
+export function keepDaily(snapshot: (to: string) => void, now = new Date()) {
+  if (!cloudOn()) return Promise.resolve();
+  return once(async () => {
+    if (!synced) return;
+    const copy = `${onlineFile()}.day`;
+    fs.rmSync(copy, { force: true });
+    snapshot(copy);
+    await put(`backups/hub-${now.getUTCDay()}.db`, fs.readFileSync(copy), "application/octet-stream");
+    fs.rmSync(copy, { force: true });
+  });
+}

@@ -1,5 +1,5 @@
 import { getDb } from "@/lib/db";
-import { load, save } from "@/lib/sync";
+import { load, save, backupDaily } from "@/lib/sync";
 import { tick } from "@/lib/scheduler";
 
 export const dynamic = "force-dynamic";
@@ -16,5 +16,6 @@ export async function GET() {
   await tick();
   // if the owner changed something while the sources were being read, theirs wins and this round is dropped
   await save(true);
+  try { await backupDaily(); } catch (e) { console.error("Daily copy failed:", (e as Error).message); }
   return Response.json({ ok: true });
 }

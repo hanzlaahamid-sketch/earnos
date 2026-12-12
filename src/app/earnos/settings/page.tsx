@@ -40,6 +40,9 @@ export default async function Page() {
       </div></div>
       <p><button>Save settings</button></p>
     </ActionForm>
+    <h2>Your data</h2>
+    <p className="meta">A copy of the online data is also kept for each of the last seven days.</p>
+    <p><a className="btn" href="/earnos/backup" download>Download a backup</a></p>
     <h2>Saved searches</h2>
     {searches.length === 0 ? <div className="card empty">None yet. Search in the Explorer, then press “Save this search”.</div> : <div className="grid">{searches.map((x) => (
       <div className="card row between" key={x.id}><div><strong>{x.name}</strong><div className="meta">{[x.q && `“${x.q}”`, x.type && OPP_TYPES[x.type as keyof typeof OPP_TYPES]].filter(Boolean).join(" · ")}</div></div>
