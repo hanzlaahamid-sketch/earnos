@@ -4,6 +4,7 @@ import { getOpportunity } from "@/lib/queries";
 import { StatusBadge, VerifBadge, fmtPKT } from "@/components/ui";
 import { SaveButton } from "@/components/Save";
 import { TenderExtras } from "@/components/TenderExtras";
+import { Icon } from "@/components/Icon";
 export const dynamic = "force-dynamic";
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
@@ -11,11 +12,11 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const d = getOpportunity(id); if (!d) notFound();
   const { o, changes, evidence } = d; const missing: string[] = JSON.parse(o.missing_json || "[]");
   return (<>
-    <p className="meta"><Link href="/opportunities">← All opportunities</Link></p>
+    <p className="meta"><Link href="/opportunities"><Icon name="back" size={14} /> All opportunities</Link></p>
     <h1>{o.title}</h1>
     <div className="row"><StatusBadge s={o.status} /><VerifBadge v={o.verification} /><span className="badge">{o.module === "construction" ? "Construction" : "Business"}</span></div>
     {o.status === "expired" && <div className="notice">The closing time has passed. Kept for reference only.</div>}
-    <p className="row"><a className="btn" href={o.canonical_url} rel="noopener noreferrer">View original notice at source ↗</a>
+    <p className="row"><a className="btn" href={o.canonical_url} rel="noopener noreferrer">View original notice at source <Icon name="external" size={16} /></a>
       <SaveButton tender={{ id: o.id, title: o.title, closes: o.closes_at }} />
       <TenderExtras id={o.id} title={o.title} summary={[o.issuer && `Issued by ${o.issuer}`, o.location, o.closes_at ? `Closes ${o.closes_at.slice(0, 10)}` : "No closing date shown"].filter(Boolean).join(". ")} />
       <a href="/alerts">Get alerts like this</a>

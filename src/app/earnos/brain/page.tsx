@@ -40,6 +40,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
       <input type="checkbox" id="chat-toggle" className="chat-toggle" key={`t${current}`} />
       <label htmlFor="chat-toggle" className="chat-toggle-label">Chats</label>
       <aside className="chat-side" aria-label="Chats">
+        <Link href="/earnos" className="extra"><Icon name="back" />Back to EarnOS</Link>
         <Link href="/earnos/brain?chat=new" className="btn"><Icon name="plus" />New chat</Link>
         <Link href="/earnos/brain?chat=temp" className="extra" aria-current={current === "temp" ? "page" : undefined}><Icon name="ghost" />Temporary chat</Link>
         <h2>Your chats</h2>
@@ -55,7 +56,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
       {current === "temp" && <p className="temp-note">Temporary chat: nothing said here is kept in your chat list. Things you ask for, like saving leads or writing a draft, still happen.</p>}
       {!ai && <p className="meta">No AI connected: simple commands only</p>}
       <Composer key={current} chat={current} suggestions={suggestions} count={log.length} start={typeof q === "string" ? q.slice(0, 300) : ""}>
-        {log.length === 0 && <div className="welcome"><Mark size={56} /><h2>What should I get done?</h2><p>Talk normally. Slang and Roman Urdu are fine. I find, write, remind and run your website; sending stays with you.</p></div>}
+        {log.length === 0 && <div className="welcome"><h2>What should I get done?</h2></div>}
         {log.map((l) => {
           const r = JSON.parse(l.reply) as Reply;
           const records = (r.records ?? []).map((id) => getOpportunity(id, true)?.o).filter((o) => !!o);
@@ -76,7 +77,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
                 <figure className="card shot" key={p.id}>
                   {/* eslint-disable-next-line @next/next/no-img-element -- remote pictures from many hosts */}
                   <img src={p.image} alt={p.title} loading="lazy" referrerPolicy="no-referrer" />
-                  <figcaption className="meta">{p.license}{p.creator ? ` · ${p.creator}` : ""} · <a href={p.page} target="_blank" rel="noopener noreferrer">Source ↗</a></figcaption>
+                  <figcaption className="meta">{p.license}{p.creator ? ` · ${p.creator}` : ""} · <a href={p.page} target="_blank" rel="noopener noreferrer">Source <Icon name="external" size={13} /></a></figcaption>
                   <ActionForm action={publishItem.bind(null, p.id, !p.published)}><button className={p.published ? "ghost" : undefined}>{p.published ? "Unpublish" : "Post this"}</button></ActionForm>
                 </figure>))}</div>}
               {draft?.draft === 1 && <ActionForm action={publishPost.bind(null, draft.id)}><button>Publish</button></ActionForm>}

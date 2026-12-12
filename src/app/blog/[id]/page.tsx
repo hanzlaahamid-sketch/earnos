@@ -6,6 +6,7 @@ import { isOwner } from "@/lib/auth";
 import { ActionForm } from "@/components/ActionForm";
 import { Share } from "@/components/Share";
 import { publishPost, removePost } from "../../earnos/work-actions";
+import { Icon } from "@/components/Icon";
 export const dynamic = "force-dynamic";
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
@@ -15,7 +16,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   if (!a || a.kind !== "blog") notFound();
   return (
     <article className="article">
-      <p className="meta"><Link href="/blog">← Blog</Link> · {new Date(a.created_at).toLocaleDateString("en-GB", { dateStyle: "long" })}</p>
+      <p className="meta"><Link href="/blog"><Icon name="back" size={14} /> Blog</Link> · {new Date(a.created_at).toLocaleDateString("en-GB", { dateStyle: "long" })}</p>
       <h1>{a.title}</h1>
       {a.draft === 1 && <p><span className="badge b-warn">Draft: only you can see this</span></p>}
       {/* eslint-disable-next-line @next/next/no-img-element -- owner's own picture or link */}

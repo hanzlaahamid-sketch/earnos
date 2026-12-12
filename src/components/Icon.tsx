@@ -38,6 +38,14 @@ const PATHS = {
   cap: "M2 9l10-4 10 4-10 4zM6 11v5c3.500 2.500 8.500 2.500 12 0v-5",
   leaf: "M5 19C5 10 10 5 19 5c0 9-5 14-14 14zM5 19l8-8",
   code: "M9 7l-5 5 5 5M15 7l5 5-5 5",
+  home: "M4 11l8-7 8 7M6 10v10h12V10",
+  menu: "M4 7h16M4 12h16M4 17h16",
+  close: "M6 6l12 12M18 6L6 18",
+  back: "M19 12H5M11 6l-6 6 6 6",
+  forward: "M5 12h14M13 6l6 6-6 6",
+  external: "M14 5h5v5M19 5l-9 9M17 14v5H5V7h5",
+  wrench: "M15 4a5 5 0 0 0-4.500 7L4 17.500 6.500 20l6.500-6.500a5 5 0 0 0 7-6l-3 3-2.500-2.500 3-3A5 5 0 0 0 15 4z",
+  video: "M4 6h11v12H4zM15 10l5-3v10l-5-3",
 } as const;
 export type IconName = keyof typeof PATHS;
 export const Icon = ({ name, size = 18 }: { name: IconName; size?: number }) => (

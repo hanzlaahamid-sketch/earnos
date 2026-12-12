@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getOpportunity } from "@/lib/queries";
 import { fmtPKT } from "@/components/ui";
+import { Icon } from "@/components/Icon";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Compare tenders", robots: { index: false } };
@@ -20,7 +21,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ i
         <thead><tr><th><span className="sr">Detail</span></th>{list.map((o) => <th key={o.id}><Link href={`/opportunities/${o.id}`}>{o.title}</Link></th>)}</tr></thead>
         <tbody>
           {ROWS.map(([key, label]) => <tr key={key}><th scope="row">{label}</th>{list.map((o) => <td key={o.id}>{show(key, o[key])}</td>)}</tr>)}
-          <tr><th scope="row">Official notice</th>{list.map((o) => <td key={o.id}><a href={o.canonical_url} target="_blank" rel="noopener noreferrer">Open ↗</a></td>)}</tr>
+          <tr><th scope="row">Official notice</th>{list.map((o) => <td key={o.id}><a href={o.canonical_url} target="_blank" rel="noopener noreferrer">Open <Icon name="external" size={14} /></a></td>)}</tr>
         </tbody>
       </table>
     </div>

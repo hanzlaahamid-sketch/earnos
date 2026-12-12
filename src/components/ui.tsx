@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { OppRow } from "@/lib/queries";
 import { daysUntil } from "@/lib/pipeline/status";
+import { Icon } from "./Icon";
 
 export const fmtPKT = (iso: string | null) =>
   iso ? new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Karachi", dateStyle: "medium", timeStyle: "short" }).format(new Date(iso)) + " PKT" : "Not stated";
@@ -61,5 +62,5 @@ export function Filters({ action, q, status, category, module, categories, showM
 export function Pager({ base, page, pages, params }: { base: string; page: number; pages: number; params: Record<string, string | undefined> }) {
   const link = (p: number) => { const sp = new URLSearchParams(); Object.entries(params).forEach(([k, v]) => v && sp.set(k, v)); sp.set("page", String(p)); return `${base}?${sp}`; };
   if (pages <= 1) return null;
-  return <nav className="pager" aria-label="Pagination">{page > 1 && <Link href={link(page - 1)}>← Previous</Link>}<span className="meta">Page {page} of {pages}</span>{page < pages && <Link href={link(page + 1)}>Next →</Link>}</nav>;
+  return <nav className="pager" aria-label="Pagination">{page > 1 && <Link href={link(page - 1)}><Icon name="back" size={16} />Previous</Link>}<span className="meta">Page {page} of {pages}</span>{page < pages && <Link href={link(page + 1)}>Next<Icon name="forward" size={16} /></Link>}</nav>;
 }

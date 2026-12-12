@@ -1,0 +1,89 @@
+/* Calm: one menu column, few boxes, almost no colour. Loaded last. */
+:root{--a1:#b4bfcd;--a2:#b4bfcd;--a3:#d6c197;--a4:#b4bfcd;--side:248px}
+
+/* no amber ring on click; keyboard users still see where they are */
+*{-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid #8a8b93;outline-offset:2px}
+input:focus-visible,textarea:focus-visible,select:focus-visible{outline:none;border-color:#8a8b93}
+.ask:focus-within{border-color:#8a8b93}.attach:focus-within{outline:2px solid #8a8b93}
+::selection{background:#3d4350;color:#fff}
+
+/* ---------- the menu column ---------- */
+.side{background:#0e0e10;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30}
+.side-top{display:flex;align-items:center;justify-content:space-between;padding:8px 14px}
+.side .brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font:700 1.1rem var(--font-head),sans-serif}
+.side-toggle{background:none;border:0;color:var(--ink);padding:8px;min-height:44px;display:grid;place-items:center}
+.side-body{display:none;flex-direction:column;gap:18px;padding:4px 10px 14px;overflow-y:auto;max-height:calc(100dvh - 62px)}
+.side.open .side-body{display:flex}
+.side ul{list-style:none;margin:0;padding:0;display:grid;gap:1px}
+.side nav a,.side-end a,.side-end button,.side-end .who{display:flex;align-items:center;gap:12px;width:100%;min-height:36px;padding:6px 10px;border:0;border-radius:8px;background:none;color:#c9cad0;font:500 .92rem var(--font-body),sans-serif;text-decoration:none;text-align:left}
+.side nav a:hover,.side-end a:hover,.side-end button:hover,.side nav a[aria-current=page]{background:#1c1c1f;color:#fff}
+.side nav .icon,.side-end .icon{color:#8d8e96;flex:none}.side nav a[aria-current=page] .icon{color:#fff}
+.side summary{display:flex;justify-content:space-between;align-items:center;list-style:none;cursor:pointer;padding:12px 10px 4px;color:#77787f;font-size:.76rem;font-weight:600}
+.side summary::-webkit-details-marker{display:none}
+.side-soon h2{margin:0;padding:0 10px 6px;border:0;font:600 .76rem var(--font-body),sans-serif;color:#77787f}
+.side-soon a{display:flex;gap:10px;align-items:center;padding:6px 10px;border-radius:8px;color:#c9cad0;text-decoration:none;font-size:.84rem}
+.side-soon a:hover{background:#1c1c1f;color:#fff}.side-soon span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.side-soon em{font-style:normal;color:var(--a3);font-size:.78rem}
+.side-end{margin-top:auto;display:grid;gap:1px}
+
+@media (min-width:1000px){
+  body{padding-left:var(--side)}
+  .side{position:fixed;inset:0 auto 0 0;width:var(--side);display:flex;flex-direction:column;border-bottom:0;border-right:1px solid var(--line)}
+  .side-top{padding:14px 14px 8px}.side-toggle{display:none}
+  .side-body{display:flex;flex:1;min-height:0;max-height:none}
+  .only-narrow{display:none}
+  body:has(.atlas)::before{left:var(--side)}
+}
+/* the Brain has its own column, so there is only ever one */
+body:has(.chat),body:has(.estate){padding-left:0}
+body:has(.chat) .side,body:has(.estate) .side{display:none}
+@media print{body{padding-left:0}.side{display:none}}
+
+/* ---------- fewer boxes ---------- */
+.ticket{border-color:transparent}
+.ticket .stub{background:#222327}.ticket .stub b{color:var(--ink)}
+.ticket .stub em{background:none;color:var(--muted);padding:0;font-weight:600}
+.ticket.urgent .stub b{color:var(--a3)}
+.ticket .badge,.ticket .chips .badge{border:0;background:none;padding:0;color:var(--muted);font-weight:500}
+.ticket .chips{column-gap:14px}
+.browse a{border:0!important;background:transparent;padding:12px}
+.browse a:hover{background:#17181a;transform:none}
+.browse b{color:var(--ink)}
+.browse a .icon{color:var(--a1)}
+.story::before{background:var(--line);width:1px}.story li{background:none;border:0;padding:4px 0}
+.story li::before{border-width:2px;border-color:var(--muted);width:11px;height:11px;left:-33px;top:10px;background:var(--bg)}
+body:has(.atlas) :is(.browse a,.story li){background-color:transparent;backdrop-filter:none}
+body:has(.atlas) .browse a:hover{background-color:rgb(12 12 14/.6)}
+body:has(.atlas)::before{filter:brightness(.82)}
+
+/* ---------- the Brain: a column of words and one input ---------- */
+body:has(.chat) .chat-side{background:#0e0e10}
+body:has(.chat) .chat-side .icon{color:#8d8e96}
+body:has(.chat) .chat-side .btn{background:none;border:0;color:var(--ink)}
+body:has(.chat) .chat-side .btn:hover,body:has(.chat) .chat-list a:hover,body:has(.chat) .chat-side .extra:hover{background:#1c1c1f}
+body:has(.chat) .chat-list a[aria-current=page],body:has(.chat) .chat-side .extra[aria-current=page]{background:#1c1c1f}
+body:has(.chat) .welcome{text-align:center}body:has(.chat) .welcome h2{border:0;font-weight:500;font-size:1.6rem}
+body:has(.chat) .box{background:#1c1c1f;border-color:transparent;border-radius:16px!important;padding:10px 12px}
+body:has(.chat) .box:focus-within{border-color:#3a3b41}
+body:has(.chat) .tools :is(.attach,.voice,.deep){background:none;border:0;color:var(--muted);min-height:36px;padding:6px 8px;display:inline-flex;align-items:center;gap:6px}
+body:has(.chat) .tools .voice[aria-pressed=true],body:has(.chat) .tools .deep[aria-pressed=true]{color:var(--ink);background:#2a2b30}
+body:has(.chat) .tools .send{width:36px;height:36px;min-height:36px;padding:0;border-radius:50%!important}
+body:has(.chat) .suggest button{border:0}
+.hint:empty{min-height:8px}
+
+.side ul{grid-template-columns:minmax(0,1fr)}.side li{min-width:0}.side-soon em{flex:none}
+body:has(.chat) .chat-side .btn{display:flex;gap:10px;justify-content:flex-start;align-items:center;padding:8px 10px;font-size:.9rem}
+body:has(.chat) .box .tools .send{flex:none;width:36px!important;min-width:36px}
+
+/* Today: a short list of places to go, not four tall panels */
+.deck{gap:8px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.deck .tall,.deck .tall:nth-child(n){display:grid;grid-template-columns:auto 1fr;gap:2px 14px;align-content:center;min-height:0;padding:14px;text-align:left;background:#141416;box-shadow:none;border:0;border-radius:8px!important;color:var(--ink)}
+.deck .tall:hover{background:#1c1c1f;transform:none}
+.deck .tall strong{grid-column:2;font-size:1rem}.deck .tall>span:not(.art){grid-column:2;margin:0;font-size:.85rem;color:var(--muted);max-width:none}
+.deck .tall .art{grid-column:1;grid-row:1/span 3;align-self:center;margin:0;width:auto;height:auto;background:none;border:0;padding:0}
+.deck .tall .art svg{width:22px;height:22px;transform:none}
+.hero,body .hero{background:none;border:0;box-shadow:none;padding-block:20px}.hero h1{font-size:1.7rem;font-weight:600}
+@media (max-width:600px){.atlas .ask{flex-direction:row;flex-wrap:wrap}.atlas .ask input{flex:1 1 0;min-width:0}.atlas .ask button:not(.mic){flex:1 1 100%}.atlas .ask .mic{flex:none;width:48px}}
+.deck .tall .art svg,.deck .tall .art svg:first-child,.deck .tall:hover .art svg:first-child{position:static;width:22px;height:22px;inset:auto}
+body .hero{background:none!important}
+.tickets{grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr))}

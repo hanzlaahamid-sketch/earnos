@@ -116,9 +116,9 @@ export function Composer({ chat, suggestions, count, start, children }: { chat: 
     {sent !== null && <div className="turn"><p className="said">{sent}</p><div className="answer"><div className="dots" role="status" aria-label="Thinking"><span /><span /><span /></div></div></div>}
     </div>
     <div className="composer">
-      {!busy && <div className="suggest">{related.map((s) => <button key={s} type="button" onClick={() => setText(s)}>{s}</button>)}</div>}
+      {!busy && typed.length > 1 && <div className="suggest">{related.map((s) => <button key={s} type="button" onClick={() => setText(s)}>{s}</button>)}</div>}
       <div className="box">
-        {files.length > 0 && <div className="tray">{files.map((f, i) => <span key={f.name + i}>{f.type.startsWith("video") ? "🎬" : "🖼"} {f.name}<button type="button" aria-label={`Remove ${f.name}`} onClick={() => setFiles(files.filter((_, j) => j !== i))}>✕</button></span>)}</div>}
+        {files.length > 0 && <div className="tray">{files.map((f, i) => <span key={f.name + i}><Icon name={f.type.startsWith("video") ? "video" : "image"} size={16} />{f.name}<button type="button" aria-label={`Remove ${f.name}`} onClick={() => setFiles(files.filter((_, j) => j !== i))}><Icon name="close" size={14} /></button></span>)}</div>}
         <div className="typing">
           <div className="ghost-text" aria-hidden="true"><span>{text}</span>{guess.slice(text.length)}</div>
           <textarea aria-label="Message the brain" rows={1} value={text} placeholder={text ? "" : "Ask anything, or tell me what to do…"}
@@ -130,13 +130,13 @@ export function Composer({ chat, suggestions, count, start, children }: { chat: 
         </div>
         <div className="tools">
           <label className="attach" title="Attach photos or videos"><Icon name="clip" size={20} /><input id="chat-files" ref={picker} type="file" multiple accept="image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm" onChange={(e) => setFiles(Array.from(e.target.files ?? []).slice(0, 4))} /></label>
-          {able && <button type="button" className="voice" aria-pressed={voice} onClick={toggleVoice} title="Talk to Brain and hear the answer"><Icon name="mic" size={18} />{hearing ? "Listening" : voice ? "Voice on" : "Talk"}</button>}
-          {able && <select className="voice-lang" aria-label="Spoken language" value={lang} onChange={(e) => setLang(e.target.value)}><option value="en-US">English</option><option value="en-PK">English (PK)</option><option value="ur-PK">اردو</option></select>}
-          <button type="button" className="deep" aria-pressed={deep} onClick={() => setDeep(!deep)} title="Slower, with a stronger model"><Icon name="bulb" size={18} />Think harder</button>
-          <button type="button" className="send" onClick={() => void send()} disabled={busy || (!text.trim() && !files.length)}>{busy ? "…" : <><Icon name="send" />Send</>}</button>
+          {able && <button type="button" className="voice" aria-pressed={voice} aria-label="Talk to Brain" onClick={toggleVoice} title="Talk to Brain and hear the answer"><Icon name="mic" size={20} />{hearing ? "Listening" : voice ? "Voice on" : ""}</button>}
+          {able && voice && <select className="voice-lang" aria-label="Spoken language" value={lang} onChange={(e) => setLang(e.target.value)}><option value="en-US">English</option><option value="en-PK">English (PK)</option><option value="ur-PK">اردو</option></select>}
+          <button type="button" className="deep" aria-pressed={deep} onClick={() => setDeep(!deep)} aria-label="Think harder" title="Think harder: slower, with a stronger model"><Icon name="bulb" size={20} />{deep ? "Think harder" : ""}</button>
+          <button type="button" className="send" aria-label="Send" onClick={() => void send()} disabled={busy || (!text.trim() && !files.length)}><Icon name="send" size={20} /></button>
         </div>
       </div>
-      <p className="hint" aria-live="polite">{error || (guess ? "Press Tab to complete" : "Enter sends · Shift+Enter for a new line · Photos you ask about are sent to Google")}</p>
+      <p className="hint" aria-live="polite">{error || (guess ? "Press Tab to complete" : files.length ? "Photos you ask about are sent to Google" : "")}</p>
     </div>
   </>);
 }

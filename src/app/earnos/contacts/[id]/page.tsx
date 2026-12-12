@@ -20,7 +20,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const c = Number.isInteger(id) ? getContact(db, id) : undefined;
   if (!c) notFound();
   const messages = listMessages(db, id); const blocked = c.permission === "do_not_contact";
-  return (<><p className="meta"><Link href="/earnos/contacts">← Contacts</Link></p><h1>{c.name}</h1>
+  return (<><p className="meta"><Link href="/earnos/contacts"><Icon name="back" size={14} /> Contacts</Link></p><h1>{c.name}</h1>
     <div className="row">{c.phone && <span className="badge"><Icon name="phone" size={14} /> {dialable(c.phone)}</span>}{c.email && <span className="badge"><Icon name="mail" size={14} /> {c.email}</span>}
       {c.opportunity_id && <Link href={`/earnos/opportunities/${c.opportunity_id}`}>Linked record #{c.opportunity_id}</Link>}{c.source_url && <a href={c.source_url} target="_blank" rel="noopener noreferrer">Source ↗</a>}</div>
     {blocked && <div className="notice"><strong>Do not contact.</strong> Drafting and sending are switched off for this person.</div>}
@@ -47,7 +47,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
             <label htmlFor={`b${m.id}`}>Message</label><textarea id={`b${m.id}`} name="body" className="wide" rows={9} defaultValue={m.body} />
             <div className="row"><button name="step" value="save" className="ghost">Save</button><button name="step" value="sent" disabled={blocked}>I sent it</button></div>
           </ActionForm>
-          {link ? <p><a className="btn ghost" href={link} target="_blank" rel="noopener noreferrer">Open in {CHANNELS[m.channel]} ↗</a> <span className="meta">Opens the saved text. You press send there.</span></p>
+          {link ? <p><a className="btn ghost" href={link} target="_blank" rel="noopener noreferrer">Open in {CHANNELS[m.channel]} <Icon name="external" size={14} /></a> <span className="meta">Opens the saved text. You press send there.</span></p>
             : <p className="meta">{gap ? `Fill in ${gap} and save to get the open button.` : "Add a matching phone number or email to open this directly, or copy the text."}</p>}
         </div>);
     })}</div>

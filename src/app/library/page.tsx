@@ -5,6 +5,7 @@ import { ActionForm } from "@/components/ActionForm";
 import { PostForm } from "@/components/PostForm";
 import { Share } from "@/components/Share";
 import { removePost, publishPost, publishItem } from "../earnos/work-actions";
+import { Icon } from "@/components/Icon";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Posts" };
 
@@ -33,7 +34,7 @@ export default async function Page() {
       <figure className="card shot" key={p.id}>
         {/* eslint-disable-next-line @next/next/no-img-element -- remote pictures from many hosts */}
         <img src={p.image} alt={p.title} loading="lazy" referrerPolicy="no-referrer" />
-        <figcaption className="meta">{p.title} · {p.license}{p.creator ? ` · ${p.creator}` : ""} · <a href={p.page} target="_blank" rel="noopener noreferrer">Source ↗</a></figcaption>
+        <figcaption className="meta">{p.title} · {p.license}{p.creator ? ` · ${p.creator}` : ""} · <a href={p.page} target="_blank" rel="noopener noreferrer">Source <Icon name="external" size={13} /></a></figcaption>
         {owner && <ActionForm action={publishItem.bind(null, p.id, false)}><button className="ghost">Unpublish</button></ActionForm>}
       </figure>))}</div></>}</>);
 }

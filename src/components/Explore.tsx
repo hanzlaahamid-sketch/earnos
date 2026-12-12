@@ -1,19 +1,8 @@
 import Link from "next/link";
 import { listOpportunities, browseCounts } from "@/lib/queries";
-import { daysUntil } from "@/lib/pipeline/status";
 import { OppCard } from "./ui";
 
-/** The moving ticker, the closing-soon rail and the browse tiles. Every number is counted from real records. */
-export function Ticker({ country }: { country?: string }) {
-  const soon = listOpportunities({ country }).rows.slice(0, 12);
-  if (soon.length < 3) return null;
-  const items = (copy: boolean) => soon.map((o) => {
-    const days = daysUntil(o.closes_at);
-    return <li key={`${o.id}${copy}`} aria-hidden={copy || undefined}><Link href={`/opportunities/${o.id}`} tabIndex={copy ? -1 : undefined}><b>{days === null ? "Open" : `${Math.max(0, Math.floor(days))}d`}</b>{o.title.slice(0, 70)}</Link></li>;
-  });
-  return <div className="ticker" aria-label="Closing soonest"><ul>{items(false)}{items(true)}</ul></div>;
-}
-
+/** The closing-soon rail and the browse tiles. Every number is counted from real records. */
 export function ClosingSoon({ country }: { country?: string }) {
   const rows = listOpportunities({ country }).rows.slice(0, 10);
   if (!rows.length) return null;

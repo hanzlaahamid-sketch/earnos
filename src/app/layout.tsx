@@ -12,6 +12,10 @@ import "./vivid.css";
 import "./chat.css";
 import "./mono.css";
 import "./estate.css";
+import "./calm.css";
+import { getPlace } from "@/lib/place";
+import { listOpportunities } from "@/lib/queries";
+import { daysUntil } from "@/lib/pipeline/status";
 import { Bricolage_Grotesque, Instrument_Sans } from "next/font/google";
 import { Nav } from "@/components/Nav";
 import { load } from "@/lib/sync";
@@ -42,6 +46,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const announcement = site.announcement.startsWith("Early preview. Tender data as of") ? "" : site.announcement;
   const tint = ACCENTS[accent];
   const member = owner ? null : await signedInEmail();
+  const place = await getPlace();
+  const soon = listOpportunities({ country: place?.country }).rows.slice(0, 6).map((o) => {
+    const days = daysUntil(o.closes_at);
+    return { id: o.id, title: o.title.slice(0, 80), left: days === null ? "open" : `${Math.max(0, Math.floor(days))}d` };
+  });
   return (
     <html lang="en" suppressHydrationWarning className={`${head.variable} ${body.variable}`}>
       <body style={tint ? ({ "--brand": tint, "--brand-ink": "#fff", "--c1": tint } as React.CSSProperties) : undefined}>
@@ -50,8 +59,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <Shortcuts />
         {/* reading comfort chosen on /your-data, applied before the page is drawn */}
         <script dangerouslySetInnerHTML={{ __html: "try{var d=document.documentElement.dataset;d.size=localStorage.getItem('pref:size')||'normal';d.still=localStorage.getItem('pref:still')||'0'}catch(e){}" }} />
-        <div className="scroll-bar" aria-hidden="true" />
-        <Nav owner={owner} member={member} preview={!!process.env.VERCEL && !authConfigured()} />
+        <Nav owner={owner} member={member} preview={!!process.env.VERCEL && !authConfigured()} soon={soon} />
         {announcement && <p className="announce">{announcement}</p>}
         <main id="main"><div className="wrap">{children}</div></main>
         <Footer owner={owner} preview={!!process.env.VERCEL && !authConfigured()} />

@@ -26,7 +26,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const sc: ScoreResult | null = o.score_json ? JSON.parse(o.score_json) : null;
   const missing: string[] = sc?.missing ?? JSON.parse(o.missing_json || "[]");
   const lane = suggestLane({ verification: o.verification } as NormalizedOpportunity);
-  return (<><p className="meta"><Link href="/earnos/opportunities">← Explorer</Link></p><h1>{o.title}</h1>
+  return (<><p className="meta"><Link href="/earnos/opportunities"><Icon name="back" size={14} /> Explorer</Link></p><h1>{o.title}</h1>
     <div className="row"><span className="badge">{OPP_TYPES[o.type]}</span><StatusBadge s={o.status} own={own} />{sc && <span className="badge">Score {sc.total}/100</span>}
       {o.canonical_url && <a href={o.canonical_url} target="_blank" rel="noopener noreferrer">{o.source_name ? `View on ${o.source_name}` : "Original source"} ↗</a>}{!own && <Link href={`/opportunities/${o.id}`}>Public view</Link>}</div>
     <div className="card" style={{ marginTop: 14 }}><dl className="kv">
