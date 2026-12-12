@@ -15,13 +15,14 @@ export async function login(_: unknown, fd: FormData): Promise<{ error: string }
   await createSession(); audit("login_ok", { ip }, "owner");
   redirect("/earnos");
 }
-export async function googleLogin(credential: string): Promise<{ error: string }> {
+export async function googleLogin(credential: string, next = ""): Promise<{ error: string }> {
   const email = await verifyGoogle(credential);
   if (!email) return { error: "Google could not confirm that sign-in. Try again." };
   await createSession(email);
-  if (email !== ownerEmail()) redirect("/");
+  const back = next === "construction" ? "/construction#studio" : null;
+  if (email !== ownerEmail()) redirect(back ?? "/");
   audit("login_ok", { with: "google" }, "owner");
-  redirect("/earnos");
+  redirect(back ?? "/earnos");
 }
 export async function logout() { await destroySession(); redirect("/earnos/login"); }
 

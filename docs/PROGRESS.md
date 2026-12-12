@@ -71,3 +71,4 @@ Owner approvals needed: Supabase project, deployment, any paid service, outreach
 - 2026-12-12: one constant black/white/grey design with soft accents. Removed sun themes and theme menu, Urdu word, lattice, SARKARI stamp, truck-art footer, skylines and the rosette logo (new block mark, src/app/icon.svg).
 - 2026-12-12: removed the four map cards; the New York picture is the full home page background; pictures are no longer greyed.
 - 2026-12-12: removed the handwriting doodle; colour New York picture (seedream-4.5, 4K) as home background; accents on ticket stubs.
+- 2026-12-12: /construction and /real-estate open with a scroll-driven Three.js tour (src/components/three/scene.ts, built from code, no models), a members studio after sign-in, then the tenders.
