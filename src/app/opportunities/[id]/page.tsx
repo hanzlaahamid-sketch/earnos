@@ -16,6 +16,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
     {o.status === "expired" && <div className="notice">The closing time has passed. Kept for reference only.</div>}
     <p className="row"><a className="btn" href={o.canonical_url} rel="noopener noreferrer">View original notice at source ↗</a>
       <SaveButton tender={{ id: o.id, title: o.title, closes: o.closes_at }} />
+      <a href="/alerts">Get alerts like this</a>
       {o.closes_at && o.status === "active" && <a href={`/opportunities/${o.id}/calendar`}>Add closing date to calendar</a>}</p>
     <div className="card"><dl className="kv">
       <dt>Issuing organisation</dt><dd>{o.issuer ?? "Not stated"}{o.office ? ` — ${o.office}` : ""}</dd>

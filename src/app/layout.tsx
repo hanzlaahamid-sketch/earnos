@@ -22,6 +22,7 @@ export const viewport: Viewport = { themeColor: "#0a0a0b", colorScheme: "dark" }
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://earnos-sand.vercel.app"),
+  alternates: { types: { "application/rss+xml": "/feed.xml" } },
   openGraph: { type: "website", siteName: "EarnOS", locale: "en_GB" },
   twitter: { card: "summary_large_image" },
   title: { default: "EarnOS — contracts, jobs and leads where you are", template: "%s · EarnOS" },

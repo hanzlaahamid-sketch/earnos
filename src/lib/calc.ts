@@ -23,3 +23,6 @@ export function commission(price: number, rate: number, split: number) {
   const total = (price * rate) / 100, mine = (total * Math.min(100, Math.max(0, split))) / 100;
   return { total, mine, others: total - mine };
 }
+
+/** True when a yyyy-mm-dd date has passed or falls within 30 days. */
+export const expiring = (date: string, now = new Date()) => !!date && !Number.isNaN(Date.parse(date)) && Date.parse(date) - now.getTime() < 30 * 86_400_000;

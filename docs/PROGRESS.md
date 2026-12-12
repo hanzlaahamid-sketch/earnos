@@ -77,3 +77,4 @@ Owner approvals needed: Supabase project, deployment, any paid service, outreach
 - 2026-12-13: fit ranking with reasons (src/lib/fit.ts) on desks, Today and Brain; reminders from khata and stock; source health on the radar page.
 - 2026-12-13: Brain answers from live facts (counts, best fits, today's queue without names or numbers); sitemap and robots.
 - 2026-12-13: content security and permissions policies, error/not-found/loading pages, manifest, app icon, social card, offline page, privacy and terms, /api/health, structured data.
+- 2026-12-13: alerts (browser saved searches) with RSS feed, compare, weekly digest, bid documents checklist, stages and CSV on saved tenders.

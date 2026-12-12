@@ -1,7 +1,7 @@
 "use client";
 /** Small business tools. Everything typed here stays in this browser; nothing is sent to the server. */
 import { useEffect, useState } from "react";
-import { money, csv, margin, unitCost, commission } from "@/lib/calc";
+import { money, csv, margin, unitCost, commission, expiring } from "@/lib/calc";
 
 /** State that survives a reload, kept in this browser only. */
 function useStored<T>(key: string, initial: T) {
@@ -175,5 +175,26 @@ function Commission() {
   </div>);
 }
 
-const ALL = { margin: Margin, quote: Quote, khata: Khata, stock: Stock, costing: Costing, commission: Commission };
+interface Doc { name: string; have: boolean; expires: string }
+const USUAL = ["CNIC / company registration", "NTN and income tax return", "Sales tax registration", "PEC or trade licence", "Bank statement or solvency", "Experience certificates", "Audited accounts", "Bid security (pay order)", "Affidavit of not being blacklisted"];
+function Documents() {
+  const [docs, set] = useStored<Doc[]>("documents", USUAL.map((name) => ({ name, have: false, expires: "" })));
+  const [name, setName] = useState("");
+  const edit = (i: number, part: Partial<Doc>) => set(docs.map((d, n) => (n === i ? { ...d, ...part } : d)));
+  const soon = docs.filter((d) => expiring(d.expires));
+  return (<div className="card">
+    <p><strong>{docs.filter((d) => d.have).length} of {docs.length} ready.</strong> Each tender asks for its own set, so check the notice.</p>
+    {soon.length > 0 && <p role="status" className="msg bad">Expired or expiring within 30 days: {soon.map((d) => d.name).join(", ")}</p>}
+    <table className="tool-table"><thead><tr><th>Ready</th><th>Document</th><th>Expires</th><th><span className="sr">Remove</span></th></tr></thead>
+      <tbody>{docs.map((d, i) => <tr key={d.name}>
+        <td><input type="checkbox" aria-label={`${d.name} is ready`} checked={d.have} onChange={(e) => edit(i, { have: e.target.checked })} style={{ width: 20 }} /></td>
+        <td>{d.name}</td>
+        <td><input type="date" aria-label={`${d.name} expiry date`} value={d.expires} onChange={(e) => edit(i, { expires: e.target.value })} /></td>
+        <td><button type="button" className="ghost" aria-label={`Remove ${d.name}`} onClick={() => set(docs.filter((_, n) => n !== i))}>✕</button></td></tr>)}</tbody></table>
+    <p className="row"><input aria-label="Another document" value={name} onChange={(e) => setName(e.target.value)} placeholder="Another document" />
+      <button type="button" onClick={() => { if (name.trim() && !docs.some((d) => d.name === name.trim())) { set([...docs, { name: name.trim(), have: false, expires: "" }]); setName(""); } }}>Add</button></p>
+  </div>);
+}
+
+const ALL = { margin: Margin, quote: Quote, khata: Khata, stock: Stock, costing: Costing, commission: Commission, documents: Documents };
 export function Calculator({ tool }: { tool: keyof typeof ALL }) { const Tool = ALL[tool]; return <Tool />; }

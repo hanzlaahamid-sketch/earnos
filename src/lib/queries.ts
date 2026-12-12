@@ -100,3 +100,13 @@ export function matchingTenders(country: string | undefined, words: string[], ca
 
 /** The line of work the owner told Brain about. */
 export const myTrade = () => (getDb().prepare("SELECT value FROM app_settings WHERE key='trade'").get() as { value: string } | undefined)?.value ?? "";
+
+/** Public tenders for alerts, the feed and the digest, newest first. */
+export function recentTenders({ country, q = "", category = "", since = "", limit = 30 }: { country?: string; q?: string; category?: string; since?: string; limit?: number }) {
+  const where = ["is_test=0", "status='active'", "(closes_at IS NULL OR julianday(closes_at) > julianday('now'))", country ? tendersOf(country) : PUBLIC_ONLY];
+  const args: string[] = country ? [countryName(country)] : [];
+  if (q.trim()) { where.push("(title LIKE ? OR issuer LIKE ? OR location LIKE ?)"); const like = `%${q.trim().slice(0, 80)}%`; args.push(like, like, like); }
+  if (category) { where.push("procurement_category=?"); args.push(category.slice(0, 60)); }
+  if (since && !Number.isNaN(Date.parse(since))) { where.push("first_seen_at > ?"); args.push(new Date(since).toISOString()); }
+  return getDb().prepare(`SELECT * FROM opportunities WHERE ${where.join(" AND ")} ORDER BY first_seen_at DESC, closes_at LIMIT ${Math.min(100, Math.max(1, Math.floor(limit)))}`).all(...args) as unknown as OppRow[];
+}
