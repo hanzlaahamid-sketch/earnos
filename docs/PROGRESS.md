@@ -85,4 +85,4 @@ Owner approvals needed: Supabase project, deployment, any paid service, outreach
 - 2026-12-13: fixed dialling of stored numbers (missing +); audited every private page on a scratch copy.
 - 2026-12-13: a visit also starts the hourly round when it is over 75 minutes old, in case GitHub's schedule is late.
 - 2026-12-13 (reverted the same day, owner disliked it; restored photo and coloured cards, added picture banners and icons): de-generic design pass (Archivo/Public Sans, ruled indexes instead of stat tiles and card grids, colour only for urgency, no glass or scroll fade-ins, plainer copy, ticker removed).
-- 2026-12-13: side menu (drawer on phones) with closing dates, ticker removed, drawn icons only, fewer boxes and colours, calmer Brain page, no amber focus ring.
+- 2026-12-13 (same day, redesigned: seven stylesheets replaced by one light design in site.css): side menu (drawer on phones) with closing dates, ticker removed, drawn icons only, fewer boxes and colours, calmer Brain page, no amber focus ring.

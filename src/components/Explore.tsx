@@ -4,11 +4,11 @@ import { OppCard } from "./ui";
 
 /** The closing-soon rail and the browse tiles. Every number is counted from real records. */
 export function ClosingSoon({ country }: { country?: string }) {
-  const rows = listOpportunities({ country }).rows.slice(0, 10);
+  const rows = listOpportunities({ country }).rows.slice(0, 6);
   if (!rows.length) return null;
   return (<>
-    <div className="section-head"><h2>Closing soonest</h2><span className="meta">Swipe or scroll sideways</span></div>
-    <div className="rail">{rows.map((o) => <OppCard key={o.id} o={o} href={`/opportunities/${o.id}`} />)}</div>
+    <div className="section-head"><h2>Closing soonest</h2><Link href="/opportunities">View all</Link></div>
+    <div className="tickets">{rows.map((o) => <OppCard key={o.id} o={o} href={`/opportunities/${o.id}`} />)}</div>
   </>);
 }
 

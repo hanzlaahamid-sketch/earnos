@@ -3,29 +3,22 @@ import { Offline } from "@/components/Offline";
 import { after } from "next/server";
 import { overdue, wake } from "@/lib/wake";
 import { Shortcuts } from "@/components/Shortcuts";
-import "./globals.css";
 import { getDb } from "@/lib/db";
 import { getSite, ACCENTS } from "@/lib/settings";
-import "./theme.css";
-import "./identity.css";
-import "./vivid.css";
-import "./chat.css";
-import "./mono.css";
+import "./site.css";
 import "./estate.css";
-import "./calm.css";
 import { getPlace } from "@/lib/place";
 import { listOpportunities } from "@/lib/queries";
 import { daysUntil } from "@/lib/pipeline/status";
-import { Bricolage_Grotesque, Instrument_Sans } from "next/font/google";
+import { Geist } from "next/font/google";
 import { Nav } from "@/components/Nav";
 import { load } from "@/lib/sync";
 import { Footer } from "@/components/Footer";
 import { isOwner, authConfigured, signedInEmail } from "@/lib/auth";
 
-const head = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-head" });
-const body = Instrument_Sans({ subsets: ["latin"], variable: "--font-body" });
+const font = Geist({ subsets: ["latin"], variable: "--font" });
 
-export const viewport: Viewport = { themeColor: "#0a0a0b", colorScheme: "dark" };
+export const viewport: Viewport = { themeColor: "#ffffff", colorScheme: "light" };
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://earnos-sand.vercel.app"),
@@ -52,7 +45,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     return { id: o.id, title: o.title.slice(0, 80), left: days === null ? "open" : `${Math.max(0, Math.floor(days))}d` };
   });
   return (
-    <html lang="en" suppressHydrationWarning className={`${head.variable} ${body.variable}`}>
+    <html lang="en" suppressHydrationWarning className={font.variable}>
       <body style={tint ? ({ "--brand": tint, "--brand-ink": "#fff", "--c1": tint } as React.CSSProperties) : undefined}>
         <a href="#main" style={{ position: "absolute", left: -999 }} className="skip">Skip to content</a>
         <Offline />

@@ -27,7 +27,7 @@ export function Nav({ owner, preview, member, soon }: { owner: boolean; preview?
   return (
     <header className={open ? "side open" : "side"} onKeyDown={(e) => e.key === "Escape" && setOpen(false)}>
       <div className="side-top">
-        <Link href={owner ? "/earnos" : "/"} className="brand" onClick={() => setOpen(false)}><Mark size={28} /><span>EarnOS</span></Link>
+        <Link href={owner ? "/earnos" : "/"} className="brand" onClick={() => setOpen(false)}><Mark size={26} /><span>EarnOS</span></Link>
         <button type="button" className="side-toggle" aria-expanded={open} aria-controls="side-body" aria-label={open ? "Close menu" : "Open menu"} onClick={() => setOpen(!open)}><Icon name={open ? "close" : "menu"} size={22} /></button>
       </div>
       <div className="side-body" id="side-body">
@@ -35,7 +35,7 @@ export function Nav({ owner, preview, member, soon }: { owner: boolean; preview?
           <ul>{(owner ? OWNER : PUBLIC).map(item)}</ul>
           {owner && GROUPS.map(([label, items]) => <details key={label} open={label === "Find" || items.some((i) => path.startsWith(i[0]))}><summary>{label}<Icon name="chevron" size={14} /></summary><ul>{items.map(item)}</ul></details>)}
         </nav>
-        {soon.length > 0 && <section className="side-soon" aria-labelledby="soon-head"><h2 id="soon-head">Closing soon</h2>
+        {soon.length > 0 && path !== "/" && <section className="side-soon" aria-labelledby="soon-head"><h2 id="soon-head">Closing soon</h2>
           <ul>{soon.map((s) => <li key={s.id}><Link href={`/opportunities/${s.id}`} title={s.title} onClick={() => setOpen(false)}><span>{s.title}</span><em>{s.left}</em></Link></li>)}</ul>
         </section>}
         <div className="side-end">
