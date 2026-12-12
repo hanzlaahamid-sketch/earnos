@@ -1,0 +1,54 @@
+/* One look, at every hour: black, white and grey, with a few soft colours on icons and labels. Loaded last. */
+:root{color-scheme:dark;
+  --bg:#0a0a0b;--surface:#141416;--field:#101012;--ink:#f2f2f3;--muted:#a1a2a9;--line:#27282c;--tint:#1f2024;--brand:#f2f2f3;--brand-ink:#0a0a0b;--on:#fff;
+  /* greys for filled areas */
+  --c1:#46474e;--c2:#55565e;--c3:#34353b;--c4:#66676f;
+  /* soft accents, all the same lightness so none shouts */
+  --a1:#9ab6d8;--a2:#a4c4ac;--a3:#d6c197;--a4:#d2a3aa;
+  --petal-a:#f2f2f3;--petal-b:#c9cacf;--petal-c:#3a3b41;--heart:#f2f2f3;
+  --wash:radial-gradient(70% 45% at 12% 0%,#1d1e22 0,transparent 70%),radial-gradient(60% 45% at 100% 4%,#18191c 0,transparent 70%),#0a0a0b;
+  --sky:linear-gradient(#111114,#1b1c20);--sky-ink:#f2f2f3;--head:var(--font-head),system-ui,sans-serif;--glow:0 10px 30px rgb(0 0 0/.4)}
+body{background:var(--wash);background-attachment:fixed}
+:is(button,.btn,input,select,textarea,.card,.atlas,.ticket,.stop,.browse a,.story li,.pill,.round,.tall,.hero,.ask,.said,.box,.badge,.parallax,.photo){border-radius:6px!important}
+.card,.ticket,.tall{border-color:var(--line)}
+
+/* accents: icons, dates and small labels only */
+.map li:nth-child(1),.deck>:nth-child(4n+1),.cards>:nth-child(4n+1),.browse a:nth-child(4n+1),.story li:nth-child(1),.signin li:nth-child(1){--accent:var(--a1)}
+.map li:nth-child(2),.deck>:nth-child(4n+2),.cards>:nth-child(4n+2),.browse a:nth-child(4n+2),.story li:nth-child(2),.signin li:nth-child(2){--accent:var(--a2)}
+.map li:nth-child(3),.deck>:nth-child(4n+3),.cards>:nth-child(4n+3),.browse a:nth-child(4n+3),.story li:nth-child(3),.signin li:nth-child(3){--accent:var(--a3)}
+.map li:nth-child(4),.deck>:nth-child(4n),.cards>:nth-child(4n),.browse a:nth-child(4n),.story li:nth-child(4){--accent:var(--a4)}
+.stop .icon,.deck .icon,.signin li .icon,.art .icon{color:var(--accent,var(--a1))}
+.pin{background:var(--accent)!important}
+.stop{border:1px solid var(--line)!important;border-top:2px solid var(--accent)!important;background:rgb(16 16 18/.88)!important;box-shadow:none!important}
+.stop strong{color:var(--ink)}.stop>span{color:#c9cacf}
+.route{stroke:#6d6e76}
+.browse a{background:var(--surface);border-color:var(--line)}.browse a:hover{border-color:var(--accent)}.browse b{color:var(--accent)}
+.story::before{background:linear-gradient(var(--a1),var(--a2),var(--a3),var(--a4))}.story li::before{border-color:var(--accent)}
+.ticket .days b,.ticket .stub b{color:var(--a3)}
+.ticker b,.section-head .meta{color:var(--a1)}
+.chat-side .icon{color:var(--a1)!important}.chat-side .btn .icon{color:inherit!important}
+.signin-badge{background:var(--tint);color:var(--a1);border:1px solid var(--line)}
+.scroll-bar{height:2px;background:linear-gradient(90deg,var(--a1),var(--a2),var(--a3),var(--a4))}
+
+/* the street behind the main section of the home page */
+.atlas{border-color:var(--line);color:#fff;
+  background:linear-gradient(180deg,rgb(8 8 9/.82),rgb(8 8 9/.55) 45%,rgb(8 8 9/.82)),url("/_next/image?url=%2Fimages%2Fny-realestate.jpg&w=1920&q=75") center 40%/cover;
+  background-image:linear-gradient(180deg,rgb(8 8 9/.82),rgb(8 8 9/.55) 45%,rgb(8 8 9/.82)),image-set(url("/_next/image?url=%2Fimages%2Fny-realestate.jpg&w=1920&q=75") 1x,url("/_next/image?url=%2Fimages%2Fny-realestate.jpg&w=3840&q=75") 2x)}
+.atlas h1{color:#fff;text-shadow:0 2px 18px rgb(0 0 0/.7);letter-spacing:-.02em}
+.atlas .atlas-sub{color:#e4e4e7}
+
+/* the card picture in the menu: a plain framed icon */
+.art{display:grid;place-items:center;width:64px;height:64px;border:1px solid rgb(255 255 255/.22);border-radius:6px;background:rgb(255 255 255/.06)}
+
+footer.foot{background:#070708;border-top:1px solid var(--line);color:var(--ink)}
+footer.foot h2{color:var(--ink)}
+footer.foot :is(.brand,li a,.lead p,.credits,.credits a,.small){color:#c9cacf}
+.doodle em{color:var(--a1)}
+
+.b-ok{background:#13261e;border-color:#2b5040;color:var(--a2)}
+.b-bad{background:#2b171b;border-color:#59323a;color:var(--a4)}
+.b-warn{background:#2a2315;border-color:#554726;color:var(--a3)}
+.msg{color:var(--a2)}.msg.bad{color:var(--a4)}
+.notice{border-color:var(--line)}
+.bubble.out{background:var(--tint)}
+.photo{filter:grayscale(.9) brightness(.65)}

@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { Mark } from "./Art";
-import { Skyline } from "./Skyline";
 
 const OUTSIDE: [string, string][] = [
   ["PPRA", "https://epms.ppra.gov.pk/public/tenders/active-tenders"], ["World Bank", "https://projects.worldbank.org/en/projects-operations/procurement"],
@@ -17,10 +16,7 @@ export function Footer({ owner, preview }: { owner: boolean; preview?: boolean }
     ["Trust", [["/about#methodology", "How results are checked"], ["/about#privacy", "Privacy"], ["/about", "About"]]],
   ];
   return (
-    <>
-    <div className="skylines" aria-hidden="true"><Skyline city="karachi" /><Skyline city="shanghai" /><Skyline city="newyork" /></div>
     <footer className="foot">
-      <div className="paint" aria-hidden="true" />
       <div className="wrap">
         <div className="cols">
           <div className="lead">
@@ -37,6 +33,5 @@ export function Footer({ owner, preview }: { owner: boolean; preview?: boolean }
         <p className="small">Listings can be out of date or wrong. Check the original source before you act. Nothing here promises work or income.</p>
       </div>
     </footer>
-    </>
   );
 }

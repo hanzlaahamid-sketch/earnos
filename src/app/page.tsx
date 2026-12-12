@@ -4,7 +4,6 @@ import { OppCard, fmtUtcAgo } from "@/components/ui";
 import { Photo } from "@/components/Photo";
 import { Doodle } from "@/components/Doodle";
 import { Atlas } from "@/components/Atlas";
-import { cityFor } from "@/components/Skyline";
 import { Ticker, ClosingSoon, Browse, Story } from "@/components/Explore";
 import { isOwner } from "@/lib/auth";
 import { getPlace } from "@/lib/place";
@@ -22,7 +21,7 @@ export default async function Home() {
     <>
       {process.env.VERCEL && !hidden.has("doodle") && <Doodle />}
       {!hidden.has("ticker") && <Ticker country={country} />}
-      <Atlas city={cityFor(country)} title={site.title || (place ? `Find work in ${place.name}` : "Find your next piece of work")} sub={site.subtitle || "A map of the ways to earn, with the original notice one click away."}
+      <Atlas title={site.title || (place ? `Find work in ${place.name}` : "Find your next piece of work")} sub={site.subtitle || "A map of the ways to earn, with the original notice one click away."}
         stops={owner ? [
           { href: "/earnos/opportunities?type=government_tender", title: "Tenders", note: `${s.active} open now`, icon: "draft", shape: "stamp" },
           { href: "/earnos/opportunities?type=freelance", title: "Remote jobs", note: `${listOpportunities({ type: "freelance", country }, false, true).total} open to you`, icon: "globe", shape: "ticket" },

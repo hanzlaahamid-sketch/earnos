@@ -9,7 +9,7 @@ import { Icon } from "./Icon";
 const API = "https://aihorde.net/api/v2/generate";
 const HEADERS = { "content-type": "application/json", apikey: "0000000000", "client-agent": "earnos:1:web" };
 const SHAPES = [["Square", 576, 576], ["Wide", 704, 448], ["Tall", 448, 704]] as const;
-const LOOKS = [["Illustration", "detailed illustration, vivid colours, sharp focus"], ["Photograph", "professional photograph, natural light, realistic, sharp focus"], ["Poster", "poster design, bold flat shapes, strong composition"], ["Truck art", "Pakistani truck art style, hand-painted flowers and patterns, rich colours"]] as const;
+const LOOKS = [["Illustration", "detailed illustration, vivid colours, sharp focus"], ["Photograph", "professional photograph, natural light, realistic, sharp focus"], ["Poster", "poster design, bold flat shapes, strong composition"], ["Black and white", "black and white, elegant, high contrast, minimal"]] as const;
 
 interface Made { id: string; src: string; prompt: string }
 

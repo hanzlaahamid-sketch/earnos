@@ -19,7 +19,7 @@ body:has(.chat) .box:focus-within{border-color:var(--muted)}
 body:has(.chat) .suggest button{background:transparent;color:var(--muted)}
 body:has(.chat) .chat-list a,body:has(.chat) .chat-side .extra{display:flex;align-items:center;gap:10px}
 body:has(.chat) .chat-side .icon{color:var(--c2)}
-html[data-phase=night] body:has(.chat) .chat-side .icon{color:var(--petal-a)}
+
 body:has(.chat) .chat-side .btn .icon{color:inherit}
 .tools .send,.pill.act{display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .nav .who{display:inline-flex;align-items:center;gap:6px;color:var(--muted)}

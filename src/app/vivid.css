@@ -1,12 +1,9 @@
-/* Light gradients for every hour, and movement that follows the scroll. Loaded last. */
-:root{--bg:#fff8f1;--wash:radial-gradient(60% 45% at 8% 0%,#ffe0c2 0,transparent 70%),radial-gradient(55% 45% at 100% 8%,#ffd3e4 0,transparent 70%),radial-gradient(60% 50% at 85% 60%,#d4f1ec 0,transparent 70%),radial-gradient(60% 50% at 0% 80%,#e4defc 0,transparent 70%),#fffaf4;
-  --sky:linear-gradient(120deg,#ffe3c7,#ffd6e6 45%,#d9efff);--sky-ink:#221a3a}
-html[data-phase=dawn]{--bg:#fff6f6;--wash:radial-gradient(60% 45% at 10% 0%,#ffd1dc 0,transparent 70%),radial-gradient(55% 45% at 100% 10%,#ffe6bf 0,transparent 70%),radial-gradient(60% 50% at 70% 70%,#dfe3ff 0,transparent 70%),#fff9f7;--sky:linear-gradient(120deg,#ffd9e2,#ffe7c4 55%,#e3e6ff);--sky-ink:#3a1c36}
-html[data-phase=sunset]{--bg:#fff5ea;--surface:#fffdf9;--wash:radial-gradient(65% 50% at 0% 0%,#ffd59a 0,transparent 70%),radial-gradient(60% 50% at 100% 5%,#ffc2c7 0,transparent 70%),radial-gradient(60% 50% at 90% 70%,#c9efe9 0,transparent 70%),#fff8ee;--sky:linear-gradient(120deg,#ffd58a,#ffbfa8 50%,#f3c6e8);--sky-ink:#2a1650}
 body{background:var(--wash);background-attachment:fixed}
 header.site,.nav,.mega{background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(10px)}
 .card,.atlas,.ticket{background-color:color-mix(in srgb,var(--surface) 92%,transparent)}
 .hero{color:var(--sky-ink)}
+
+/* Movement that follows the scroll, the ticker and the home page sections. */
 
 /* ---------- live ticker ---------- */
 .ticker{overflow:hidden;margin:0 0 28px;border-block:1px solid var(--line);background:color-mix(in srgb,var(--surface) 70%,transparent)}
@@ -22,9 +19,8 @@ header.site,.nav,.mega{background:color-mix(in srgb,var(--surface) 88%,transpare
 
 /* ---------- browse by city and kind ---------- */
 .browse{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
-.browse a{display:flex;flex-direction:column;gap:2px;padding:16px;border-radius:18px;text-decoration:none;color:var(--ink);background:linear-gradient(150deg,color-mix(in srgb,var(--tone) 20%,#fff),#fff 70%);border:1px solid color-mix(in srgb,var(--tone) 35%,#fff);transition:transform .25s cubic-bezier(.16,1,.3,1)}
-.browse a:nth-child(4n+1){--tone:var(--c1)}.browse a:nth-child(4n+2){--tone:var(--c2)}.browse a:nth-child(4n+3){--tone:var(--c3)}.browse a:nth-child(4n){--tone:var(--c4)}
-.browse a:hover{transform:translateY(-4px);color:var(--ink)}.browse b{font:800 1.9rem/1 var(--head);color:var(--tone);font-variant-numeric:tabular-nums}
+.browse a{display:flex;flex-direction:column;gap:2px;padding:16px;text-decoration:none;color:var(--ink);border:1px solid var(--line);transition:transform .25s cubic-bezier(.16,1,.3,1)}
+.browse a:hover{transform:translateY(-4px);color:var(--ink)}.browse b{font:800 1.9rem/1 var(--head);font-variant-numeric:tabular-nums}
 
 /* ---------- how it works: a route that draws as you scroll ---------- */
 .story{position:relative;list-style:none;margin:20px 0 10px;padding:0 0 0 46px;display:grid;gap:26px}
@@ -53,7 +49,5 @@ header.site,.nav,.mega{background:color-mix(in srgb,var(--surface) 88%,transpare
   .parallax{overflow:hidden;border-radius:var(--r,16px)}
   .parallax .photo{animation:drift linear both;animation-timeline:view();margin:0}
   @keyframes drift{from{transform:scale(1.18) translateY(-5%)}to{transform:scale(1.04) translateY(5%)}}
-  .compass{animation:turn linear both;animation-timeline:scroll(root)}
-  @keyframes turn{to{rotate:360deg}}
 }}
 @media (prefers-reduced-motion:reduce){.ticker{overflow-x:auto}.ticker ul{animation:none}.ticker li[aria-hidden]{display:none}}

@@ -1,20 +1,5 @@
-/* Live theme: SunTheme sets data-phase on <html>. Day is the default. */
-:root{
-  --bg:#fbf8f3;--surface:#fff;--ink:#201a17;--muted:#6b615a;--line:#ece4da;--brand:#14532d;--brand-ink:#fff;--field:#fff;--tint:#f4efe7;
-  --sky:radial-gradient(90% 90% at 12% 110%,#ffd8a8 0,transparent 60%),radial-gradient(80% 90% at 90% 110%,#b9e4d0 0,transparent 62%),#f6efe4;--sky-ink:#201a17;
-  --head:var(--font-head),system-ui,sans-serif;--glow:0 8px 28px rgb(80 40 20/.08)}
-html[data-phase=dawn]{
-  --bg:#fbf6f4;--brand:#7a2e56;--tint:#f6ebee;--line:#eedfe0;
-  --sky:radial-gradient(90% 90% at 15% 108%,#ffb27a 0,transparent 58%),radial-gradient(80% 90% at 85% 108%,#f28bb4 0,transparent 62%),radial-gradient(110% 80% at 50% 80%,#a9b8ff 0,transparent 70%),#fbefe9}
-/* Sunset: Pakistani truck art — indigo sunburst, marigold, red and turquoise. */
-html[data-phase=sunset]{
-  --bg:#fff4dc;--surface:#fffdf6;--ink:#161247;--muted:#544f7c;--line:#d9c999;--brand:#b81f35;--brand-ink:#fff;--tint:#ffe9b3;--sky-ink:#fff6e0;
-  --sky:radial-gradient(circle at 50% 150%,#ffb400 0 30%,#d7263d 30% 38%,#00a6a6 38% 45%,transparent 45%),repeating-conic-gradient(from 0deg at 50% 150%,#2a2170 0 6deg,#171250 6deg 12deg);
-  --head:var(--font-truck),var(--font-head),serif;--glow:0 0 0 3px #ffb400,0 0 0 5px #161247}
-
 body,input,select,textarea,.card{transition:background-color .6s,color .6s,border-color .6s}
 h1,h2,h3{font-family:var(--head)}
-html[data-phase=sunset] h1,html[data-phase=sunset] h2,html[data-phase=sunset] h3{font-weight:400;letter-spacing:0}
 a:hover{color:var(--ink)}
 input,select,textarea{background:var(--field);color:var(--ink);border-color:var(--line)}
 .card{border-radius:16px;box-shadow:var(--glow)}
@@ -29,8 +14,7 @@ button,.btn{border-radius:99px}
 
 
 
-html[data-phase=sunset] body::before{content:"";display:block;height:12px;background:repeating-linear-gradient(90deg,#d7263d 0 28px,#ffb400 28px 56px,#00a6a6 56px 84px,#161247 84px 112px)}
-.theme{min-height:36px;padding:4px 8px;font-size:.85rem;border-radius:99px;margin-left:auto}
+
 
 .hero{position:relative;overflow:hidden;border-radius:24px;padding:44px 20px 52px;text-align:center;color:var(--sky-ink);isolation:isolate;margin-bottom:24px}
 .hero .sky{position:absolute;inset:0;z-index:-1;background:var(--sky)}

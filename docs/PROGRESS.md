@@ -68,3 +68,4 @@ Owner approvals needed: Supabase project, deployment, any paid service, outreach
 - 2026-12-11: US zone (New York look, black/grey/white, 4K photo from ElevenLabs flux-3-image) for US time zones; preview at /us, back with /us?off=1. US tenders are not collected.
 - 2026-12-11: the US zone follows the visitor's IP country (x-vercel-ip-country), so a VPN counts; time zone is the fallback.
 - 2026-12-11: owner dropped the separate US site. Night mode is now black, grey and white, with the New York picture behind the home page's main section; /us is gone.
+- 2026-12-12: one constant black/white/grey design with soft accents. Removed sun themes and theme menu, Urdu word, lattice, SARKARI stamp, truck-art footer, skylines and the rosette logo (new block mark, src/app/icon.svg).

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Art, Mark } from "./Art";
 import { Icon, type IconName } from "./Icon";
-import { SunTheme } from "./SunTheme";
+import { TimeZone } from "./TimeZone";
 import { logout } from "@/app/earnos/actions";
 
 interface Card { href: string; title: string; text: string; art: IconName; tag?: string }
@@ -24,7 +24,7 @@ const MENUS: { label: string; cards: Card[] }[] = [
 ];
 const PUBLIC = [["/opportunities", "Opportunities"], ["/construction", "Construction"], ["/saved", "Saved"], ["/tools", "Tools"], ["/library", "Posts"], ["/blog", "Blog"], ["/about", "About"]];
 
-export function Nav({ owner, theme, preview, member }: { owner: boolean; theme?: string; preview?: boolean; member?: string | null }) {
+export function Nav({ owner, preview, member }: { owner: boolean; preview?: boolean; member?: string | null }) {
   const [open, setOpen] = useState<string | null>(null);
   const ref = useRef<HTMLElement>(null);
 
@@ -55,7 +55,7 @@ export function Nav({ owner, theme, preview, member }: { owner: boolean; theme?:
           </>) : PUBLIC.map(([href, label]) => <Link key={href} href={href}>{label}</Link>)}
         </nav>
         <div className="end">
-          <SunTheme wanted={theme} />
+          <TimeZone />
           {owner ? (<>
             <Link href="/earnos/settings" className="round" aria-label="Settings" title="Settings" onClick={() => setOpen(null)}><Icon name="settings" size={20} /></Link>
             <form action={logout}><button className="pill act"><Icon name="signout" size={18} />Sign out</button></form>
