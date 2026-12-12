@@ -2,7 +2,6 @@ import Link from "next/link";
 import { listOpportunities, stats } from "@/lib/queries";
 import { OppCard, fmtUtcAgo } from "@/components/ui";
 import { Photo } from "@/components/Photo";
-import { Doodle } from "@/components/Doodle";
 import { Atlas } from "@/components/Atlas";
 import { Ticker, ClosingSoon, Browse, Story } from "@/components/Explore";
 import { getPlace } from "@/lib/place";
@@ -18,7 +17,6 @@ export default async function Home() {
   const latest = listOpportunities({ module: "construction", status: "active", country }).rows.slice(0, 6);
   return (
     <>
-      {process.env.VERCEL && !hidden.has("doodle") && <Doodle />}
       {!hidden.has("ticker") && <Ticker country={country} />}
       <Atlas title={site.title || (place ? `Find work in ${place.name}` : "Find your next piece of work")} sub={site.subtitle || "A map of the ways to earn, with the original notice one click away."} />
 

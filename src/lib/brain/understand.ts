@@ -43,7 +43,7 @@ export function understand(command: string, now = new Date()): Intent {
   if (/^(?:show|list)(?: me)?(?: all)?(?: my)? (?:posts|blogs|blog posts|articles)$/.test(t)) return { tool: "list_posts", query: "" };
   const blog = /^(?:please )?(?:write|draft|make|create) (?:me )?(?:a |an )?(?:blog(?: post)?|article)(?: about| on| for)? (.+)$/.exec(t);
   if (blog) return { tool: "write_blog", query: blog[1].slice(0, 200) };
-  const section = /^(?:please )?(hide|show)(?: the)? (ticker|closing soon|cities|how it works|photo|doodle)(?: section)?$/.exec(t);
+  const section = /^(?:please )?(hide|show)(?: the)? (ticker|closing soon|cities|how it works|photo)(?: section)?$/.exec(t);
   if (section) return { tool: "site", query: section[1], city: section[2] };
   const accent = /^(?:please )?(?:change|set|make)(?: the)?(?: website| site)? accent(?: colou?r)?(?: to)? (purple|green|red|blue|orange|pink|teal|default)$/.exec(t);
   if (accent) return { tool: "site", query: "accent", city: accent[1] };

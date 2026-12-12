@@ -28,8 +28,8 @@ body{background:var(--wash);background-attachment:fixed}
 
 /* the street fills the whole home page and stays put while the page scrolls */
 body:has(.atlas)::before{content:"";position:fixed;inset:0;z-index:-1;
-  background:linear-gradient(180deg,rgb(8 8 9/.42),rgb(8 8 9/.6) 60%,rgb(8 8 9/.8)),url("/_next/image?url=%2Fimages%2Fny-realestate.jpg&w=1920&q=75") center/cover;
-  background-image:linear-gradient(180deg,rgb(8 8 9/.42),rgb(8 8 9/.6) 60%,rgb(8 8 9/.8)),image-set(url("/_next/image?url=%2Fimages%2Fny-realestate.jpg&w=1920&q=75") 1x,url("/_next/image?url=%2Fimages%2Fny-realestate.jpg&w=3840&q=75") 2x)}
+  background:linear-gradient(180deg,rgb(8 8 9/.3),rgb(8 8 9/.48) 60%,rgb(8 8 9/.74)),url("/_next/image?url=%2Fimages%2Fny-colour.jpg&w=1920&q=75") center/cover;
+  background-image:linear-gradient(180deg,rgb(8 8 9/.3),rgb(8 8 9/.48) 60%,rgb(8 8 9/.74)),image-set(url("/_next/image?url=%2Fimages%2Fny-colour.jpg&w=1920&q=75") 1x,url("/_next/image?url=%2Fimages%2Fny-colour.jpg&w=3840&q=75") 2x)}
 .atlas{min-height:min(68vh,620px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 12px;margin-bottom:16px;color:#fff}
 .atlas h1{margin:0;color:#fff;font-size:clamp(2.2rem,6vw,4.4rem);line-height:1.05;letter-spacing:-.02em;text-shadow:0 2px 24px rgb(0 0 0/.75)}
 .atlas-sub{margin:14px auto 24px;max-width:56ch;color:#f0f0f2;text-shadow:0 1px 12px rgb(0 0 0/.8)}
@@ -43,7 +43,6 @@ body:has(.atlas) :is(.ticket,.card,.browse a,.story li,.ticker){background-color
 footer.foot{background:#070708;border-top:1px solid var(--line);color:var(--ink)}
 footer.foot h2{color:var(--ink)}
 footer.foot :is(.brand,li a,.lead p,.credits,.credits a,.small){color:#c9cacf}
-.doodle em{color:var(--a1)}
 
 .b-ok{background:#13261e;border-color:#2b5040;color:var(--a2)}
 .b-bad{background:#2b171b;border-color:#59323a;color:var(--a4)}
@@ -51,3 +50,11 @@ footer.foot :is(.brand,li a,.lead p,.credits,.credits a,.small){color:#c9cacf}
 .msg{color:var(--a2)}.msg.bad{color:var(--a4)}
 .notice{border-color:var(--line)}
 .bubble.out{background:var(--tint)}
+
+/* colour where it helps: each ticket stub and city tile carries one of the soft accents */
+.tickets>:nth-child(4n+1),.rail>:nth-child(4n+1){--accent:var(--a1)}.tickets>:nth-child(4n+2),.rail>:nth-child(4n+2){--accent:var(--a2)}
+.tickets>:nth-child(4n+3),.rail>:nth-child(4n+3){--accent:var(--a3)}.tickets>:nth-child(4n),.rail>:nth-child(4n){--accent:var(--a4)}
+.ticket .stub{background:color-mix(in srgb,var(--accent,var(--a1)) 30%,#141416)}
+.ticket .stub b{color:var(--accent,var(--a1))}
+.browse a{border-top:2px solid var(--accent)}
+.ticket .stub em{background:var(--accent,var(--a1));color:#0a0a0b}

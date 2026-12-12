@@ -70,3 +70,4 @@ Owner approvals needed: Supabase project, deployment, any paid service, outreach
 - 2026-12-11: owner dropped the separate US site. Night mode is now black, grey and white, with the New York picture behind the home page's main section; /us is gone.
 - 2026-12-12: one constant black/white/grey design with soft accents. Removed sun themes and theme menu, Urdu word, lattice, SARKARI stamp, truck-art footer, skylines and the rosette logo (new block mark, src/app/icon.svg).
 - 2026-12-12: removed the four map cards; the New York picture is the full home page background; pictures are no longer greyed.
+- 2026-12-12: removed the handwriting doodle; colour New York picture (seedream-4.5, 4K) as home background; accents on ticket stubs.

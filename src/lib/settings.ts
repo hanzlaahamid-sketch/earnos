@@ -46,7 +46,7 @@ export function rememberCountry(d: DatabaseSync, cc: string) {
 
 /** Words on the public website that the owner (or the brain, on their order) can change. */
 export interface Site { title: string; subtitle: string; announcement: string; hidden: string; accent: string }
-export const SECTIONS = ["ticker", "closing soon", "cities", "how it works", "photo", "doodle"] as const;
+export const SECTIONS = ["ticker", "closing soon", "cities", "how it works", "photo"] as const;
 export const ACCENTS: Record<string, string> = { purple: "#5b2a86", green: "#1f7a4d", red: "#b3263e", blue: "#2447b3", orange: "#b4520a", pink: "#b0246b", teal: "#0b7285", default: "" };
 export function getSite(d: DatabaseSync): Site {
   const row = d.prepare("SELECT value FROM app_settings WHERE key='site'").get() as { value: string } | undefined;
