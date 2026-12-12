@@ -67,7 +67,7 @@ describe("fit ranking", () => {
   it("ranks what matches and gives a reason for every point", () => {
     const good = fit(base, trade, "Lahore", now);
     expect(good.score).toBeGreaterThan(80);
-    expect(good.reasons.join(" ")).toMatch(/repair.*Works.*Lahore.*days/s);
+    expect(good.reasons.join(" ")).toMatch(/repair[\s\S]*Works[\s\S]*Lahore[\s\S]*days/);
     const rushed = { ...base, title: "Supply of pens", procurement_category: "Goods", location: "Karachi", closes_at: "2026-12-14T00:00:00Z" };
     expect(fit(rushed, trade, "Lahore", now).score).toBe(0);
     expect(rank([rushed, base], trade, "Lahore", now)[0].o).toBe(base);
