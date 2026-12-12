@@ -20,9 +20,9 @@ export function EstateEntry({ children }: { children: React.ReactNode }) {
       const target = span > 0 ? clamp(-el.getBoundingClientRect().top / span) : 0;
       shown = shown < 0 || still ? target : shown + (target - shown) * 0.12;
       if (Math.abs(target - shown) < 0.0005) shown = target;
-      el.style.setProperty("--zoom", String(still ? 1 : 1 + ease(clamp(shown / 0.62)) * 2.4));
+      el.style.setProperty("--zoom", String(still ? 1 : 1 + ease(clamp(shown / 0.62)) * 0.28));
       el.style.setProperty("--cross", String(ease(clamp((shown - 0.42) / 0.2))));
-      el.style.setProperty("--room", String(still ? 1 : 1.28 - ease(clamp((shown - 0.42) / 0.45)) * 0.24));
+      el.style.setProperty("--room", String(still ? 1 : 1.1 - ease(clamp((shown - 0.42) / 0.45)) * 0.1));
       el.style.setProperty("--title", String(1 - clamp(shown / 0.2)));
       setInside(shown > 0.7);
       frame = shown === target ? 0 : requestAnimationFrame(step);
