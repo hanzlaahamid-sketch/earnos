@@ -17,7 +17,7 @@ export const dynamic = "force-dynamic";
 const STARTERS = [
   "what should I do today", "find logo design jobs", "find dentists in Lahore and add them to my call list and write messages",
   "write bids for those jobs", "write a post about my services", "write a blog about getting your first client", "check everything",
-  "show my posts", "i am a shopkeeper", "what is in demand", "what should i bid on", "margin if i buy at 80 and sell at 100", "draw a modern office at night", "show connectors", "share latest post to telegram", "what are the website features and defects", "change headline to Find real work near you", "change announcement to We are open for new projects", "remove announcement",
+  "show my posts", "i am a shopkeeper", "what is in demand", "what should i bid on", "who should i call", "how much did i earn this month", "margin if i buy at 80 and sell at 100", "draw a modern office at night", "show connectors", "share latest post to telegram", "what are the website features and defects", "change headline to Find real work near you", "change announcement to We are open for new projects", "remove announcement",
   "remember that I design logos", "what do you remember", "every morning find logo design jobs", "show road tenders",
   "find free pictures of mosques", "remind me to call Ali tomorrow", "I received 5000 from Ali", "make ways to bring traffic",
 ];

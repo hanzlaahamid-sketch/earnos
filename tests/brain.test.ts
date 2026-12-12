@@ -313,3 +313,12 @@ describe("casual English", () => {
     expect(understand("howdy, round me up some dentists in Austin").tool).toBe("find_leads");
   });
 });
+
+describe("questions about the owner's records", () => {
+  it("are read without an AI", () => {
+    expect(understand("how much did i earn this month")).toMatchObject({ tool: "earnings", query: "month" });
+    expect(understand("who should i call today").tool).toBe("whom");
+    expect(understand("find contact ali")).toMatchObject({ tool: "contact", query: "ali" });
+    expect(understand("what is sana clinic's number")).toMatchObject({ tool: "contact", query: "sana clinic" });
+  });
+});
