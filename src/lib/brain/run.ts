@@ -19,6 +19,7 @@ import { tradeBySlug, TOOLS as TRADE_TOOLS } from "../trades";
 import { demand, openIdeas, addIdea } from "../radar";
 import { margin, money } from "../calc";
 import { matchingTenders } from "../queries";
+import { rank } from "../fit";
 import { FIELDS } from "../sources/osm";
 import { findBusinesses, geocode } from "../find";
 import { listOpportunities } from "../queries";
@@ -27,7 +28,7 @@ import type { Place } from "../geo/place";
 
 export interface Reply { text: string; lines?: string[]; links?: { label: string; href: string }[]; pictures?: number[]; records?: number[]; theme?: string; draft?: number; media?: string[]; pick?: boolean; found?: { field: string; city: string; list: Business[] } }
 
-const PHRASES = ["find <words> jobs", "find <dentists|clinics|restaurants|schools|hotels|salons|gyms|real estate|construction|shops|car workshops|law firms> in <city>", "add them to my call list", "write messages to my new leads", "remind me to call <name> tomorrow", "I received <amount> from <who>", "I spent <amount> on <what>", "show <words> tenders", "find free pictures of <thing>", "make ways to bring traffic", "what should I do today", "every morning find <words> jobs", "show routines", "stop routine <number>", "remember that <fact about me>", "what do you remember", "write a post about <topic>", "write bids for those jobs", "write a bid for <words> job", "check everything", "my name is <name>", "I offer <service>", "turn <on|off> automatic checking", "only keep <words> jobs", "write a blog about <topic>", "change headline to <words>", "change subtitle to <words>", "change announcement to <words>", "remove announcement", "hide <ticker|closing soon|cities|how it works|photo> section", "show <ticker|closing soon|cities|how it works|photo> section", "change accent colour to <purple|green|red|blue|orange|pink|teal|default>", "undo website change", "show my posts", "unpublish post <number>", "review the website features and defects", "upload a photo", "upload a video", "show connectors", "draw <description of a new picture>", "i am a <shopkeeper|trader|contractor|freelancer|consultant|manufacturer|restaurant|real estate agent|transporter|tutor|farmer>", "what is in demand", "margin if i buy at <number> and sell at <number>"];
+const PHRASES = ["find <words> jobs", "find <dentists|clinics|restaurants|schools|hotels|salons|gyms|real estate|construction|shops|car workshops|law firms> in <city>", "add them to my call list", "write messages to my new leads", "remind me to call <name> tomorrow", "I received <amount> from <who>", "I spent <amount> on <what>", "show <words> tenders", "find free pictures of <thing>", "make ways to bring traffic", "what should I do today", "every morning find <words> jobs", "show routines", "stop routine <number>", "remember that <fact about me>", "what do you remember", "write a post about <topic>", "write bids for those jobs", "write a bid for <words> job", "check everything", "my name is <name>", "I offer <service>", "turn <on|off> automatic checking", "only keep <words> jobs", "write a blog about <topic>", "change headline to <words>", "change subtitle to <words>", "change announcement to <words>", "remove announcement", "hide <ticker|closing soon|cities|how it works|photo> section", "show <ticker|closing soon|cities|how it works|photo> section", "change accent colour to <purple|green|red|blue|orange|pink|teal|default>", "undo website change", "show my posts", "unpublish post <number>", "review the website features and defects", "upload a photo", "upload a video", "show connectors", "draw <description of a new picture>", "i am a <shopkeeper|trader|contractor|freelancer|consultant|manufacturer|restaurant|real estate agent|transporter|tutor|farmer>", "what is in demand", "what should i bid on", "margin if i buy at <number> and sell at <number>"];
 
 /** Earlier free chat, so follow-up questions make sense. Search results are never included. */
 const chatHistory = (chat: number) => (getDb().prepare("SELECT command, reply FROM brain_log WHERE tool='chat' AND chat_id=? ORDER BY id DESC LIMIT 4").all(chat) as { command: string; reply: string }[])
@@ -47,7 +48,7 @@ function background() {
 async function think(command: string, chat: number, deep = false): Promise<{ list: string[]; answer?: string }> {
   const plain = steps(command);
   // Orders about money, reminders and routines are read on this computer only; they never go to an AI.
-  const local = ["trade", "radar", "margin", "image", "money", "remind", "routine_add", "routine_list", "routine_stop", "check_ai", "today", "save_leads", "draft", "remember", "recall", "forget", "write_post", "status", "set", "theme", "upload", "share", "connectors", "publish_post", "write_blog", "site", "list_posts", "unpublish_post", "delete_post"];
+  const local = ["fit", "trade", "radar", "margin", "image", "money", "remind", "routine_add", "routine_list", "routine_stop", "check_ai", "today", "save_leads", "draft", "remember", "recall", "forget", "write_post", "status", "set", "theme", "upload", "share", "connectors", "publish_post", "write_blog", "site", "list_posts", "unpublish_post", "delete_post"];
   if (plain.every((x) => local.includes(understand(x).tool))) return { list: plain };
   // Without a clear AI reading, only an obvious order is acted on. A sentence is never guessed at.
   const unsure = (sorry: string) => (plain.every((x) => plainOrder(x) && understand(x).tool !== "help") ? { list: plain, answer: sorry } : { list: [], answer: sorry });
@@ -176,6 +177,13 @@ async function act(d: DatabaseSync, i: Intent, place: Place | null, found: Reply
     d.prepare("INSERT INTO app_settings(key,value) VALUES('trade',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").run(t.slug);
     const open = matchingTenders(place?.country, t.words, t.categories, 1).total;
     return { text: `Noted: you work as a ${t.name.toLowerCase()}. This week:`, lines: t.steps, links: [{ label: open ? `Your desk (${open} open tenders fit)` : "Your desk", href: `/business/${t.slug}` }, ...t.tools.map((id) => ({ label: TRADE_TOOLS[id][0], href: `/tools/${id}` }))] };
+  }
+  if (i.tool === "fit") {
+    const t = tradeBySlug(myTrade(d));
+    if (!t) return { text: "First tell me what you do, for example: i am a contractor." };
+    const best = rank(matchingTenders(place?.country, t.words, t.categories, 120).rows, t, place?.city ?? "").slice(0, 5);
+    if (!best.length) return { text: `No open tender matches a ${t.name.toLowerCase()} today.`, links: [{ label: "Your desk", href: `/business/${t.slug}` }] };
+    return { text: "Read these first. The score ranks fit, not your chance of winning:", lines: best.map((b) => `${b.score}/100 · ${String(b.o.title).slice(0, 90)} — ${b.reasons.join("; ")}`), links: best.map((b) => ({ label: String(b.o.title).slice(0, 40), href: `/earnos/opportunities/${b.o.id}` })) };
   }
   if (i.tool === "radar") {
     const m = demand(d), ideas = openIdeas(d).length;

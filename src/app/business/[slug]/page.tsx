@@ -6,6 +6,8 @@ import { getPlace } from "@/lib/place";
 import { isOwner } from "@/lib/auth";
 import { OppCard } from "@/components/ui";
 import { CopyText } from "@/components/CopyText";
+import { ToolsQueue } from "@/components/ToolsQueue";
+import { rank } from "@/lib/fit";
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +18,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
   const trade = tradeBySlug((await params).slug);
   if (!trade) notFound();
-  const tenders = matchingTenders((await getPlace())?.country, trade.words, trade.categories);
+  const place = await getPlace();
+  const tenders = matchingTenders(place?.country, trade.words, trade.categories, 120);
+  const best = rank(tenders.rows, trade, place?.city ?? "").slice(0, 8);
   const owner = await isOwner();
   return (<>
     <p className="meta"><Link href="/business">All kinds of business</Link></p>
@@ -26,6 +30,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
     <ol className="story">{trade.steps.map((s) => <li key={s}><p>{s}</p></li>)}</ol>
     <h2>Your tools</h2>
     <div className="browse">{trade.tools.map((id) => <Link key={id} href={`/tools/${id}`}><strong>{TOOLS[id][0]}</strong><span>{TOOLS[id][1]}</span></Link>)}</div>
+    <ToolsQueue />
     <h2>A message to send</h2>
     <CopyText text={trade.message} />
     {owner && (<>
@@ -37,7 +42,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
     </>)}
     <h2>Open tenders that fit{tenders.total ? ` (${tenders.total})` : ""}</h2>
     {tenders.total === 0 ? <div className="card empty">No open tender matches this today. <Link href="/opportunities">See all of them</Link></div>
-      : <div className="tickets">{tenders.rows.map((o) => <OppCard key={o.id} o={o} href={`/opportunities/${o.id}`} />)}</div>}
+      : <div className="tickets">{best.map(({ o, reasons }) => <div key={o.id}><OppCard o={o} href={`/opportunities/${o.id}`} /><p className="meta">Why: {reasons.join("; ")}.</p></div>)}</div>}
     <p className="meta">Matched by words in the title and by category, so check the notice before assuming it suits you.</p>
   </>);
 }

@@ -6,7 +6,7 @@ import type { DatabaseSync } from "node:sqlite";
 import * as cheerio from "cheerio";
 import { politeFetchText } from "./security/fetcher.ts";
 
-const STOP = new Set("the of and for to in at on a an with by from is are be or as into its via per no nos under tender tenders supply supplies purchase procurement services service works work hiring notice invitation bids bid various different required requirement office department government pakistan limited company project phase lot item items annual year 2025 2026 2027 new one two three senior junior remote".split(" "));
+const STOP = new Set("the of and for to in at on a an with by from is are be or as into its via per no nos under tender tenders supply supplies purchase procurement services service works work hiring notice invitation bids bid various different required requirement office department government pakistan limited company project phase lot item items annual year 2025 2026 2027 new one two three senior junior remote islamabad karachi lahore rawalpindi hyderabad peshawar quetta multan faisalabad station system office various".split(" "));
 
 export function topWords(titles: string[], max = 15) {
   const count = new Map<string, number>();
@@ -31,7 +31,7 @@ export function demand(d: DatabaseSync, now = new Date()) {
   };
 }
 
-export const TOPICS = ["small business opportunities Pakistan", "freelancing skills in demand", "government tender Pakistan announcement", "real estate and construction market Pakistan", "online selling trends Pakistan"];
+export const TOPICS = ["small business SMEs Pakistan", "freelancers Pakistan earnings skills", "PPRA tender Pakistan procurement", "Pakistan property construction industry prices", "e-commerce sellers Pakistan"];
 export const newsUrl = (topic: string) => `https://news.google.com/rss/search?q=${encodeURIComponent(`${topic} when:7d`)}&hl=en-PK&gl=PK&ceid=PK:en`;
 
 export function parseNews(xml: string) {

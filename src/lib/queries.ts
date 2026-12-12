@@ -97,3 +97,6 @@ export function matchingTenders(country: string | undefined, words: string[], ca
   const total = (getDb().prepare(`SELECT COUNT(*) c FROM opportunities WHERE ${where}`).get(...args) as { c: number }).c;
   return { total, rows: getDb().prepare(`SELECT * FROM opportunities WHERE ${where} ORDER BY closes_at IS NULL, closes_at LIMIT ${limit}`).all(...args) as unknown as OppRow[] };
 }
+
+/** The line of work the owner told Brain about. */
+export const myTrade = () => (getDb().prepare("SELECT value FROM app_settings WHERE key='trade'").get() as { value: string } | undefined)?.value ?? "";

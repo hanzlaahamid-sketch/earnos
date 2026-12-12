@@ -2,7 +2,7 @@ import { FIELDS, type FieldId } from "../sources/osm.ts";
 import { findTrade } from "../trades.ts";
 
 /** What the brain is able to do. Nothing here sends a message, publishes or deletes your records. */
-export const TOOLS = ["find_jobs", "find_leads", "find_content", "tenders", "traffic", "today", "save_leads", "draft", "remind", "money", "routine_add", "routine_list", "routine_stop", "check_ai", "remember", "recall", "forget", "write_post", "bid", "status", "set", "theme", "publish_post", "write_blog", "site", "list_posts", "unpublish_post", "delete_post", "review", "upload", "share", "connectors", "image", "trade", "radar", "margin", "help"] as const;
+export const TOOLS = ["find_jobs", "find_leads", "find_content", "tenders", "traffic", "today", "save_leads", "draft", "remind", "money", "routine_add", "routine_list", "routine_stop", "check_ai", "remember", "recall", "forget", "write_post", "bid", "status", "set", "theme", "publish_post", "write_blog", "site", "list_posts", "unpublish_post", "delete_post", "review", "upload", "share", "connectors", "image", "trade", "radar", "margin", "fit", "help"] as const;
 export type Tool = (typeof TOOLS)[number];
 export interface Intent { tool: Tool; query: string; field?: FieldId; city?: string; amount?: number; kind?: "received" | "expected" | "cost"; date?: string; id?: number }
 
@@ -38,6 +38,7 @@ export function understand(command: string, now = new Date()): Intent {
   const trade = who && findTrade(who[1]);
   if (trade) return { tool: "trade", query: trade.slug };
   if (/\b(?:in demand|market (?:trends?|radar)|trending|what(?:'s| is) selling)\b/.test(t)) return { tool: "radar", query: "" };
+  if (/\b(?:what (?:should|can) i (?:bid|apply) (?:on|for)|best (?:tenders|opportunities|matches|fits)|tenders for me|what suits me)\b/.test(t)) return { tool: "fit", query: "" };
   const sums = /\b(?:margin|markup|profit)\b/.test(t) ? t.replace(/,/g, "").match(/\d+(?:\.\d+)?/g) : null;
   if (sums && sums.length === 2) return { tool: "margin", query: "", amount: Number(sums[0]), city: sums[1] };
 

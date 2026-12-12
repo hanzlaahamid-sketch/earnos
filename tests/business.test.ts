@@ -56,3 +56,28 @@ describe("market radar", () => {
     expect(demand(d).tenders).toBe(0);
   });
 });
+
+import { fit, rank } from "@/lib/fit";
+import { sourceHealth } from "@/lib/health";
+import { tradeBySlug } from "@/lib/trades";
+
+describe("fit ranking", () => {
+  const trade = tradeBySlug("contractor")!, now = new Date("2026-12-13T00:00:00Z");
+  const base = { title: "Repair of school building", location: "Lahore - Pakistan", procurement_category: "Works", closes_at: "2026-12-23T00:00:00Z", verification: "source_listed", last_checked_at: "2026-12-12T00:00:00Z" };
+  it("ranks what matches and gives a reason for every point", () => {
+    const good = fit(base, trade, "Lahore", now);
+    expect(good.score).toBeGreaterThan(80);
+    expect(good.reasons.join(" ")).toMatch(/repair.*Works.*Lahore.*days/s);
+    const rushed = { ...base, title: "Supply of pens", procurement_category: "Goods", location: "Karachi", closes_at: "2026-12-14T00:00:00Z" };
+    expect(fit(rushed, trade, "Lahore", now).score).toBe(0);
+    expect(rank([rushed, base], trade, "Lahore", now)[0].o).toBe(base);
+  });
+  it("says when a source has stopped answering", () => {
+    const d = new DatabaseSync(":memory:"); migrate(d);
+    const add = d.prepare("INSERT INTO source_runs(source_id,started_at,finished_at,status,error) VALUES(?,?,?,?,?)");
+    add.run("a", "2026-12-12T23:00:00Z", "2026-12-12T23:00:00Z", "ok", null);
+    add.run("b", "2026-12-10T00:00:00Z", "2026-12-10T00:00:00Z", "ok", null);
+    add.run("b", "2026-12-12T00:00:00Z", "2026-12-12T00:00:00Z", "error", "HTTP 500");
+    expect(sourceHealth(d, now).sort((x, y) => x.source.localeCompare(y.source)).map((h) => [h.source, h.failing, h.stale])).toEqual([["a", false, false], ["b", true, true]]);
+  });
+});

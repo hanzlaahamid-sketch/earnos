@@ -16,6 +16,10 @@ import { getPlace } from "@/lib/place";
 import { currencyOf } from "@/lib/geo/place";
 import { OppCard, fmtUtcAgo, fmtPKT } from "@/components/ui";
 import { MoneyTotals } from "@/components/Money";
+import { ToolsQueue } from "@/components/ToolsQueue";
+import { tradeBySlug } from "@/lib/trades";
+import { matchingTenders, myTrade } from "@/lib/queries";
+import { rank } from "@/lib/fit";
 export const dynamic = "force-dynamic";
 
 function Items({ items, empty, detail }: { items: WorkItem[]; empty: string; detail: (i: WorkItem) => string }) {
@@ -32,10 +36,15 @@ export default async function Page() {
   const people = followUpsDue(db, todayPKT());
   const stages = STAGES.map((st) => ({ st, n: q.pipeline.filter((i) => i.stage === st).length }));
   const most = Math.max(1, ...stages.map((x) => x.n));
+  const trade = tradeBySlug(myTrade());
+  const best = trade ? rank(matchingTenders(country, trade.words, trade.categories, 120).rows, trade, place?.city ?? "").slice(0, 5) : [];
   const top = listOpportunities({ status: "active", country }, true, true).rows.slice(0, 5);
   return (<><Hero title="What should I get done?" sub={place ? `${place.name} · prices in ${currencyOf(place.country)}` : "Set your country in Settings"} action="/earnos/brain" placeholder="find logo design jobs from Freelancer" />
     <div className="deck">{([["/earnos/find", "search", "Find leads", "Businesses with phone numbers"], ["/earnos/calls", "phone", "Cold calling", "Script and one-tap result"], ["/earnos/opportunities?type=government_tender", "draft", "Contracts", "Tenders with deadlines"], ["/earnos/opportunities?type=freelance", "globe", "Jobs", "Remote work open to you"]] as const).map(([href, art, title, sub]) => <Link key={href} href={href} className="tall"><strong>{title}</strong><span>{sub}</span><Art name={art} /></Link>)}</div>
     <p className="meta">Tenders last checked: {s.last ? `${s.last.status === "ok" ? "OK" : "FAILED"} ${fmtUtcAgo(s.last.finished_at)}` : "never"} · <Link href="/earnos/sources">Refresh</Link> · <Link href="/earnos/leads">Add leads</Link></p>
+    <ToolsQueue />
+    {trade && <><h2>Best fits for a {trade.name.toLowerCase()}</h2>{best.length === 0 ? <div className="card meta">No open tender matches today.</div> : <div className="grid">{best.map(({ o, score, reasons }) => <Link key={o.id} className="card opp" href={`/earnos/opportunities/${o.id}`}><div className="t">{o.title}</div><div className="meta">Fit {score} of 100: {reasons.join("; ")}</div></Link>)}</div>}</>}
+    {!trade && <p className="meta">Tell Brain what you do (for example “i am a contractor”) and the best fitting tenders show up here.</p>}
     {searches.length > 0 && <><h2><Icon name="bell" size={20} /> Saved searches</h2><div className="grid">{searches.map((x) => <div className="card" key={x.id}>
       <div className="row between"><Link href={`/earnos/opportunities?${new URLSearchParams({ q: x.q, type: x.type })}`}><strong>{x.name}</strong></Link><span className={`badge ${x.fresh ? "b-ok" : ""}`}>{x.fresh} new</span></div>
       {x.fresh > 0 && <><ul className="clean">{freshMatches(db, x.id).map((m) => <li key={m.id}><Link href={`/earnos/opportunities/${m.id}`}>{m.title}</Link></li>)}</ul><ActionForm action={seenSearch.bind(null, x.id)}><button className="ghost">Mark as seen</button></ActionForm></>}
