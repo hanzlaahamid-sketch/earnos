@@ -57,3 +57,4 @@ body:has(.atlas) footer.foot{margin-top:0}
 @media (max-width:600px){.atlas{min-height:52vh}}
 .ticket strong{-webkit-line-clamp:3}
 .ticket .foot .meta{color:var(--ink);font-weight:600}
+.atlas h1{max-width:19ch}
