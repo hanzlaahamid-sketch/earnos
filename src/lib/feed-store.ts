@@ -28,7 +28,9 @@ export function storeFeedItems(d: DatabaseSync, feed: Pick<Feed, "id" | "name">,
 export function storeNotices(d: DatabaseSync, items: Notice[], country: string, now = new Date()) {
   const at = now.toISOString(); let inserted = 0, updated = 0;
   for (const n of items) {
-    const row = d.prepare("SELECT id FROM opportunities WHERE source_id='worldbank' AND external_id=?").get(n.externalId) as { id: number } | undefined;
+    const row = d.prepare("SELECT id, closes_at FROM opportunities WHERE source_id='worldbank' AND external_id=?").get(n.externalId) as { id: number; closes_at: string | null } | undefined;
+    // a moved deadline is worth telling people about
+    if (row && (row.closes_at ?? null) !== (n.closesAt ?? null)) d.prepare("INSERT INTO change_log(opportunity_id,changed_at,field,old_value,new_value) VALUES(?,?,'closes_at',?,?)").run(row.id, at, row.closes_at, n.closesAt);
     if (row) { d.prepare("UPDATE opportunities SET title=?,closes_at=?,status='active',last_checked_at=? WHERE id=?").run(n.title, n.closesAt, at, row.id); updated++; continue; }
     const category = n.group === "CW" ? "Works" : n.group === "CS" ? "Consulting" : "Goods and services";
     d.prepare(`INSERT INTO opportunities(source_id,external_id,canonical_url,title,issuer,location,module,sector,procurement_category,procurement_type,procurement_method,reference_no,source_name,source_status,status,published_at,closes_at,closing_timezone,contact_name,contact_email,verification,classification_basis,missing_json,notes,first_seen_at,last_checked_at,last_changed_at,type)

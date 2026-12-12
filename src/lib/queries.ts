@@ -110,3 +110,10 @@ export function recentTenders({ country, q = "", category = "", since = "", limi
   if (since && !Number.isNaN(Date.parse(since))) { where.push("first_seen_at > ?"); args.push(new Date(since).toISOString()); }
   return getDb().prepare(`SELECT * FROM opportunities WHERE ${where.join(" AND ")} ORDER BY first_seen_at DESC, closes_at LIMIT ${Math.min(100, Math.max(1, Math.floor(limit)))}`).all(...args) as unknown as OppRow[];
 }
+
+/** Public tenders whose closing date the source changed since `since`. */
+export function movedDeadlines(since: string, country?: string) {
+  const mine = country ? tendersOf(country) : PUBLIC_ONLY;
+  return getDb().prepare(`SELECT o.id, o.title, c.old_value AS was, c.new_value AS now FROM change_log c JOIN opportunities o ON o.id=c.opportunity_id
+    WHERE c.field='closes_at' AND c.changed_at > ? AND o.is_test=0 AND o.status='active' AND ${mine} ORDER BY c.id DESC LIMIT 30`).all(...(country ? [since, countryName(country)] : [since])) as unknown as { id: number; title: string; was: string | null; now: string | null }[];
+}
