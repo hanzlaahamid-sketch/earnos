@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Offline } from "@/components/Offline";
+import { Shortcuts } from "@/components/Shortcuts";
 import "./globals.css";
 import { getDb } from "@/lib/db";
 import { getSite, ACCENTS } from "@/lib/settings";
@@ -38,10 +39,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const tint = ACCENTS[accent];
   const member = owner ? null : await signedInEmail();
   return (
-    <html lang="en" className={`${head.variable} ${body.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${head.variable} ${body.variable}`}>
       <body style={tint ? ({ "--brand": tint, "--brand-ink": "#fff", "--c1": tint } as React.CSSProperties) : undefined}>
         <a href="#main" style={{ position: "absolute", left: -999 }} className="skip">Skip to content</a>
         <Offline />
+        <Shortcuts />
+        {/* reading comfort chosen on /your-data, applied before the page is drawn */}
+        <script dangerouslySetInnerHTML={{ __html: "try{var d=document.documentElement.dataset;d.size=localStorage.getItem('pref:size')||'normal';d.still=localStorage.getItem('pref:still')||'0'}catch(e){}" }} />
         <div className="scroll-bar" aria-hidden="true" />
         <Nav owner={owner} member={member} preview={!!process.env.VERCEL && !authConfigured()} />
         {announcement && <p className="announce">{announcement}</p>}

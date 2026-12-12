@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getOpportunity } from "@/lib/queries";
 import { StatusBadge, VerifBadge, fmtPKT } from "@/components/ui";
 import { SaveButton } from "@/components/Save";
+import { TenderExtras } from "@/components/TenderExtras";
 export const dynamic = "force-dynamic";
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
@@ -16,6 +17,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
     {o.status === "expired" && <div className="notice">The closing time has passed. Kept for reference only.</div>}
     <p className="row"><a className="btn" href={o.canonical_url} rel="noopener noreferrer">View original notice at source ↗</a>
       <SaveButton tender={{ id: o.id, title: o.title, closes: o.closes_at }} />
+      <TenderExtras id={o.id} title={o.title} summary={[o.issuer && `Issued by ${o.issuer}`, o.location, o.closes_at ? `Closes ${o.closes_at.slice(0, 10)}` : "No closing date shown"].filter(Boolean).join(". ")} />
       <a href="/alerts">Get alerts like this</a>
       {o.closes_at && o.status === "active" && <a href={`/opportunities/${o.id}/calendar`}>Add closing date to calendar</a>}</p>
     <div className="card"><dl className="kv">

@@ -17,6 +17,7 @@ export default function Page() {
       <li>The owner&apos;s Brain requests, and photos they ask about, are sent to Google Gemini.</li>
       <li>Picture descriptions are sent to Cloudflare or AI Horde.</li>
       <li>Business searches are sent to OpenStreetMap services.</li>
+      <li>If you use a microphone button, your browser turns speech into text; Chrome sends the audio to Google to do it.</li>
       <li>Market headlines are read from Google News.</li>
     </ul>
     <h2>Removing your information</h2>

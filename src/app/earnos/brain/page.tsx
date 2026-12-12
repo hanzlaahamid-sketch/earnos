@@ -17,7 +17,7 @@ export const dynamic = "force-dynamic";
 const STARTERS = [
   "what should I do today", "find logo design jobs", "find dentists in Lahore and add them to my call list and write messages",
   "write bids for those jobs", "write a post about my services", "write a blog about getting your first client", "check everything",
-  "show my posts", "i am a shopkeeper", "what is in demand", "what should i bid on", "who should i call", "how much did i earn this month", "margin if i buy at 80 and sell at 100", "draw a modern office at night", "show connectors", "share latest post to telegram", "what are the website features and defects", "change headline to Find real work near you", "change announcement to We are open for new projects", "remove announcement",
+  "show my posts", "i am a shopkeeper", "what is in demand", "what should i bid on", "who should i call", "call 03001234567", "directions to Liberty Market Lahore", "how much did i earn this month", "margin if i buy at 80 and sell at 100", "draw a modern office at night", "show connectors", "share latest post to telegram", "what are the website features and defects", "change headline to Find real work near you", "change announcement to We are open for new projects", "remove announcement",
   "remember that I design logos", "what do you remember", "every morning find logo design jobs", "show road tenders",
   "find free pictures of mosques", "remind me to call Ali tomorrow", "I received 5000 from Ali", "make ways to bring traffic",
 ];
@@ -79,6 +79,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
                   <ActionForm action={publishItem.bind(null, p.id, !p.published)}><button className={p.published ? "ghost" : undefined}>{p.published ? "Unpublish" : "Post this"}</button></ActionForm>
                 </figure>))}</div>}
               {draft?.draft === 1 && <ActionForm action={publishPost.bind(null, draft.id)}><button>Publish</button></ActionForm>}
+              {r.actions && <p className="row">{r.actions.map((x) => <a key={x.href} className="btn do" href={x.href} target={x.href.startsWith("https") ? "_blank" : undefined} rel="noopener noreferrer">{x.label}</a>)}</p>}
               {r.links && <p className="row">{r.links.map((x) => <Link key={x.href + x.label} href={x.href}>{x.label}</Link>)}</p>}
             </div></div>
           </section>);

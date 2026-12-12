@@ -31,7 +31,11 @@ export function SavedList() {
     a.download = "saved-tenders.csv"; a.click(); URL.revokeObjectURL(a.href);
   };
   const open = list.filter((t) => t.stage !== "Lost").slice(0, 4).map((t) => t.id).join(",");
+  // two bids due the same day is worth knowing early
+  const days = list.filter((t) => t.closes && t.stage !== "Lost").map((t) => t.closes!.slice(0, 10));
+  const clashes = [...new Set(days.filter((x, n) => days.indexOf(x) !== n))];
   return (<>
+    {clashes.length > 0 && <p role="status" className="notice">More than one saved tender closes on {clashes.join(", ")}. Plan to finish one early.</p>}
     <p className="row">
       {list.length > 1 && <Link className="btn" href={`/compare?ids=${open}`}>Compare the first {Math.min(4, list.length)}</Link>}
       <button type="button" className="ghost" onClick={download}>Download as spreadsheet</button>

@@ -13,7 +13,7 @@ export function Footer({ owner, preview }: { owner: boolean; preview?: boolean }
     owner
       ? ["Your workspace", [["/earnos", "Today"], ["/earnos/brain", "Brain"], ["/earnos/find", "Find leads"], ["/earnos/calls", "Calls"], ["/earnos/money", "Money"]]]
       : ["Workspace", preview ? [["/about", "Private to the owner"]] : [["/earnos/login", "Sign in"]]],
-    ["Trust", [["/about#methodology", "How results are checked"], ["/privacy", "Privacy"], ["/terms", "Terms"], ["/about", "About"]]],
+    ["Trust", [["/about#methodology", "How results are checked"], ["/your-data", "Your data"], ["/privacy", "Privacy"], ["/terms", "Terms"], ["/about", "About"]]],
   ];
   return (
     <footer className="foot">

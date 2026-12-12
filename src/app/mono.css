@@ -80,3 +80,16 @@ footer.foot :is(.brand,li a,.lead p,.credits,.credits a,.small){color:#c9cacf}
 a.skip:focus{left:12px!important;top:10px;z-index:100;padding:10px 16px;background:var(--brand);color:var(--brand-ink);border-radius:6px}
 
 @media (max-width:1200px) and (min-width:901px){.nav nav{gap:16px}.nav nav a{font-size:.93rem}}
+
+/* voice, phone actions and reading comfort */
+.btn.do{display:inline-flex;align-items:center;min-height:48px;padding:12px 20px;font-weight:700;text-decoration:none}
+.tools .voice{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:600}
+.tools .voice[aria-pressed=true]{background:var(--a4);color:#0a0a0b;border-color:var(--a4)}
+.voice-lang{width:auto;min-height:36px;padding:4px 6px;font-size:.82rem}
+.mic{background:transparent;color:var(--ink);border:1px solid var(--line);min-width:44px;padding:0 10px}.mic[aria-pressed=true]{color:var(--a4)}
+@media (max-width:600px){.tools{flex-wrap:wrap}}
+html[data-size=large]{font-size:112%}html[data-size=large] body{font-size:18px}
+html[data-size=larger]{font-size:125%}html[data-size=larger] body{font-size:20px}
+html[data-still="1"] *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+dialog.keys{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:22px;min-width:min(360px,90vw)}
+dialog.keys::backdrop{background:rgb(0 0 0/.6)}

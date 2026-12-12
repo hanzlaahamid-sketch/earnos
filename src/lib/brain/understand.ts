@@ -2,7 +2,7 @@ import { FIELDS, type FieldId } from "../sources/osm.ts";
 import { findTrade } from "../trades.ts";
 
 /** What the brain is able to do. Nothing here sends a message, publishes or deletes your records. */
-export const TOOLS = ["find_jobs", "find_leads", "find_content", "tenders", "traffic", "today", "save_leads", "draft", "remind", "money", "routine_add", "routine_list", "routine_stop", "check_ai", "remember", "recall", "forget", "write_post", "bid", "status", "set", "theme", "publish_post", "write_blog", "site", "list_posts", "unpublish_post", "delete_post", "review", "upload", "share", "connectors", "image", "trade", "radar", "margin", "fit", "earnings", "whom", "contact", "help"] as const;
+export const TOOLS = ["find_jobs", "find_leads", "find_content", "tenders", "traffic", "today", "save_leads", "draft", "remind", "money", "routine_add", "routine_list", "routine_stop", "check_ai", "remember", "recall", "forget", "write_post", "bid", "status", "set", "theme", "publish_post", "write_blog", "site", "list_posts", "unpublish_post", "delete_post", "review", "upload", "share", "connectors", "image", "trade", "radar", "margin", "fit", "earnings", "whom", "contact", "phone", "help"] as const;
 export type Tool = (typeof TOOLS)[number];
 export interface Intent { tool: Tool; query: string; field?: FieldId; city?: string; amount?: number; kind?: "received" | "expected" | "cost"; date?: string; id?: number }
 
@@ -41,6 +41,16 @@ export function understand(command: string, now = new Date()): Intent {
   if (/\b(?:what (?:should|can) i (?:bid|apply) (?:on|for)|best (?:tenders|opportunities|matches|fits)|tenders for me|what suits me)\b/.test(t)) return { tool: "fit", query: "" };
   const sums = /\b(?:margin|markup|profit)\b/.test(t) ? t.replace(/,/g, "").match(/\d+(?:\.\d+)?/g) : null;
   if (sums && sums.length === 2) return { tool: "margin", query: "", amount: Number(sums[0]), city: sums[1] };
+
+  // "call Ali", "text Sana that I am late": prepared here, pressed by the owner
+  const urdu = /^(.+?) ko (call|phone|message|msg) (?:karo|kro|kar do|lagao)$/.exec(t);
+  if (urdu) return { tool: "phone", query: urdu[1].slice(0, 80), city: urdu[2].startsWith("m") ? "sms|" : "call|" };
+  const order = /^(?:please |can you )?(call|phone|ring|dial|text|sms|message|whatsapp|email|directions to|navigate to) (?:up )?(?!list\b|result)(.+?)(?:(?: saying| that| and say|:) (.+))?$/i.exec(command.trim().replace(/[.!]+$/, ""));
+  if (order && !/^(?:me|us|them|these|those|my )\b/i.test(order[2])) {
+    const verb = order[1].toLowerCase();
+    const kind = /^(call|phone|ring|dial)$/.test(verb) ? "call" : verb === "whatsapp" ? "whatsapp" : verb === "email" ? "email" : /^(directions|navigate)/.test(verb) ? "maps" : "sms";
+    return { tool: "phone", query: order[2].slice(0, 80), city: `${kind}|${(order[3] ?? "").slice(0, 400)}` };
+  }
 
   // questions about the owner's own records are answered here, without any AI
   if (/\b(?:how much (?:did|have) i (?:earn|make|made|earned|received)|my (?:earnings|income)|money (?:summary|report)|did i make a profit)\b/.test(t)) return { tool: "earnings", query: /\bmonth\b/.test(t) ? "month" : "" };
@@ -126,7 +136,7 @@ export function understand(command: string, now = new Date()): Intent {
 }
 
 /** Short and starting like an order. Only these are carried out when the AI cannot be reached. */
-export const plainOrder = (command: string) => command.trim().split(/\s+/).length <= 12 && /^(?:please )?(?:find|gimme|lemme|round up|rustle up|pull up|hook me up|show|get|search|list|draw|generate|design|write|draft|make|create|remind|check|add|save|use|hide|unpublish|publish|delete|remove|change|set|undo|remember|forget|keep|every|stop|turn|share|post|upload|what should i do|what do you remember|i (?:received|spent|expect|offer)|my name is|my country is)\b/i.test(command.trim());
+export const plainOrder = (command: string) => command.trim().split(/\s+/).length <= 12 && /^(?:please )?(?:call|phone|ring|dial|text|sms|message|whatsapp|email|directions|navigate|find|gimme|lemme|round up|rustle up|pull up|hook me up|show|get|search|list|draw|generate|design|write|draft|make|create|remind|check|add|save|use|hide|unpublish|publish|delete|remove|change|set|undo|remember|forget|keep|every|stop|turn|share|post|upload|what should i do|what do you remember|i (?:received|spent|expect|offer)|my name is|my country is)\b/i.test(command.trim());
 
 /** "find dentists in Lahore and add them to my call list" is two steps. At most four. */
 export const steps = (command: string) => command.split(/\s*(?:;|\bthen\b|\band (?=(?:add|save) (?:them|these|those)\b|(?:write|draft) |remind ))\s*/i).map((s) => s.trim()).filter(Boolean).slice(0, 4);

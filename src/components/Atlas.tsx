@@ -1,3 +1,5 @@
+import { MicButton } from "./MicButton";
+
 /** The top of the home page: what this is, and one search box, over the full picture. */
 export function Atlas({ title, sub }: { title: string; sub: string }) {
   return (
@@ -5,7 +7,8 @@ export function Atlas({ title, sub }: { title: string; sub: string }) {
       <h1 id="atlas-title">{title}</h1>
       <p className="atlas-sub">{sub}</p>
       <form className="ask" action="/opportunities" role="search">
-        <input name="q" aria-label="Search tenders" placeholder="Search tenders: road, school, supply…" />
+        <input id="home-search" name="q" aria-label="Search tenders" placeholder="Search tenders: road, school, supply…" />
+        <MicButton target="home-search" />
         <button>Find opportunities</button>
       </form>
     </section>

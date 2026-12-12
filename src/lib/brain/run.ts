@@ -18,6 +18,7 @@ import { createDraft, updateDraft, listDrafts } from "../workflow";
 import { tradeBySlug, TOOLS as TRADE_TOOLS } from "../trades";
 import { demand, openIdeas, addIdea } from "../radar";
 import { margin, money } from "../calc";
+import { phoneAction, cleanNumber, type PhoneKind } from "../phone";
 import { callList } from "../contacts";
 import { followUpsDue } from "../contacts";
 import { listMoney } from "../money";
@@ -30,9 +31,9 @@ import { listOpportunities } from "../queries";
 import { getSettings, saveSettings, setSite, showSection, undoSite, type Site } from "../settings";
 import type { Place } from "../geo/place";
 
-export interface Reply { text: string; lines?: string[]; links?: { label: string; href: string }[]; pictures?: number[]; records?: number[]; theme?: string; draft?: number; media?: string[]; pick?: boolean; found?: { field: string; city: string; list: Business[] } }
+export interface Reply { actions?: { label: string; href: string }[]; text: string; lines?: string[]; links?: { label: string; href: string }[]; pictures?: number[]; records?: number[]; theme?: string; draft?: number; media?: string[]; pick?: boolean; found?: { field: string; city: string; list: Business[] } }
 
-const PHRASES = ["find <words> jobs", "find <dentists|clinics|restaurants|schools|hotels|salons|gyms|real estate|construction|shops|car workshops|law firms> in <city>", "add them to my call list", "write messages to my new leads", "remind me to call <name> tomorrow", "I received <amount> from <who>", "I spent <amount> on <what>", "show <words> tenders", "find free pictures of <thing>", "make ways to bring traffic", "what should I do today", "every morning find <words> jobs", "show routines", "stop routine <number>", "remember that <fact about me>", "what do you remember", "write a post about <topic>", "write bids for those jobs", "write a bid for <words> job", "check everything", "my name is <name>", "I offer <service>", "turn <on|off> automatic checking", "only keep <words> jobs", "write a blog about <topic>", "change headline to <words>", "change subtitle to <words>", "change announcement to <words>", "remove announcement", "hide <ticker|closing soon|cities|how it works|photo> section", "show <ticker|closing soon|cities|how it works|photo> section", "change accent colour to <purple|green|red|blue|orange|pink|teal|default>", "undo website change", "show my posts", "unpublish post <number>", "review the website features and defects", "upload a photo", "upload a video", "show connectors", "draw <description of a new picture>", "i am a <shopkeeper|trader|contractor|freelancer|consultant|manufacturer|restaurant|real estate agent|transporter|tutor|farmer>", "what is in demand", "what should i bid on", "how much did i earn this month", "who should i call", "find contact <name>", "margin if i buy at <number> and sell at <number>"];
+const PHRASES = ["find <words> jobs", "find <dentists|clinics|restaurants|schools|hotels|salons|gyms|real estate|construction|shops|car workshops|law firms> in <city>", "add them to my call list", "write messages to my new leads", "remind me to call <name> tomorrow", "I received <amount> from <who>", "I spent <amount> on <what>", "show <words> tenders", "find free pictures of <thing>", "make ways to bring traffic", "what should I do today", "every morning find <words> jobs", "show routines", "stop routine <number>", "remember that <fact about me>", "what do you remember", "write a post about <topic>", "write bids for those jobs", "write a bid for <words> job", "check everything", "my name is <name>", "I offer <service>", "turn <on|off> automatic checking", "only keep <words> jobs", "write a blog about <topic>", "change headline to <words>", "change subtitle to <words>", "change announcement to <words>", "remove announcement", "hide <ticker|closing soon|cities|how it works|photo> section", "show <ticker|closing soon|cities|how it works|photo> section", "change accent colour to <purple|green|red|blue|orange|pink|teal|default>", "undo website change", "show my posts", "unpublish post <number>", "review the website features and defects", "upload a photo", "upload a video", "show connectors", "draw <description of a new picture>", "i am a <shopkeeper|trader|contractor|freelancer|consultant|manufacturer|restaurant|real estate agent|transporter|tutor|farmer>", "what is in demand", "what should i bid on", "how much did i earn this month", "who should i call", "find contact <name>", "call <name>", "text <name> saying <message>", "whatsapp <name> saying <message>", "email <name> saying <message>", "directions to <place>", "margin if i buy at <number> and sell at <number>"];
 
 /** Earlier free chat, so follow-up questions make sense. Search results are never included. */
 const chatHistory = (chat: number) => (getDb().prepare("SELECT command, reply FROM brain_log WHERE tool='chat' AND chat_id=? ORDER BY id DESC LIMIT 4").all(chat) as { command: string; reply: string }[])
@@ -57,7 +58,7 @@ function background() {
 async function think(command: string, chat: number, deep = false): Promise<{ list: string[]; answer?: string }> {
   const plain = steps(command);
   // Orders about money, reminders and routines are read on this computer only; they never go to an AI.
-  const local = ["earnings", "whom", "contact", "fit", "trade", "radar", "margin", "image", "money", "remind", "routine_add", "routine_list", "routine_stop", "check_ai", "today", "save_leads", "draft", "remember", "recall", "forget", "write_post", "status", "set", "theme", "upload", "share", "connectors", "publish_post", "write_blog", "site", "list_posts", "unpublish_post", "delete_post"];
+  const local = ["phone", "earnings", "whom", "contact", "fit", "trade", "radar", "margin", "image", "money", "remind", "routine_add", "routine_list", "routine_stop", "check_ai", "today", "save_leads", "draft", "remember", "recall", "forget", "write_post", "status", "set", "theme", "upload", "share", "connectors", "publish_post", "write_blog", "site", "list_posts", "unpublish_post", "delete_post"];
   if (plain.every((x) => local.includes(understand(x).tool))) return { list: plain };
   // Without a clear AI reading, only an obvious order is acted on. A sentence is never guessed at.
   const unsure = (sorry: string) => (plain.every((x) => plainOrder(x) && understand(x).tool !== "help") ? { list: plain, answer: sorry } : { list: [], answer: sorry });
@@ -186,6 +187,20 @@ async function act(d: DatabaseSync, i: Intent, place: Place | null, found: Reply
     d.prepare("INSERT INTO app_settings(key,value) VALUES('trade',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").run(t.slug);
     const open = matchingTenders(place?.country, t.words, t.categories, 1).total;
     return { text: `Noted: you work as a ${t.name.toLowerCase()}. This week:`, lines: t.steps, links: [{ label: open ? `Your desk (${open} open tenders fit)` : "Your desk", href: `/business/${t.slug}` }, ...t.tools.map((id) => ({ label: TRADE_TOOLS[id][0], href: `/tools/${id}` }))] };
+  }
+  if (i.tool === "phone") {
+    const [kind, ...rest] = String(i.city).split("|"), message = rest.join("|"), dial = dialCode(place?.country) || "92";
+    if (kind === "maps") return { text: "Ready. Tap to open it.", actions: [phoneAction("maps", { name: i.query })!] };
+    const spoken = cleanNumber(i.query);
+    const like = `%${i.query.replace(/[%_]/g, "")}%`;
+    const found = spoken ? [{ name: i.query, phone: spoken, email: null, permission: "unknown" }] : d.prepare("SELECT name, phone, email, permission FROM contacts WHERE name LIKE ? ORDER BY length(name) LIMIT 4").all(like) as { name: string; phone: string | null; email: string | null; permission: string }[];
+    if (!found.length) return { text: `I have no contact called “${i.query}”. Say the number, or add them under Contacts.`, links: [{ label: "Contacts", href: "/earnos/contacts" }] };
+    const allowed = found.filter((c) => c.permission !== "do_not_contact");
+    if (!allowed.length) return { text: `${found[0].name} asked not to be contacted, so I will not set that up.` };
+    const actions = allowed.flatMap((c) => phoneAction(kind as PhoneKind, c, message, dial.replace("+", "")) ?? []);
+    if (!actions.length) return { text: kind === "email" ? `I have no email address for ${allowed[0].name}.` : `I have no usable phone number for ${allowed[0].name}.` };
+    const verb = kind === "call" ? "call" : kind === "email" ? "write the email" : "send it";
+    return { text: `${actions.length > 1 ? "Which one? " : ""}Ready. Tap to ${verb}; nothing goes until you do.`, actions };
   }
   if (i.tool === "earnings") {
     const month = todayPKT(new Date()).slice(0, 7);
