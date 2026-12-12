@@ -28,6 +28,16 @@ const PATHS = {
   clock: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2",
   bell: "M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4",
   draft: "M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5",
+  hardhat: "M3 18h18M5 18v-3a7 7 0 0 1 14 0v3M10 8V5h4v3",
+  shop: "M4 9l1.500-5h13L20 9zM5 9v11h14V9M9 20v-6h6v6",
+  box: "M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9",
+  house: "M4 11l8-7 8 7M6 10v10h12V10M10 20v-5h4v5",
+  factory: "M4 20V9l5 3V9l5 3V4h6v16z",
+  food: "M5 3v5a2 2 0 0 0 4 0V3M7 3v18M17 21V3c-3 2-3 8 0 10",
+  truck: "M3 6h11v10H3zM14 9h4l3 4v3h-7M7.500 16a1.800 1.800 0 1 0 .100 0M17 16a1.800 1.800 0 1 0 .100 0",
+  cap: "M2 9l10-4 10 4-10 4zM6 11v5c3.500 2.500 8.500 2.500 12 0v-5",
+  leaf: "M5 19C5 10 10 5 19 5c0 9-5 14-14 14zM5 19l8-8",
+  code: "M9 7l-5 5 5 5M15 7l5 5-5 5",
 } as const;
 export type IconName = keyof typeof PATHS;
 export const Icon = ({ name, size = 18 }: { name: IconName; size?: number }) => (

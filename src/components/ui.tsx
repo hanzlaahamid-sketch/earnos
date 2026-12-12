@@ -22,6 +22,7 @@ export function OppCard({ o, href, score }: { o: OppRow; href: string; score?: b
   const kind = o.type === "freelance" ? "Job" : o.type === "government_tender" ? "Contract" : "Lead";
   const pay = o.estimated_value ? `${o.currency} ${o.estimated_value.toLocaleString("en")}` : /Pay as published: ([^·]+)/.exec(o.procurement_type ?? "")?.[1]?.trim();
   const own = o.source_id !== "ppra-active-tenders";
+  const town = o.location?.replace(/[\s.]*-\s*Pakistan$/i, "").replace(/^[a-z]/, (c) => c.toUpperCase());
   return (
     <Link href={href} className={`ticket k-${kind.toLowerCase()}${left !== null && left >= 0 && left <= 3 ? " urgent" : ""}`}>
       <span className="stub">
@@ -31,7 +32,7 @@ export function OppCard({ o, href, score }: { o: OppRow; href: string; score?: b
       </span>
       <span className="body">
         <strong>{o.title}</strong>
-        <span className="who">{o.issuer ?? "Organisation not stated"}{o.location ? ` · ${o.location}` : ""}</span>
+        <span className="who">{o.issuer ?? "Organisation not stated"}{town ? ` · ${town}` : ""}</span>
         <span className="chips">
           {o.status !== "active" && <StatusBadge s={o.status} own={own} />}
           {o.source_id === "manual" ? <span className="badge">Added by you</span> : o.source_id === "ppra-active-tenders" ? (o.verification === "detail_verified" ? <VerifBadge v={o.verification} /> : null) : <span className="badge">via {o.source_name}</span>}
