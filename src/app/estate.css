@@ -1,6 +1,6 @@
 /* The property entry stands alone: no menu, no footer, nothing but the house and the door in. */
 body:has(.estate){padding-left:0}
-body:has(.estate) :is(.side,footer.foot,.announce){display:none}
+body:has(.estate) :is(.top,footer.foot,.announce){display:none}
 body:has(.estate){overflow-x:clip;background:#06070a}
 body:has(.estate) main,body:has(.estate) main>.wrap{max-width:none;margin:0;padding:0}
 .estate{position:relative;height:340vh;--zoom:1;--cross:0;--room:1.1;--title:1}

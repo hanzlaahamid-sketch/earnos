@@ -40,7 +40,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
       <input type="checkbox" id="chat-toggle" className="chat-toggle" key={`t${current}`} />
       <label htmlFor="chat-toggle" className="chat-toggle-label">Chats</label>
       <aside className="chat-side" aria-label="Chats">
-        <Link href="/earnos" className="extra"><Icon name="back" />Back to EarnOS</Link>
         <Link href="/earnos/brain?chat=new" className="btn"><Icon name="plus" />New chat</Link>
         <Link href="/earnos/brain?chat=temp" className="extra" aria-current={current === "temp" ? "page" : undefined}><Icon name="ghost" />Temporary chat</Link>
         <h2>Your chats</h2>
