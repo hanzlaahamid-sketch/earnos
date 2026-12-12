@@ -12,7 +12,9 @@ const MENUS: { label: string; cards: Card[] }[] = [
     { href: "/earnos/find", title: "Leads", text: "Businesses with a phone number, by field and city", art: "search", tag: "Start here" },
     { href: "/earnos/opportunities?type=government_tender", title: "Contracts", text: "Government tenders with their deadlines", art: "draft" },
     { href: "/earnos/opportunities?type=freelance", title: "Jobs", text: "Remote work open to your country", art: "globe" },
-    { href: "/earnos/leads", title: "Add your own", text: "Type one in or import a list", art: "plus" } ] },
+    { href: "/earnos/leads", title: "Add your own", text: "Type one in or import a list", art: "plus" },
+    { href: "/business", title: "By business", text: "Tenders and tools for your line of work", art: "people" },
+    { href: "/earnos/radar", title: "Market radar", text: "What is in demand right now", art: "sources" } ] },
   { label: "Reach", cards: [
     { href: "/earnos/calls", title: "Calls", text: "Who to ring next, what to say, one tap result", art: "phone" },
     { href: "/earnos/contacts", title: "Contacts", text: "Messages you send yourself, and replies", art: "people" },
@@ -22,7 +24,7 @@ const MENUS: { label: string; cards: Card[] }[] = [
     { href: "/earnos/money", title: "Money", text: "What you expect and what actually arrived", art: "money" },
     { href: "/earnos/sources", title: "Sources", text: "Where results come from and when last checked", art: "sources" } ] },
 ];
-const PUBLIC = [["/opportunities", "Opportunities"], ["/construction", "Construction"], ["/saved", "Saved"], ["/tools", "Tools"], ["/library", "Posts"], ["/blog", "Blog"], ["/about", "About"]];
+const PUBLIC = [["/opportunities", "Opportunities"], ["/business", "Your business"], ["/construction", "Construction"], ["/saved", "Saved"], ["/tools", "Tools"], ["/library", "Posts"], ["/blog", "Blog"], ["/about", "About"]];
 
 export function Nav({ owner, preview, member }: { owner: boolean; preview?: boolean; member?: string | null }) {
   const [open, setOpen] = useState<string | null>(null);

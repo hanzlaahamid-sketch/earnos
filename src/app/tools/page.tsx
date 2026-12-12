@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { TOOLS } from "@/lib/trades";
 import { Planner } from "@/components/Planner";
 import { Photo } from "@/components/Photo";
 export const metadata = { title: "Tools" };
@@ -16,6 +18,8 @@ const checks = [
 export default function Page() {
   return (<><h1>Tools</h1><p className="lede">Practical, assumption-explicit helpers. Nothing here invents prices or gives professional advice.</p>
     <Photo file="blueprints.jpg" alt="Rolled drawings, a hard hat and a ruler on a drafting table" />
+    <h2>Money and stock</h2>
+    <div className="browse">{Object.entries(TOOLS).map(([id, [name, text]]) => <Link key={id} href={`/tools/${id}`}><strong>{name}</strong><span>{text}</span></Link>)}</div>
     <h2>Tender deadline planner</h2><Planner />
     <h2>Tender eligibility checklist</h2>
     <div className="card"><p className="meta">Work through this against the actual tender documents. If any answer is “don’t know”, treat eligibility as unresolved rather than assuming you qualify.</p>

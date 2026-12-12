@@ -58,3 +58,20 @@ footer.foot :is(.brand,li a,.lead p,.credits,.credits a,.small){color:#c9cacf}
 .ticket .stub b{color:var(--accent,var(--a1))}
 .browse a{border-top:2px solid var(--accent)}
 .ticket .stub em{background:var(--accent,var(--a1));color:#0a0a0b}
+
+/* small business tools */
+.tool-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));margin-bottom:14px}
+.tool-field{display:grid;gap:4px;font-size:.88rem;color:var(--muted)}.tool-field :is(input,select){width:100%;color:var(--ink)}
+.tool-table{width:100%;border-collapse:collapse;margin:12px 0}.tool-table :is(th,td){border-bottom:1px solid var(--line);padding:6px;text-align:left;vertical-align:middle}.tool-table input{width:100%;min-width:56px}
+.total{font-size:1.05rem}.kv .pair{display:contents}
+.browse a strong{font:700 1.05rem var(--head)}.browse a span{font-size:.88rem;color:var(--muted)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.print-title{display:none}
+@media (max-width:620px){.tool-table{font-size:.85rem;display:block;overflow-x:auto}}
+/* printing a quotation: the paper, not the website */
+@media print{
+  header.nav,footer.foot,.announce,.scroll-bar,.no-print,.lede{display:none!important}
+  :root{--bg:#fff;--surface:#fff;--ink:#000;--muted:#333;--line:#bbb;--field:#fff;--wash:#fff;color-scheme:light}
+  body{background:#fff!important;color:#000}.card{border:0;box-shadow:none}.print-title{display:block}
+  .sheet input,.sheet select{border:0;padding:0;color:#000;background:transparent}
+}

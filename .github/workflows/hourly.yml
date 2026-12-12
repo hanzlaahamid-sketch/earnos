@@ -1,0 +1,14 @@
+# Wakes the site about once an hour so it reads its sources and the market radar.
+# It holds no secrets: the address does nothing if it ran within the last 55 minutes.
+name: hourly update
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+permissions: {}
+jobs:
+  wake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - run: curl --silent --show-error --fail --max-time 320 https://earnos-sand.vercel.app/api/cron

@@ -16,6 +16,8 @@ import { setPublished, deletePost, approvePost } from "@/lib/library";
 import { removeUpload } from "@/lib/uploads";
 import { saveConnector, removeConnector, send, isConnector } from "@/lib/connectors";
 import { getPost } from "@/lib/library";
+import { runRadar, closeIdea } from "@/lib/radar";
+import { aiName, askAi } from "@/lib/brain/ai";
 import { refreshAllFeeds, refreshWorldBank } from "@/lib/refresh-feeds";
 import { saveContact, logCall, createMessage, editMessage, markMessageSent, logReply } from "@/lib/contacts";
 
@@ -206,4 +208,15 @@ export async function shareTo(postId: number, id: string): Promise<Result> {
     audit("post_shared", { postId, id }, "owner");
     return { ok: true, message };
   } catch (e) { return { ok: false, message: (e as Error).message }; }
+}
+
+export async function checkMarket(): Promise<Result> {
+  await requireOwner();
+  const r = await runRadar(getDb(), { ask: aiName() ? (p) => askAi(p, true) : null });
+  await save();
+  revalidatePath("/earnos/radar");
+  return { ok: r.failed === 0, message: `${r.added} new headlines, ${r.ideas} new suggestions${r.failed ? `, ${r.failed} searches did not answer` : ""}.` };
+}
+export async function ideaDone(id: number) {
+  return run("idea_closed", () => { closeIdea(getDb(), id); return { message: "Cleared." }; });
 }

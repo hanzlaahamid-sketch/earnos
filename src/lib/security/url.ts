@@ -2,7 +2,7 @@ import { lookup } from "node:dns/promises";
 import { isIP } from "node:net";
 
 /** Hosts this server is allowed to fetch. Source adapters register their host here. */
-export const ALLOWED_HOSTS = new Set(["epms.ppra.gov.pk", "remotive.com", "jobicy.com", "search.worldbank.org", "overpass-api.de", "nominatim.openstreetmap.org", "www.freelancer.com", "api.openverse.org"]);
+export const ALLOWED_HOSTS = new Set(["epms.ppra.gov.pk", "remotive.com", "jobicy.com", "search.worldbank.org", "overpass-api.de", "nominatim.openstreetmap.org", "www.freelancer.com", "api.openverse.org", "news.google.com"]);
 
 export function isPrivateIp(ip: string): boolean {
   if (ip.includes(":")) {

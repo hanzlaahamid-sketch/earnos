@@ -5,4 +5,4 @@ import { uploadDir } from "./uploads";
 
 /** Call `load` before reading the owner's data and `save` after changing it. Both do nothing on the owner's computer. */
 export const load = (maxAgeMs?: number) => pull(closeDb, maxAgeMs);
-export const save = () => push((to) => { getDb().prepare("VACUUM INTO ?").run(to); }, uploadDir());
+export const save = (onlyIfUnchanged = false) => push((to) => { getDb().prepare("VACUUM INTO ?").run(to); }, uploadDir(), onlyIfUnchanged);

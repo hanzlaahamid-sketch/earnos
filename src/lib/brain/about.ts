@@ -13,6 +13,8 @@ export const FEATURES = [
   "Connectors: send posts to Telegram, Discord, WordPress or any webhook, and share links for WhatsApp, X and LinkedIn",
   "Website control by chat: change the headline, subtitle or announcement, hide or show home sections, change the accent colour, undo, and write posts and articles",
   "Image maker: new AI pictures from a description, through AI Horde, a free volunteer-run service",
+  "A desk for each kind of business (/business) with matching tenders, steps, a message and tools: margin, quotation and invoice, khata credit book, stock, costing, commission",
+  "Market radar: demand counted from listings, news headlines checked hourly, suggestions for the owner to approve",
   "Sign in with Google: only the owner's address opens the private workspace",
   "One black, white and grey design, and your country detected from the time zone",
 ];

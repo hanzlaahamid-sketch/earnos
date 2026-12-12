@@ -86,3 +86,14 @@ export function browseCounts(country?: string) {
   const city = (l: string | null) => { const [first, rest] = String(l ?? "").split(" - "); return rest && first.trim() ? first.trim().replace(/\b\w/, (x) => x.toUpperCase()) : null; };
   return { cities: count(rows.map((r) => city(r.location)), 8), categories: count(rows.map((r) => r.c), 6) };
 }
+
+/** Open public tenders that fit a trade, by words in the title or by procurement category. */
+export function matchingTenders(country: string | undefined, words: string[], categories: string[], limit = 8) {
+  const tests = [...words.map(() => "title LIKE ?"), ...categories.map(() => "procurement_category=?")];
+  if (!tests.length) return { rows: [] as OppRow[], total: 0 };
+  const mine = country ? tendersOf(country) : PUBLIC_ONLY;
+  const where = `is_test=0 AND status='active' AND (closes_at IS NULL OR julianday(closes_at) > julianday('now')) AND ${mine} AND (${tests.join(" OR ")})`;
+  const args = [...(country ? [countryName(country)] : []), ...words.map((w) => `%${w}%`), ...categories];
+  const total = (getDb().prepare(`SELECT COUNT(*) c FROM opportunities WHERE ${where}`).get(...args) as { c: number }).c;
+  return { total, rows: getDb().prepare(`SELECT * FROM opportunities WHERE ${where} ORDER BY closes_at IS NULL, closes_at LIMIT ${limit}`).all(...args) as unknown as OppRow[] };
+}

@@ -1,7 +1,8 @@
 import { FIELDS, type FieldId } from "../sources/osm.ts";
+import { findTrade } from "../trades.ts";
 
 /** What the brain is able to do. Nothing here sends a message, publishes or deletes your records. */
-export const TOOLS = ["find_jobs", "find_leads", "find_content", "tenders", "traffic", "today", "save_leads", "draft", "remind", "money", "routine_add", "routine_list", "routine_stop", "check_ai", "remember", "recall", "forget", "write_post", "bid", "status", "set", "theme", "publish_post", "write_blog", "site", "list_posts", "unpublish_post", "delete_post", "review", "upload", "share", "connectors", "image", "help"] as const;
+export const TOOLS = ["find_jobs", "find_leads", "find_content", "tenders", "traffic", "today", "save_leads", "draft", "remind", "money", "routine_add", "routine_list", "routine_stop", "check_ai", "remember", "recall", "forget", "write_post", "bid", "status", "set", "theme", "publish_post", "write_blog", "site", "list_posts", "unpublish_post", "delete_post", "review", "upload", "share", "connectors", "image", "trade", "radar", "margin", "help"] as const;
 export type Tool = (typeof TOOLS)[number];
 export interface Intent { tool: Tool; query: string; field?: FieldId; city?: string; amount?: number; kind?: "received" | "expected" | "cost"; date?: string; id?: number }
 
@@ -32,6 +33,14 @@ export function understand(command: string, now = new Date()): Intent {
   if (/what do you (?:remember|know about me)|show (?:my )?(?:memory|memories)/.test(t)) return { tool: "recall", query: "" };
   const drop = /\bforget (?:memory |fact )?(\d+)/.exec(t);
   if (drop) return { tool: "forget", query: "", id: Number(drop[1]) };
+  // "i am a kiryana shopkeeper" sets what the owner does; long sentences are left to the AI
+  const who = /^(?:i am|i'm|im|my business is|i run|i have|i sell)(?: a| an)? ((?:[a-z-]+ ?){1,4})$/.exec(t);
+  const trade = who && findTrade(who[1]);
+  if (trade) return { tool: "trade", query: trade.slug };
+  if (/\b(?:in demand|market (?:trends?|radar)|trending|what(?:'s| is) selling)\b/.test(t)) return { tool: "radar", query: "" };
+  const sums = /\b(?:margin|markup|profit)\b/.test(t) ? t.replace(/,/g, "").match(/\d+(?:\.\d+)?/g) : null;
+  if (sums && sums.length === 2) return { tool: "margin", query: "", amount: Number(sums[0]), city: sums[1] };
+
   const post = /^(?:please )?(?:write|draft|make|create) (?:me )?(?:a |an )?post(?: about| on| for)? (.+)$/.exec(t);
   if (post) return { tool: "write_post", query: post[1].slice(0, 200) };
 

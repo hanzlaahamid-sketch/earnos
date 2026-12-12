@@ -63,11 +63,13 @@ const put = async (name: string, body: Buffer, type: string) => {
 
 const sent = new Set<string>();
 /** `snapshot` writes a consistent copy of the open database to the given path. */
-export function push(snapshot: (to: string) => void, uploads: string) {
+export function push(snapshot: (to: string) => void, uploads: string, onlyIfUnchanged = false) {
   if (!cloudOn()) return Promise.resolve();
   return once(async () => {
     if (!synced) throw new Error("Not saved online: the stored copy could not be read. Reload and try again.");
     {
+      // a background job must not overwrite what someone saved while it was working
+      if (onlyIfUnchanged && ((await remoteVersion()) ?? version) !== version) return;
       const copy = `${onlineFile()}.out`;
       fs.rmSync(copy, { force: true });
       snapshot(copy);

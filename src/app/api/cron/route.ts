@@ -5,15 +5,16 @@ import { tick } from "@/lib/scheduler";
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
 
-/** Called once a day by the host. It needs no secret because calling it again within 20 hours does nothing. */
+/** Called about hourly. It needs no secret because calling it again within 55 minutes does nothing. */
 export async function GET() {
   if (!process.env.VERCEL) return new Response("Not found", { status: 404 });
   await load(0);
   const d = getDb();
   const row = d.prepare("SELECT value FROM app_settings WHERE key='cron'").get() as { value: string } | undefined;
-  if (row && Date.now() - Number(row.value) < 20 * 3600_000) return Response.json({ ok: true, skipped: true });
+  if (row && Date.now() - Number(row.value) < 55 * 60_000) return Response.json({ ok: true, skipped: true });
   d.prepare("INSERT INTO app_settings(key,value) VALUES('cron',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").run(String(Date.now()));
   await tick();
-  await save();
+  // if the owner changed something while the sources were being read, theirs wins and this round is dropped
+  await save(true);
   return Response.json({ ok: true });
 }

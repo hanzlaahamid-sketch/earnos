@@ -5,10 +5,13 @@ import { refreshPpra } from "./refresh";
 import { refreshAllFeeds, refreshWorldBank } from "./refresh-feeds";
 import { runDueRoutines } from "./brain/run";
 import { placeFromTz } from "./geo/place";
+import { runRadar } from "./radar";
+import { aiName, askAi } from "./brain/ai";
 
 /** One round of due routines and source checks. On the owner's computer a timer calls it; online, a daily job does. */
 export async function tick() {
   try {
+    await runRadar(getDb(), { ask: aiName() ? (p) => askAi(p, true) : null });
     const s = getSettings(getDb());
     await runDueRoutines(placeFromTz(Intl.DateTimeFormat().resolvedOptions().timeZone, s.country || s.detected || undefined));
     if (!s.autoRefresh) return;
