@@ -7,7 +7,7 @@ import "./identity.css";
 import "./vivid.css";
 import "./chat.css";
 import "./mono.css";
-import "./showcase.css";
+import "./estate.css";
 import { Bricolage_Grotesque, Instrument_Sans } from "next/font/google";
 import { Nav } from "@/components/Nav";
 import { load } from "@/lib/sync";

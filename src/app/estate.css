@@ -1,0 +1,30 @@
+/* The property entry stands alone: no menu, no footer, nothing but the house and the door in. */
+body:has(.estate) :is(header.nav,footer.foot,.announce,.scroll-bar){display:none}
+body:has(.estate){overflow-x:clip;background:#06070a}
+body:has(.estate) main,body:has(.estate) main>.wrap{max-width:none;margin:0;padding:0}
+.estate{position:relative;height:340vh;--zoom:1;--cross:0;--room:1.28;--title:1}
+.estate-stage{position:sticky;top:0;height:100svh;overflow:hidden;background:#06070a}
+.estate-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;will-change:transform,opacity}
+/* grow towards the glass front */
+.estate-out{transform:scale(var(--zoom));transform-origin:51% 69%}
+.estate-in{opacity:var(--cross);transform:scale(var(--room));transform-origin:50% 55%;object-position:42% center}
+.estate-title{position:absolute;left:0;right:0;top:0;padding:max(28px,7vh) 20px 60px;text-align:center;color:#fff;opacity:var(--title);background:linear-gradient(rgb(6 9 20/.55),transparent)}
+.estate-title h1{margin:0;color:#fff;font-size:clamp(2.4rem,6.4vw,5.6rem);line-height:1.02;letter-spacing:-.03em;text-shadow:0 2px 30px rgb(0 0 0/.45)}
+.estate-title p{margin:12px 0 0;font-size:clamp(1rem,1.6vw,1.25rem);text-shadow:0 1px 12px rgb(0 0 0/.6)}
+.estate-cue{position:fixed;left:50%;bottom:28px;translate:-50% 0;padding:9px 18px;border:1px solid rgb(255 255 255/.5);border-radius:6px;background:rgb(0 0 0/.35);font-size:.9rem;white-space:nowrap;opacity:var(--title)}
+.estate-panel{position:absolute;left:max(16px,5vw);bottom:max(24px,9vh);width:min(400px,calc(100vw - 32px));padding:28px;border:1px solid rgb(255 255 255/.18);border-radius:8px;background:rgb(10 11 14/.72);backdrop-filter:blur(18px);color:#fff;opacity:0;visibility:hidden;transform:translateY(26px);transition:opacity .7s,transform .7s cubic-bezier(.16,1,.3,1),visibility .7s}
+.estate-panel[data-on=true]{opacity:1;visibility:visible;transform:none}
+.estate-panel h2{margin:0 0 6px;color:#fff;font-size:1.8rem;letter-spacing:-.02em}.estate-panel p{margin:0 0 16px;color:#d9dae0}
+.estate-panel iframe{color-scheme:light}
+.estate-panel .btn{background:#fff;color:#0a0a0b;border:1px solid #fff;text-decoration:none}
+.estate-note{position:absolute;right:14px;bottom:8px;margin:0;font-size:.7rem;color:rgb(255 255 255/.55)}
+@media (prefers-reduced-motion:reduce){.estate-panel{transition:none}}
+
+/* what a signed-in person finds below the house */
+.studio-lux{max-width:1100px;margin:0 auto;padding:64px 20px 80px}
+.studio-lux h2{font-size:clamp(2rem,4vw,3rem);margin:0 0 6px;letter-spacing:-.02em}
+.studio-lux .kicker{margin:0;color:var(--a3)}
+.studio-lux .links{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin:26px 0 34px}
+.studio-lux .links a{display:flex;flex-direction:column;gap:8px;padding:24px;border:1px solid var(--line);border-radius:8px;background:var(--surface);text-decoration:none;color:var(--ink)}
+.studio-lux .links a:hover{border-color:var(--a3);color:var(--ink)}.studio-lux .links span{font-size:.9rem;color:var(--muted)}
+.studio-lux .leave{margin-top:36px}

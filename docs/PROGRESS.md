@@ -72,3 +72,4 @@ Owner approvals needed: Supabase project, deployment, any paid service, outreach
 - 2026-12-12: removed the four map cards; the New York picture is the full home page background; pictures are no longer greyed.
 - 2026-12-12: removed the handwriting doodle; colour New York picture (seedream-4.5, 4K) as home background; accents on ticket stubs.
 - 2026-12-12: /construction and /real-estate open with a scroll-driven Three.js tour (src/components/three/scene.ts, built from code, no models), a members studio after sign-in, then the tenders.
+- 2026-12-12: the owner rejected the code-built 3D as cartoonish. /real-estate is now a standalone single screen (no menu or footer) that scrolls from a 4K exterior into a 4K interior, with sign-in inside; /realestate, /property and /estate lead there. /construction is the plain tender list again, to be designed separately.

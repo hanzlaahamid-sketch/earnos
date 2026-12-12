@@ -5,6 +5,9 @@ const nextConfig: NextConfig = {
   // Pages are DB-backed and per-request; cacheComponents (scaffold default) is intentionally off.
   poweredByHeader: false,
   outputFileTracingIncludes: { "/**": ["./showcase/hub.db"] },
+  async redirects() {
+    return ["realestate", "property", "estate"].map((word) => ({ source: `/${word}`, destination: "/real-estate", permanent: false }));
+  },
   async headers() {
     return [{ source: "/:path*", headers: [
       { key: "X-Content-Type-Options", value: "nosniff" },
