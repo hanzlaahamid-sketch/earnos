@@ -9,22 +9,15 @@
   --wash:radial-gradient(70% 45% at 12% 0%,#1d1e22 0,transparent 70%),radial-gradient(60% 45% at 100% 4%,#18191c 0,transparent 70%),#0a0a0b;
   --sky:linear-gradient(#111114,#1b1c20);--sky-ink:#f2f2f3;--head:var(--font-head),system-ui,sans-serif;--glow:0 10px 30px rgb(0 0 0/.4)}
 body{background:var(--wash);background-attachment:fixed}
-:is(button,.btn,input,select,textarea,.card,.atlas,.ticket,.stop,.browse a,.story li,.pill,.round,.tall,.hero,.ask,.said,.box,.badge,.parallax,.photo){border-radius:6px!important}
+:is(button,.btn,input,select,textarea,.card,.ticket,.pill,.round,.tall,.ask,.said,.box,.badge,.photo){border-radius:4px!important}
 .card,.ticket,.tall{border-color:var(--line)}
 
 /* accents: icons, dates and small labels only */
-.deck>:nth-child(4n+1),.cards>:nth-child(4n+1),.browse a:nth-child(4n+1),.story li:nth-child(1),.signin li:nth-child(1){--accent:var(--a1)}
-.deck>:nth-child(4n+2),.cards>:nth-child(4n+2),.browse a:nth-child(4n+2),.story li:nth-child(2),.signin li:nth-child(2){--accent:var(--a2)}
-.deck>:nth-child(4n+3),.cards>:nth-child(4n+3),.browse a:nth-child(4n+3),.story li:nth-child(3),.signin li:nth-child(3){--accent:var(--a3)}
-.deck>:nth-child(4n),.cards>:nth-child(4n),.browse a:nth-child(4n),.story li:nth-child(4){--accent:var(--a4)}
 .deck .icon,.signin li .icon,.art .icon{color:var(--accent,var(--a1))}
-.browse a{background:var(--surface);border-color:var(--line)}.browse a:hover{border-color:var(--accent)}.browse b{color:var(--accent)}
-.story::before{background:linear-gradient(var(--a1),var(--a2),var(--a3),var(--a4))}.story li::before{border-color:var(--accent)}
 .ticket .days b,.ticket .stub b{color:var(--a3)}
 .ticker b,.section-head .meta{color:var(--a1)}
 .chat-side .icon{color:var(--a1)!important}.chat-side .btn .icon{color:inherit!important}
 .signin-badge{background:var(--tint);color:var(--a1);border:1px solid var(--line)}
-.scroll-bar{height:2px;background:linear-gradient(90deg,var(--a1),var(--a2),var(--a3),var(--a4))}
 
 /* the street fills the whole home page and stays put while the page scrolls */
 body:has(.atlas)::before{content:"";position:fixed;inset:0;z-index:-1;
@@ -33,9 +26,7 @@ body:has(.atlas)::before{content:"";position:fixed;inset:0;z-index:-1;
 .atlas{min-height:min(68vh,620px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 12px;margin-bottom:16px;color:#fff}
 .atlas h1{margin:0;color:#fff;font-size:clamp(2.2rem,6vw,4.4rem);line-height:1.05;letter-spacing:-.02em;text-shadow:0 2px 24px rgb(0 0 0/.75)}
 .atlas-sub{margin:14px auto 24px;max-width:56ch;color:#f0f0f2;text-shadow:0 1px 12px rgb(0 0 0/.8)}
-.atlas .ask{width:min(640px,100%);border:1px solid rgb(255 255 255/.22);background:rgb(12 12 14/.78);backdrop-filter:blur(8px)}
-/* panels let the picture show through */
-body:has(.atlas) :is(.ticket,.card,.browse a,.story li,.ticker){background-color:rgb(12 12 14/.72);backdrop-filter:blur(8px)}
+.atlas .ask{width:min(640px,100%);border:1px solid var(--line);background:var(--surface);box-shadow:none}
 
 /* the card picture in the menu: a plain framed icon */
 .art{display:grid;place-items:center;width:64px;height:64px;border:1px solid rgb(255 255 255/.22);border-radius:6px;background:rgb(255 255 255/.06)}
@@ -51,20 +42,12 @@ footer.foot :is(.brand,li a,.lead p,.credits,.credits a,.small){color:#c9cacf}
 .notice{border-color:var(--line)}
 .bubble.out{background:var(--tint)}
 
-/* colour where it helps: each ticket stub and city tile carries one of the soft accents */
-.tickets>:nth-child(4n+1),.rail>:nth-child(4n+1){--accent:var(--a1)}.tickets>:nth-child(4n+2),.rail>:nth-child(4n+2){--accent:var(--a2)}
-.tickets>:nth-child(4n+3),.rail>:nth-child(4n+3){--accent:var(--a3)}.tickets>:nth-child(4n),.rail>:nth-child(4n){--accent:var(--a4)}
-.ticket .stub{background:color-mix(in srgb,var(--accent,var(--a1)) 30%,#141416)}
-.ticket .stub b{color:var(--accent,var(--a1))}
-.browse a{border-top:2px solid var(--accent)}
-.ticket .stub em{background:var(--accent,var(--a1));color:#0a0a0b}
 
 /* small business tools */
 .tool-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));margin-bottom:14px}
 .tool-field{display:grid;gap:4px;font-size:.88rem;color:var(--muted)}.tool-field :is(input,select){width:100%;color:var(--ink)}
 .tool-table{width:100%;border-collapse:collapse;margin:12px 0}.tool-table :is(th,td){border-bottom:1px solid var(--line);padding:6px;text-align:left;vertical-align:middle}.tool-table input{width:100%;min-width:56px}
 .total{font-size:1.05rem}.kv .pair{display:contents}
-.browse a strong{font:700 1.05rem var(--head)}.browse a span{font-size:.88rem;color:var(--muted)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .print-title{display:none}
 @media (max-width:620px){.tool-table{font-size:.85rem;display:block;overflow-x:auto}}

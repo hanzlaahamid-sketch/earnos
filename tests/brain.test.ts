@@ -255,7 +255,7 @@ describe("google sign-in", () => {
 });
 describe("website orders", () => {
   it("reads section, colour and undo orders without an AI", () => {
-    expect(understand("hide the ticker section")).toMatchObject({ tool: "site", query: "hide", city: "ticker" });
+    expect(understand("hide the cities section")).toMatchObject({ tool: "site", query: "hide", city: "cities" });
     expect(understand("change accent colour to green")).toMatchObject({ tool: "site", query: "accent", city: "green" });
     expect(understand("undo website change")).toMatchObject({ tool: "site", query: "undo" });
     expect(understand("hide post 3").tool).toBe("unpublish_post");

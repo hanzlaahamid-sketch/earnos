@@ -16,10 +16,10 @@ const checks = [
   "Evaluation basis (lowest evaluated bid, QCBS, etc.) and any disqualification clauses.",
 ];
 export default function Page() {
-  return (<><h1>Tools</h1><p className="lede">Practical, assumption-explicit helpers. Nothing here invents prices or gives professional advice.</p>
+  return (<><h1>Tools</h1><p className="lede">Sums and checklists for running a small business. You give the numbers; nothing is filled in for you.</p>
     <Photo file="blueprints.jpg" alt="Rolled drawings, a hard hat and a ruler on a drafting table" />
     <h2>Money and stock</h2>
-    <div className="browse">{Object.entries(TOOLS).map(([id, [name, text]]) => <Link key={id} href={`/tools/${id}`}><strong>{name}</strong><span>{text}</span></Link>)}</div>
+    <ul className="rows">{Object.entries(TOOLS).map(([id, [name, text]]) => <li key={id}><Link href={`/tools/${id}`}><strong>{name}</strong><span>{text}</span></Link></li>)}</ul>
     <h2>Tender deadline planner</h2><Planner />
     <h2>Tender eligibility checklist</h2>
     <div className="card"><p className="meta">Work through this against the actual tender documents. If any answer is “don’t know”, treat eligibility as unresolved rather than assuming you qualify.</p>

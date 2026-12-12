@@ -12,14 +12,15 @@ import "./vivid.css";
 import "./chat.css";
 import "./mono.css";
 import "./estate.css";
-import { Bricolage_Grotesque, Instrument_Sans } from "next/font/google";
+import "./craft.css";
+import { Archivo, Public_Sans } from "next/font/google";
 import { Nav } from "@/components/Nav";
 import { load } from "@/lib/sync";
 import { Footer } from "@/components/Footer";
 import { isOwner, authConfigured, signedInEmail } from "@/lib/auth";
 
-const head = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-head" });
-const body = Instrument_Sans({ subsets: ["latin"], variable: "--font-body" });
+const head = Archivo({ subsets: ["latin"], variable: "--font-head", axes: ["wdth"] });
+const body = Public_Sans({ subsets: ["latin"], variable: "--font-body" });
 
 export const viewport: Viewport = { themeColor: "#0a0a0b", colorScheme: "dark" };
 
@@ -50,7 +51,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <Shortcuts />
         {/* reading comfort chosen on /your-data, applied before the page is drawn */}
         <script dangerouslySetInnerHTML={{ __html: "try{var d=document.documentElement.dataset;d.size=localStorage.getItem('pref:size')||'normal';d.still=localStorage.getItem('pref:still')||'0'}catch(e){}" }} />
-        <div className="scroll-bar" aria-hidden="true" />
         <Nav owner={owner} member={member} preview={!!process.env.VERCEL && !authConfigured()} />
         {announcement && <p className="announce">{announcement}</p>}
         <main id="main"><div className="wrap">{children}</div></main>

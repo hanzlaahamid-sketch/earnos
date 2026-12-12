@@ -3,7 +3,7 @@ import { listOpportunities, stats } from "@/lib/queries";
 import { OppCard, fmtUtcAgo } from "@/components/ui";
 import { Photo } from "@/components/Photo";
 import { Atlas } from "@/components/Atlas";
-import { Ticker, ClosingSoon, Browse, Story } from "@/components/Explore";
+import { ClosingSoon, Browse, Story } from "@/components/Explore";
 import { getPlace } from "@/lib/place";
 import { getDb } from "@/lib/db";
 import { getSite } from "@/lib/settings";
@@ -19,8 +19,7 @@ export default async function Home() {
     <>
       {/* tells search engines what the site is and how to search it */}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@type": "WebSite", name: "EarnOS", url: "https://earnos-sand.vercel.app/", potentialAction: { "@type": "SearchAction", target: "https://earnos-sand.vercel.app/opportunities?q={search_term_string}", "query-input": "required name=search_term_string" } }) }} />
-      {!hidden.has("ticker") && <Ticker country={country} />}
-      <Atlas title={site.title || (place ? `Find work in ${place.name}` : "Find your next piece of work")} sub={site.subtitle || "A map of the ways to earn, with the original notice one click away."} />
+      <Atlas title={site.title || (place ? `Work open in ${place.name} today` : "Work that is open today")} sub={site.subtitle || `${s.active} government tenders${country === "PK" ? " from PPRA and the World Bank" : ""}. Every one links to its official notice.`} />
 
       {!hidden.has("closing soon") && <ClosingSoon country={country} />}
       {!hidden.has("cities") && <Browse country={country} />}

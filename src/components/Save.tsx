@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { csv } from "@/lib/calc";
+import { Icon } from "./Icon";
 
 export interface SavedTender { id: number; title: string; closes: string | null; stage?: string }
 const KEY = "saved-tenders";
@@ -15,7 +16,7 @@ export function SaveButton({ tender }: { tender: SavedTender }) {
   // eslint-disable-next-line react-hooks/set-state-in-effect -- what is saved only exists in the browser
   useEffect(() => setOn(read().some((t) => t.id === tender.id)), [tender.id]);
   const toggle = () => { const rest = read().filter((t) => t.id !== tender.id); write(on ? rest : [tender, ...rest].slice(0, 100)); setOn(!on); };
-  return <button type="button" className="save" aria-pressed={on} onClick={toggle}>{on ? "★ Saved" : "☆ Save"}</button>;
+  return <button type="button" className="save" aria-pressed={on} onClick={toggle}><Icon name={on ? "check" : "bookmark"} />{on ? "Saved" : "Save"}</button>;
 }
 
 export function SavedList() {
@@ -23,7 +24,7 @@ export function SavedList() {
   // eslint-disable-next-line react-hooks/set-state-in-effect -- what is saved only exists in the browser
   useEffect(() => setList(read().sort((a, b) => String(a.closes).localeCompare(String(b.closes)))), []);
   if (!list) return <p className="meta">Loading…</p>;
-  if (!list.length) return <div className="card empty">Nothing saved yet. Open a tender and press ☆ Save. <Link href="/opportunities">Browse tenders</Link></div>;
+  if (!list.length) return <div className="card empty">Nothing saved yet. Open a tender and press Save. <Link href="/opportunities">Browse tenders</Link></div>;
   const keep = (next: SavedTender[]) => { write(next); setList(next); };
   const download = () => {
     const a = document.createElement("a");

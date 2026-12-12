@@ -1,0 +1,51 @@
+/* What makes it read as made by hand: a signage heading face, ruled lists, colour that means something. Loaded last. */
+h1,h2,h3,.brand{font-family:var(--font-head),system-ui,sans-serif;font-stretch:88%;letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:clamp(1.9rem,3.4vw,2.6rem);font-weight:750}
+h2{font-size:1.3rem;font-weight:700;margin-top:44px;padding-top:14px;border-top:1px solid var(--line)}
+.section-head{margin-top:44px;border-top:1px solid var(--line);padding-top:14px}.section-head h2{margin:0;padding:0;border:0}
+p,li{text-wrap:pretty}
+b,td,.days,.stub b{font-variant-numeric:tabular-nums}
+
+/* the parts the browser would otherwise draw its own way */
+::selection{background:var(--a3);color:#0a0a0b}
+input,textarea{caret-color:var(--a3)}
+a{text-underline-offset:3px;text-decoration-thickness:1px}
+*{scrollbar-color:#3a3b41 transparent}
+:focus-visible{outline:2px solid var(--a3);outline-offset:2px}
+
+/* the top of the home page reads from the left, like a notice board */
+.atlas{align-items:flex-start;text-align:left;justify-content:flex-end;min-height:min(58vh,520px);padding:0 0 36px}
+.atlas h1{font-size:clamp(2.4rem,5.4vw,4.4rem);max-width:15ch;line-height:1.02}
+.atlas-sub{margin:12px 0 22px;max-width:46ch;font-size:1.1rem}
+.atlas .ask{margin:0;width:min(620px,100%)}
+
+/* tickets: neutral until a date is close */
+.ticket{background:var(--surface)}
+.ticket .stub{background:#232427;border-right-color:var(--surface)}.ticket .stub b{color:var(--ink)}.ticket .stub em{background:none;color:var(--muted);padding:0;font-weight:600}
+.ticket.urgent .stub{background:#3a2f1c}.ticket.urgent .stub b{color:var(--a3)}
+.match{margin:6px 2px 0;font-size:.82rem}
+
+/* an index, as in the back of a directory */
+.index{list-style:none;margin:8px 0 0;padding:0;columns:3 220px;column-gap:40px}
+.index li{break-inside:avoid;border-bottom:1px solid var(--line)}
+.index a{display:flex;justify-content:space-between;gap:12px;padding:9px 0;color:var(--ink);text-decoration:none}
+.index a:hover span{text-decoration:underline}.index b{color:var(--muted);font-weight:600}
+
+/* lines of work and tools as ruled rows */
+.rows{list-style:none;margin:8px 0 0;padding:0;columns:2 340px;column-gap:48px}
+.rows li{break-inside:avoid;border-bottom:1px solid var(--line)}
+.rows a{display:block;padding:13px 0;text-decoration:none;color:var(--ink)}
+.rows strong{display:block;font:700 1.08rem var(--font-head),system-ui,sans-serif;font-stretch:88%}
+.rows span{display:block;color:var(--muted);font-size:.9rem}.rows a:hover strong{text-decoration:underline}
+
+/* numbered because the order matters; no boxes around one sentence */
+.steps{margin:8px 0 0;padding-left:1.4em;max-width:68ch}.steps li{padding:5px 0 5px 6px}.steps li::marker{color:var(--a3);font-weight:700}
+.steps h3{display:inline;font-size:1rem;margin-right:8px}.steps p{display:inline;margin:0;color:var(--muted)}
+
+/* a solid strip over the photo, so text never sits on detail */
+body:has(.atlas) main>.wrap>:is(.section-head,.rail,.index,.steps){background:var(--bg);margin-left:calc(-1 * 20px);margin-right:calc(-1 * 20px);padding-left:20px;padding-right:20px}
+body:has(.atlas) main>.wrap>.section-head{margin-top:0;border-top:0;padding-top:32px}
+body:has(.atlas) main>.wrap>:is(.rail,.index,.steps){margin-top:0;padding-bottom:18px}
+body:has(.atlas) main>.wrap>.steps{padding-left:calc(20px + 1.4em)}
+.btn.save,button.save{display:inline-flex;align-items:center;gap:6px}
+@media (max-width:600px){.atlas{min-height:52vh}}

@@ -70,7 +70,7 @@ function Quote() {
         <td><input aria-label="Quantity" inputMode="decimal" value={l.qty} onChange={(e) => edit(l.id, { qty: e.target.value })} /></td>
         <td><input aria-label="Price" inputMode="decimal" value={l.price} onChange={(e) => edit(l.id, { price: e.target.value })} /></td>
         <td>{money(num(l.qty) * num(l.price))}</td>
-        <td className="no-print"><button type="button" className="ghost" onClick={() => set({ ...f, lines: f.lines.filter((x) => x.id !== l.id) })}>✕</button></td></tr>)}</tbody></table>
+        <td className="no-print"><button type="button" className="ghost" onClick={() => set({ ...f, lines: f.lines.filter((x) => x.id !== l.id) })}>Remove</button></td></tr>)}</tbody></table>
     <p className="total">Subtotal {money(sub)}{discount ? ` · Discount ${money(discount)}` : ""}{tax ? ` · Tax ${money(tax)}` : ""} · <strong>Total {money(sub - discount + tax)}</strong></p>
     <Field label="Note" type="text" value={f.note} onChange={(note) => set({ ...f, note })} />
     <p className="row no-print">
@@ -101,7 +101,7 @@ function Khata() {
     {balances.length === 0 ? <p className="empty">Nobody owes anything yet.</p> : <dl className="kv">{balances.map(([name, v]) => <div key={name} className="pair"><dt>{name}</dt><dd>{v > 0 ? `owes you ${money(v)}` : `you owe ${money(-v)}`}</dd></div>)}</dl>}
     {entries.length > 0 && (<>
       <h2>Entries</h2>
-      <table className="tool-table"><tbody>{entries.map((e) => <tr key={e.id}><td>{e.on}</td><td>{e.name}</td><td>{e.gave ? "gave" : "received"} {money(e.amount)}</td><td>{e.note}</td><td><button type="button" className="ghost" aria-label={`Remove entry for ${e.name}`} onClick={() => set(entries.filter((x) => x.id !== e.id))}>✕</button></td></tr>)}</tbody></table>
+      <table className="tool-table"><tbody>{entries.map((e) => <tr key={e.id}><td>{e.on}</td><td>{e.name}</td><td>{e.gave ? "gave" : "received"} {money(e.amount)}</td><td>{e.note}</td><td><button type="button" className="ghost" aria-label={`Remove entry for ${e.name}`} onClick={() => set(entries.filter((x) => x.id !== e.id))}>Remove</button></td></tr>)}</tbody></table>
       <button type="button" className="ghost" onClick={() => download("khata.csv", [["Date", "Person", "Type", "Amount", "Note"], ...entries.map((e) => [e.on, e.name, e.gave ? "gave" : "received", e.amount, e.note])])}>Download as spreadsheet</button>
     </>)}
   </div>);
@@ -131,7 +131,7 @@ function Stock() {
     {items.length > 0 && (<>
       <table className="tool-table"><thead><tr><th>Item</th><th>Stock</th><th>Sell</th><th><span className="sr">Change</span></th></tr></thead>
         <tbody>{items.map((i) => <tr key={i.id}><td>{i.name}</td><td>{i.qty}</td><td>{money(i.sell)}</td>
-          <td className="row"><button type="button" className="ghost" onClick={() => move(i.id, -1)}>Sold 1</button><button type="button" className="ghost" onClick={() => move(i.id, 1)}>Add 1</button><button type="button" className="ghost" aria-label={`Remove ${i.name}`} onClick={() => set(items.filter((x) => x.id !== i.id))}>✕</button></td></tr>)}</tbody></table>
+          <td className="row"><button type="button" className="ghost" onClick={() => move(i.id, -1)}>Sold 1</button><button type="button" className="ghost" onClick={() => move(i.id, 1)}>Add 1</button><button type="button" className="ghost" aria-label={`Remove ${i.name}`} onClick={() => set(items.filter((x) => x.id !== i.id))}>Remove</button></td></tr>)}</tbody></table>
       <p className="total">Stock cost {money(items.reduce((s, i) => s + i.qty * i.buy, 0))} · <strong>Worth {money(items.reduce((s, i) => s + i.qty * i.sell, 0))} at your prices</strong></p>
       <button type="button" className="ghost" onClick={() => download("stock.csv", [["Item", "Stock", "Warn at", "Buy", "Sell"], ...items.map((i) => [i.name, i.qty, i.low, i.buy, i.sell])])}>Download as spreadsheet</button>
     </>)}
@@ -151,7 +151,7 @@ function Costing() {
         <td><input aria-label="Pack price" inputMode="decimal" value={p.pack} onChange={(e) => edit(p.id, { pack: e.target.value })} /></td>
         <td><input aria-label="Pack size" inputMode="decimal" value={p.size} onChange={(e) => edit(p.id, { size: e.target.value })} /></td>
         <td><input aria-label="Amount used" inputMode="decimal" value={p.used} onChange={(e) => edit(p.id, { used: e.target.value })} /></td>
-        <td><button type="button" className="ghost" onClick={() => set({ ...f, parts: f.parts.filter((x) => x.id !== p.id) })}>✕</button></td></tr>)}</tbody></table>
+        <td><button type="button" className="ghost" onClick={() => set({ ...f, parts: f.parts.filter((x) => x.id !== p.id) })}>Remove</button></td></tr>)}</tbody></table>
     <p className="row"><button type="button" onClick={() => set({ ...f, parts: [...f.parts, { id: Date.now(), name: "", pack: "", size: "", used: "" }] })}>Add line</button></p>
     <div className="tool-grid">
       <Field label="Labour and other cost per item" value={f.extra} onChange={(extra) => set({ ...f, extra })} />
@@ -190,7 +190,7 @@ function Documents() {
         <td><input type="checkbox" aria-label={`${d.name} is ready`} checked={d.have} onChange={(e) => edit(i, { have: e.target.checked })} style={{ width: 20 }} /></td>
         <td>{d.name}</td>
         <td><input type="date" aria-label={`${d.name} expiry date`} value={d.expires} onChange={(e) => edit(i, { expires: e.target.value })} /></td>
-        <td><button type="button" className="ghost" aria-label={`Remove ${d.name}`} onClick={() => set(docs.filter((_, n) => n !== i))}>✕</button></td></tr>)}</tbody></table>
+        <td><button type="button" className="ghost" aria-label={`Remove ${d.name}`} onClick={() => set(docs.filter((_, n) => n !== i))}>Remove</button></td></tr>)}</tbody></table>
     <p className="row"><input aria-label="Another document" value={name} onChange={(e) => setName(e.target.value)} placeholder="Another document" />
       <button type="button" onClick={() => { if (name.trim() && !docs.some((d) => d.name === name.trim())) { set([...docs, { name: name.trim(), have: false, expires: "" }]); setName(""); } }}>Add</button></p>
   </div>);
