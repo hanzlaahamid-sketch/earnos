@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Offline } from "@/components/Offline";
+import { after } from "next/server";
+import { overdue, wake } from "@/lib/wake";
 import { Shortcuts } from "@/components/Shortcuts";
 import "./globals.css";
 import { getDb } from "@/lib/db";
@@ -32,6 +34,8 @@ export const metadata: Metadata = {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   await load(30_000);
+  // only on the live site, and only to its own fixed address
+  if (process.env.VERCEL && overdue(getDb())) after(() => wake("https://earnos-sand.vercel.app"));
   const owner = await isOwner();
   const site = getSite(getDb()), accent = site.accent;
   // the launch notice named a data date; sources are now read hourly, so it would mislead

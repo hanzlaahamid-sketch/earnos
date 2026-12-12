@@ -36,6 +36,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
   const suggestions = [...new Set([...past, ...STARTERS])];
   return (
     <div className="chat-shell">
+      <h1 className="sr">Brain</h1>
       <input type="checkbox" id="chat-toggle" className="chat-toggle" key={`t${current}`} />
       <label htmlFor="chat-toggle" className="chat-toggle-label">Chats</label>
       <aside className="chat-side" aria-label="Chats">

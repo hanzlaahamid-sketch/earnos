@@ -82,3 +82,5 @@ Owner approvals needed: Supabase project, deployment, any paid service, outreach
 - 2026-12-13: daily weekday backups in Supabase Storage (backups/hub-0..6.db) and owner download at /earnos/backup.
 - 2026-12-13: voice agent in Brain (browser speech), voice search, one-tap call/text/WhatsApp/email/directions, /your-data (backup, restore, delete, text size, install), shortcuts, recently viewed, share, read aloud, same-day deadline warning. A PWA cannot act on the phone by itself.
 - 2026-12-13: Brain plans toward a monthly goal, practises negotiation, does what-if and job pricing, briefs in the morning, edits memories.
+- 2026-12-13: fixed dialling of stored numbers (missing +); audited every private page on a scratch copy.
+- 2026-12-13: a visit also starts the hourly round when it is over 75 minutes old, in case GitHub's schedule is late.

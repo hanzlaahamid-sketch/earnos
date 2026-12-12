@@ -6,7 +6,7 @@ import type { DatabaseSync } from "node:sqlite";
 import * as cheerio from "cheerio";
 import { politeFetchText } from "./security/fetcher.ts";
 
-const STOP = new Set("the of and for to in at on a an with by from is are be or as into its via per no nos under tender tenders supply supplies purchase procurement services service works work hiring notice invitation bids bid various different required requirement office department government pakistan limited company project phase lot item items annual year 2025 2026 2027 new one two three senior junior remote islamabad karachi lahore rawalpindi hyderabad peshawar quetta multan faisalabad station system office various".split(" "));
+const STOP = new Set("the of and for to in at on a an with by from is are be or as into its via per no nos under tender tenders supply supplies purchase procurement services service works work hiring notice invitation bids bid various different required requirement office department government pakistan limited company project phase lot item items annual year 2025 2026 2027 new one two three senior junior remote islamabad karachi lahore rawalpindi hyderabad peshawar quetta multan faisalabad station system office various misc open sector colony".split(" "));
 
 export function topWords(titles: string[], max = 15) {
   const count = new Map<string, number>();

@@ -372,7 +372,7 @@ async function act(d: DatabaseSync, i: Intent, place: Place | null, found: Reply
     return { text: `${r.total} open ${r.total === 1 ? "tender" : "tenders"}${i.query ? ` matching “${i.query}”` : ""}.`, records: r.rows.slice(0, 6).map((o) => o.id), links: [{ label: "All contracts", href: `/earnos/opportunities?type=government_tender` }] };
   }
   if (i.tool === "traffic") return trafficPlan(d, i.query, place);
-  return { text: "Tell me what to get done. For example:", lines: ["what should I do today", "find dentists in Lahore and add them to my call list and write messages", "remind me to call Ali tomorrow", "I received 5000 from Ali", "every morning find logo design jobs", "write bids for those jobs", "write a post about my services", "check everything", "find logo design jobs from Freelancer", "find dentists in Lahore", "find free pictures of construction", "show road tenders", "make ways to bring traffic to my site"] };
+  return { text: "Tell me what to get done. For example:", lines: ["good morning", "make me a plan", "what should i bid on", "who should i call", "call <name>", "practise negotiation about my price", "price a job: materials 5000, labour 3000, margin 20%", "find dentists in Lahore and add them to my call list and write messages", "remind me to call Ali tomorrow", "I received 5000 from Ali", "every morning find logo design jobs", "write bids for those jobs", "write a post about my services", "check everything", "find logo design jobs from Freelancer", "find dentists in Lahore", "find free pictures of construction", "show road tenders", "make ways to bring traffic to my site"] };
 }
 
 /** One command in; one reply per step. Every command and reply is kept. */

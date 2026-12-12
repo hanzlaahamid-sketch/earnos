@@ -83,3 +83,19 @@ describe("hostile text", () => {
     expect(getDb().prepare("SELECT COUNT(*) c FROM opportunities").get()).toBeTruthy();
   });
 });
+
+describe("overdue round", () => {
+  it("is started at most once in ten minutes, and only when the last one is old", async () => {
+    const { overdue, wake } = await import("@/lib/wake");
+    const { DatabaseSync } = await import("node:sqlite"), { migrate } = await import("@/lib/schema");
+    const d = new DatabaseSync(":memory:"); migrate(d);
+    const now = Date.parse("2026-12-13T10:00:00Z");
+    expect(overdue(d, now)).toBe(true);
+    const called: string[] = [];
+    await wake("https://site.test", now, (async (u: string) => { called.push(u); return new Response("{}"); }) as unknown as typeof fetch);
+    expect(called).toEqual(["https://site.test/api/cron"]);
+    expect(overdue(d, now + 60_000)).toBe(false);
+    d.prepare("INSERT INTO app_settings(key,value) VALUES('cron',?)").run(String(now + 3600_000));
+    expect(overdue(d, now + 3700_000)).toBe(false);
+  });
+});

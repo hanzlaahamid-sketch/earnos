@@ -22,3 +22,21 @@ describe("phone orders", () => {
     expect(understand("remind me to call Ali tomorrow").tool).toBe("remind");
   });
 });
+
+import { DatabaseSync } from "node:sqlite";
+import { migrate } from "@/lib/schema";
+import { saveContact } from "@/lib/contacts";
+import { dialable } from "@/lib/phone";
+
+describe("saved numbers", () => {
+  it("dial correctly after the app has stored them", () => {
+    const d = new DatabaseSync(":memory:"); migrate(d);
+    saveContact(d, { name: "Ali", kind: "client", phone: "0300 1234567", dial: "92", status: "new", permission: "unknown" });
+    const stored = (d.prepare("SELECT phone FROM contacts").get() as { phone: string }).phone;
+    expect(stored).toBe("923001234567");
+    expect(phoneAction("call", { name: "Ali", phone: stored })?.href).toBe("tel:+923001234567");
+    expect(phoneAction("sms", { name: "Ali", phone: stored })?.href).toBe("sms:+923001234567");
+    expect(phoneAction("whatsapp", { name: "Ali", phone: stored })?.href).toBe("https://wa.me/923001234567");
+    expect([dialable("03001234567"), dialable("+4412345678"), dialable("1234567")]).toEqual(["03001234567", "+4412345678", "1234567"]);
+  });
+});

@@ -1,4 +1,5 @@
 import type { DatabaseSync } from "node:sqlite";
+import { dialable } from "./phone.ts";
 
 /** Contacts and a message log. This app never sends: it opens the owner's email or WhatsApp, and the owner records what they sent. */
 export const CONTACT_KINDS = { contractor: "Contractor", client: "Client", employer: "Employer", recruiter: "Recruiter", supplier: "Supplier", partner: "Partner" } as const;
@@ -103,7 +104,7 @@ export function openLink(c: Pick<Contact, "email" | "phone" | "permission">, m: 
   if (c.permission === "do_not_contact" || unfilled(m)) return null;
   if (m.channel === "email" && c.email) return `mailto:${encodeURIComponent(c.email).replace("%40", "@")}?subject=${encodeURIComponent(m.subject)}&body=${encodeURIComponent(m.body)}`;
   if (m.channel === "whatsapp" && c.phone) return `https://wa.me/${c.phone}?text=${encodeURIComponent(m.body)}`;
-  if (m.channel === "sms" && c.phone) return `sms:+${c.phone}?body=${encodeURIComponent(m.body)}`;
+  if (m.channel === "sms" && c.phone) return `sms:${dialable(c.phone)}?body=${encodeURIComponent(m.body)}`;
   return null;
 }
 

@@ -1,3 +1,4 @@
+import { dialable } from "@/lib/phone";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireOwner } from "@/lib/auth";
@@ -20,7 +21,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   if (!c) notFound();
   const messages = listMessages(db, id); const blocked = c.permission === "do_not_contact";
   return (<><p className="meta"><Link href="/earnos/contacts">← Contacts</Link></p><h1>{c.name}</h1>
-    <div className="row">{c.phone && <span className="badge"><Icon name="phone" size={14} /> +{c.phone}</span>}{c.email && <span className="badge"><Icon name="mail" size={14} /> {c.email}</span>}
+    <div className="row">{c.phone && <span className="badge"><Icon name="phone" size={14} /> {dialable(c.phone)}</span>}{c.email && <span className="badge"><Icon name="mail" size={14} /> {c.email}</span>}
       {c.opportunity_id && <Link href={`/earnos/opportunities/${c.opportunity_id}`}>Linked record #{c.opportunity_id}</Link>}{c.source_url && <a href={c.source_url} target="_blank" rel="noopener noreferrer">Source ↗</a>}</div>
     {blocked && <div className="notice"><strong>Do not contact.</strong> Drafting and sending are switched off for this person.</div>}
     {c.permission === "unknown" && <div className="notice">You have not recorded permission to contact this person. A publicly listed business contact or a yes from them is a good basis; record it below.</div>}
