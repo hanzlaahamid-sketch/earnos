@@ -21,6 +21,7 @@ export default async function Home() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@type": "WebSite", name: "EarnOS", url: "https://earnos-sand.vercel.app/", potentialAction: { "@type": "SearchAction", target: "https://earnos-sand.vercel.app/opportunities?q={search_term_string}", "query-input": "required name=search_term_string" } }) }} />
       <Atlas title={site.title || (place ? `Work open in ${place.name} today` : "Work that is open today")} sub={site.subtitle || `${s.active} government tenders${country === "PK" ? " from PPRA and the World Bank" : ""}. Every one links to its official notice.`} />
 
+      <div className="below">
       {!hidden.has("closing soon") && <ClosingSoon country={country} />}
       {!hidden.has("cities") && <Browse country={country} />}
       {!hidden.has("how it works") && <Story />}
@@ -42,6 +43,7 @@ export default async function Home() {
       <h2>Latest construction tenders</h2>
       {latest.length === 0 ? <div className="card empty">Nothing to show yet.</div> : <div className="tickets">{latest.map((o) => <OppCard key={o.id} o={o} href={`/opportunities/${o.id}`} />)}</div>}
       <p><Link href="/opportunities">See all opportunities →</Link></p>
+      </div>
     </>
   );
 }
