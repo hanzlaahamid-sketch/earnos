@@ -1,0 +1,25 @@
+export const metadata = { title: "Privacy", description: "What EarnOS keeps, where it goes, and how to remove it." };
+
+export default function Page() {
+  return (<>
+    <h1>Privacy</h1>
+    <p className="lede">What this site keeps, where it goes and how to remove it. Last updated 13 December 2026.</p>
+    <h2>Browsing without an account</h2>
+    <p>No account is needed. One cookie holds your time zone so results fit your country. There are no advertising or tracking cookies and no analytics scripts.</p>
+    <h2>What stays in your browser</h2>
+    <p>Saved tenders, the khata credit book, stock list, quotations and calculator entries are stored in your own browser. They are not sent to this site. Clearing your browser data removes them, so download a copy of anything you need.</p>
+    <h2>Signing in</h2>
+    <p>Signing in uses Google. Google tells this site your email address, which is kept in a sign-in cookie for up to eight hours. Only the owner&apos;s address opens the private workspace.</p>
+    <h2>The owner&apos;s workspace</h2>
+    <p>Contacts, leads, messages, money records and chats the owner adds are stored in private storage (Supabase) used by this site, and hosting is by Vercel.</p>
+    <h2>Outside services</h2>
+    <ul>
+      <li>The owner&apos;s Brain requests, and photos they ask about, are sent to Google Gemini.</li>
+      <li>Picture descriptions are sent to Cloudflare or AI Horde.</li>
+      <li>Business searches are sent to OpenStreetMap services.</li>
+      <li>Market headlines are read from Google News.</li>
+    </ul>
+    <h2>Removing your information</h2>
+    <p>Browser records: use the remove buttons or clear the site&apos;s data. If your business appears in the owner&apos;s contact list and you want it removed, or you no longer want to be contacted, say so to the person who contacted you: the list has a do-not-contact mark that the site respects.</p>
+  </>);
+}

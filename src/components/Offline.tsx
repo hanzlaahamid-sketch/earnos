@@ -1,0 +1,9 @@
+"use client";
+import { useEffect } from "react";
+
+export function Offline() {
+  useEffect(() => {
+    if ("serviceWorker" in navigator && window.location.protocol === "https:") void navigator.serviceWorker.register("/sw.js").catch(() => {});
+  }, []);
+  return null;
+}

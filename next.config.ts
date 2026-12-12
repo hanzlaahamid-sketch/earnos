@@ -1,5 +1,19 @@
 import type { NextConfig } from "next";
 
+// Only this site, Google's sign-in, the picture service and the video players may run or be embedded.
+// Next.js writes small inline scripts, so 'unsafe-inline' stays; development also needs eval.
+const csp = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === "production" ? "" : " 'unsafe-eval'"} https://accounts.google.com`,
+  "style-src 'self' 'unsafe-inline' https://accounts.google.com",
+  "img-src 'self' data: blob: https:",
+  "media-src 'self' blob: https:",
+  "font-src 'self' data:",
+  "connect-src 'self' data: blob: https://accounts.google.com https://aihorde.net" + (process.env.NODE_ENV === "production" ? "" : " ws:"),
+  "frame-src https://accounts.google.com https://www.youtube-nocookie.com https://player.vimeo.com",
+  "worker-src 'self'", "manifest-src 'self'", "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'",
+].join("; ");
+
 const nextConfig: NextConfig = {
   reactCompiler: true,
   // Pages are DB-backed and per-request; cacheComponents (scaffold default) is intentionally off.
@@ -13,6 +27,8 @@ const nextConfig: NextConfig = {
       { key: "X-Content-Type-Options", value: "nosniff" },
       { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
       { key: "X-Frame-Options", value: "DENY" },
+      { key: "Content-Security-Policy", value: csp },
+      { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
     ] }];
   },
 };

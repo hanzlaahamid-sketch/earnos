@@ -17,6 +17,8 @@ export default async function Home() {
   const latest = listOpportunities({ module: "construction", status: "active", country }).rows.slice(0, 6);
   return (
     <>
+      {/* tells search engines what the site is and how to search it */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@type": "WebSite", name: "EarnOS", url: "https://earnos-sand.vercel.app/", potentialAction: { "@type": "SearchAction", target: "https://earnos-sand.vercel.app/opportunities?q={search_term_string}", "query-input": "required name=search_term_string" } }) }} />
       {!hidden.has("ticker") && <Ticker country={country} />}
       <Atlas title={site.title || (place ? `Find work in ${place.name}` : "Find your next piece of work")} sub={site.subtitle || "A map of the ways to earn, with the original notice one click away."} />
 

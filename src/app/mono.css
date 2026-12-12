@@ -75,3 +75,6 @@ footer.foot :is(.brand,li a,.lead p,.credits,.credits a,.small){color:#c9cacf}
   body{background:#fff!important;color:#000}.card{border:0;box-shadow:none}.print-title{display:block}
   .sheet input,.sheet select{border:0;padding:0;color:#000;background:transparent}
 }
+
+/* keyboard users can jump past the menu */
+a.skip:focus{left:12px!important;top:10px;z-index:100;padding:10px 16px;background:var(--brand);color:var(--brand-ink);border-radius:6px}
