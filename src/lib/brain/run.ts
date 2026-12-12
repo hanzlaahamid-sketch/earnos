@@ -41,7 +41,12 @@ function background() {
   const d = getDb(), s = getSettings(d);
   const mine = tradeBySlug(myTrade(d));
   const facts = [mine && `Their line of work: ${mine.name}`, s.offer && `They offer: ${s.offer}`, ...memories(d).map((m) => m.fact)].filter(Boolean);
-  return facts.length ? `Background about the owner: ${JSON.stringify(facts)}. ` : "";
+  // only the lines that are plain counts: the others name contacts, deals or money, which stay here
+  const m = demand(d), due = briefing(d).map((l) => l.text).filter((t) => /^\d+ /.test(t));
+  const best = mine ? rank(matchingTenders(s.country || s.detected || "PK", mine.words, mine.categories, 80).rows, mine).slice(0, 3).map((b) => `${String(b.o.title).slice(0, 80)} (${b.reasons.join(", ")})`) : [];
+  // counts and public tender titles only
+  const app = { openTenders: m.tenders, openRemoteJobs: m.jobs, commonTenderWords: m.tenderWords.slice(0, 6).map((w) => w.word), bestTendersForThem: best, waitingToday: due };
+  return `${facts.length ? `Background about the owner: ${JSON.stringify(facts)}. ` : ""}What the app holds right now (use these facts, never invent others): ${JSON.stringify(app)}. `;
 }
 
 /** Splits the command into steps. With an AI, free wording is first rewritten into known phrases. */
