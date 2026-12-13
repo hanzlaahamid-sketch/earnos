@@ -29,6 +29,8 @@
   `hasAccess`, `/pricing`. Payments closed, nothing locked. Next: Paddle checkout and webhook, after
   Paddle confirms Pakistan payouts and Vercel is on Pro. Committed, not pushed.
 
+- Monetization step 7: `/guides` with a template, FAQ data and three pages (`guides.ts`).
+
 ## Next up
 
 - Step 8.

@@ -9,7 +9,7 @@ const OUTSIDE: [string, string][] = [
 
 export function Footer({ owner, preview }: { owner: boolean; preview?: boolean }) {
   const columns: [string, [string, string][]][] = [
-    ["Explore", [["/opportunities", "Opportunities"], ["/construction", "Construction"], ["/library", "Posts"], ["/blog", "Blog"], ["/saved", "Saved tenders"], ["/alerts", "Alerts"], ["/digest", "This week"], ["/business", "Your business"], ["/market", "In demand"], ["/tools", "Bid tools"]]],
+    ["Explore", [["/opportunities", "Opportunities"], ["/construction", "Construction"], ["/library", "Posts"], ["/blog", "Blog"], ["/guides", "Guides"], ["/pricing", "Pricing"], ["/saved", "Saved tenders"], ["/alerts", "Alerts"], ["/digest", "This week"], ["/business", "Your business"], ["/market", "In demand"], ["/tools", "Bid tools"]]],
     owner
       ? ["Your workspace", [["/earnos", "Today"], ["/earnos/brain", "Brain"], ["/earnos/find", "Find leads"], ["/earnos/calls", "Calls"], ["/earnos/money", "Money"]]]
       : ["Workspace", preview ? [["/about", "Private to the owner"]] : [["/earnos/login", "Sign in"]]],

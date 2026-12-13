@@ -9,7 +9,7 @@ import { logout } from "@/app/earnos/actions";
 
 type Item = [href: string, label: string, icon: IconName];
 const PUBLIC: Item[] = [["/my", "My desk", "home"], ["/daybook", "Day book", "draft"], ["/feed", "Feed", "video"], ["/news", "News", "globe"], ["/opportunities", "Opportunities", "search"], ["/resources", "Free stuff", "box"], ["/business", "Business", "shop"], ["/tools", "Tools", "wrench"]];
-const MORE: [string, Item[]][] = [["More", [["/pricing", "Pricing", "money"], ["/construction", "Construction", "hardhat"], ["/saved", "Saved", "bookmark"], ["/library", "Posts", "image"], ["/blog", "Blog", "draft"], ["/about", "About", "user"]]]];
+const MORE: [string, Item[]][] = [["More", [["/pricing", "Pricing", "money"], ["/guides", "Guides", "draft"], ["/construction", "Construction", "hardhat"], ["/saved", "Saved", "bookmark"], ["/library", "Posts", "image"], ["/blog", "Blog", "draft"], ["/about", "About", "user"]]]];
 const OWNER: Item[] = [["/earnos/brain", "Brain", "chat"], ["/earnos", "Today", "today"], ["/feed", "Feed", "video"], ["/news", "News", "globe"], ["/resources", "Free stuff", "box"], ["/daybook", "Day book", "draft"]];
 type Card = [href: string, label: string, icon: IconName, text: string];
 const GROUPS: [string, Card[]][] = [

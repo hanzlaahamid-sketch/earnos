@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { totals, owing, sellItem, toReorder, type Entry, type Credit, type Item } from "../src/lib/daybook";
 import { hasAccess, PAID } from "../src/lib/plans";
+import { GUIDES, faqJson } from "../src/lib/guides";
 
 const day = "2026-12-13";
 const khata: Credit[] = [
@@ -35,5 +36,17 @@ describe("plans", () => {
     expect(hasAccess({ plan: "monthly", until: "2027-01-01" }, "sync", true, now)).toBe(true);
     expect(hasAccess({ plan: "yearly", until: "2026-12-01" }, "sync", true, now)).toBe(false);
     expect(hasAccess({ plan: "free" }, "sync", true, now)).toBe(false);
+  });
+});
+
+describe("guides", () => {
+  it("have clean unique addresses, a link to pricing and FAQ data that cannot break out of its tag", () => {
+    expect(new Set(GUIDES.map((g) => g.slug)).size).toBe(GUIDES.length);
+    for (const g of GUIDES) {
+      expect(g.slug).toMatch(/^[a-z0-9-]+$/);
+      expect(g.next.map(([h]) => h)).toContain("/pricing");
+      expect(JSON.parse(faqJson(g)).mainEntity).toHaveLength(g.faq.length);
+    }
+    expect(faqJson({ ...GUIDES[0], faq: [["</script>", "x"]] })).not.toContain("<");
   });
 });
