@@ -69,7 +69,7 @@ export function Nav({ owner, preview, member, fresh = 0 }: { owner: boolean; pre
               <Link href="/messages" aria-label="Messages" title="Messages" onClick={shut}><Icon name="chat" size={18} /><span className="word">Messages</span></Link>
               <Link href="/earnos/settings" aria-label="Settings" title="Settings" onClick={shut}><Icon name="settings" size={18} /><span className="word">Settings</span></Link>
               <form action={logout}><button><Icon name="signout" />Sign out</button></form>
-            </>) : member ? <form action={logout}><Link href="/messages" aria-label="Messages" title="Messages" onClick={shut}><Icon name="chat" size={18} /><span className="word">Messages</span></Link><Link href="/profile" title={member} onClick={shut}><Icon name="user" />{member.split("@")[0]}</Link><button><Icon name="signout" />Sign out</button></form>
+            </>) : member ? <form action={logout}><Link href="/messages" aria-label="Messages" title="Messages" onClick={shut}><Icon name="chat" size={18} /><span className="word">Messages</span></Link><Link href="/profile" title="Your profile" onClick={shut}><Icon name="user" />{member.endsWith("@users.earnos") || !member.endsWith(".earnos") ? member.split("@")[0] : "Account"}</Link><button><Icon name="signout" />Sign out</button></form>
             : !preview && <Link href="/earnos/login" className="signin-link" onClick={shut}><Icon name="signin" />Sign in</Link>}
           </div>
         </div>

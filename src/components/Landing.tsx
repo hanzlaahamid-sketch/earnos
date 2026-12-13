@@ -17,7 +17,8 @@ export function Landing({ title, sub, clientId, plain }: { title: string; sub: s
       <p>{sub}</p>
       <div className="landing-in">
         {clientId ? <GoogleButton clientId={clientId} /> : <Link className="btn" href="/earnos/login">Sign in</Link>}
-        <span className="meta">Sign in to open your homepage.</span>
+        <Link className="btn ghost" href="/earnos/login">More ways to sign in</Link>
+        <span className="meta">Sign in to open your own homepage.</span>
       </div>
       <form className="ask" action="/opportunities" role="search">
         <input id="home-search" name="q" aria-label="Search tenders" placeholder="Search tenders: road, school, supply…" />
@@ -28,5 +29,6 @@ export function Landing({ title, sub, clientId, plain }: { title: string; sub: s
     <ul className="points">{POINTS.map(([name, text, href, link]) => (
       <li key={name}><h2>{name}</h2><p>{text}</p><Link href={href}>{link}</Link></li>))}
     </ul>
+    <p className="backers">Want to back what we are building? <Link href="/invest">Become an investor</Link></p>
   </>);
 }

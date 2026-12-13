@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { news } from "@/lib/news";
+import { storyHref } from "./NewsCard";
 import { videosFor } from "@/lib/social";
 import { readPrefs } from "@/lib/prefs";
 import { listPosts } from "@/lib/library";
@@ -23,12 +24,12 @@ export async function Headlines() {
     <section>
       <Head title="In the news" href="/news" all="All headlines" />
       <div className="home-news">
-        <a className="home-lead" href={lead.link} target="_blank" rel="noopener noreferrer">
+        <Link className="home-lead" href={storyHref(lead)}>
           {/* eslint-disable-next-line @next/next/no-img-element -- the outlet's own picture */}
           {lead.image && <img src={lead.image.replace("/standard/240/", "/standard/976/")} alt="" loading="lazy" referrerPolicy="no-referrer" />}
           <span>{lead.source} · {ago(lead.at)}</span><strong>{lead.title}</strong>{lead.line && <p>{lead.line}</p>}
-        </a>
-        <ul>{rest.map((s) => <li key={s.link}><a href={s.link} target="_blank" rel="noopener noreferrer"><span>{s.source} · {ago(s.at)}</span><strong>{s.title}</strong></a></li>)}</ul>
+        </Link>
+        <ul>{rest.map((s) => <li key={s.link}><Link href={storyHref(s)}><span>{s.source} · {ago(s.at)}</span><strong>{s.title}</strong></Link></li>)}</ul>
       </div>
     </section>
   );

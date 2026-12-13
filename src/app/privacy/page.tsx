@@ -10,6 +10,10 @@ export default function Page() {
     <p>Saved tenders, the khata credit book, stock list, quotations and calculator entries are stored in your own browser. They are not sent to this site. Clearing your browser data removes them, so download a copy of anything you need.</p>
     <h2>Signing in</h2>
     <p>Signing in uses Google. Google tells this site your email address, which is kept in a sign-in cookie for up to eight hours. Only the owner&apos;s address opens the private workspace.</p>
+    <p>You can instead make an account with a username and password. No email is asked for. The password is stored only in scrambled form, and your chosen work and city are kept with the account so your page looks the same on another device.</p>
+    <p>If you sign in with Microsoft, GitHub or Facebook, the provider gives this site an account number and your name. No password or email address is received from them.</p>
+    <h2>Investor enquiries</h2>
+    <p>If you send your details on the investor page, your name, email or phone and message are stored privately, read only by the owner, and used only to reply.</p>
     <h2>The owner&apos;s workspace</h2>
     <p>Contacts, leads, messages, money records and chats the owner adds are stored in private storage (Supabase) used by this site, and hosting is by Vercel.</p>
     <h2>Messages and profile</h2>

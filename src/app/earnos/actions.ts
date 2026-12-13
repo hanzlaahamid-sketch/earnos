@@ -7,6 +7,7 @@ import { verifyGoogle, ownerEmail } from "@/lib/google";
 import { refreshPpra } from "@/lib/refresh";
 import { getDb, audit } from "@/lib/db";
 import { save } from "@/lib/sync";
+import { restoreChoices } from "@/lib/me";
 
 export async function login(_: unknown, fd: FormData): Promise<{ error: string } | undefined> {
   const ip = (await headers()).get("x-forwarded-for")?.split(",")[0] ?? "local";
@@ -19,6 +20,7 @@ export async function googleLogin(credential: string, next = ""): Promise<{ erro
   const email = await verifyGoogle(credential);
   if (!email) return { error: "Google could not confirm that sign-in. Try again." };
   await createSession(email);
+  await restoreChoices(email);
   const back = next === "real-estate" ? "/real-estate" : null;
   if (email === ownerEmail()) audit("login_ok", { with: "google" }, "owner");
   redirect(back ?? "/");

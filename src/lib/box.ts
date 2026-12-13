@@ -26,6 +26,22 @@ export async function put(name: string, value: unknown) {
   fs.writeFileSync(file, body);
 }
 
+/** Writes a record only if there is none: the storage itself refuses, so a failed read can never lead to overwriting. */
+export async function create(name: string, value: unknown): Promise<boolean> {
+  const body = JSON.stringify(value);
+  if (cloudOn()) {
+    const r = await call(`object/${BUCKET}/${safe(name)}`, { method: "POST", body, headers: { "content-type": "application/json", "x-upsert": "false" } });
+    if (r.ok) return true;
+    if (r.status === 409 || /exists|duplicate/i.test(await r.text())) return false;
+    throw new Error(`Saving failed (${r.status})`);
+  }
+  if (process.env.VERCEL) throw new Error("Storage is not set up, so this cannot be saved.");
+  const file = path.join(folder(), safe(name));
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  try { fs.writeFileSync(file, body, { flag: "wx" }); return true; }
+  catch (e) { if ((e as NodeJS.ErrnoException).code === "EEXIST") return false; throw e; }
+}
+
 export async function get<T>(name: string): Promise<T | null> {
   try {
     if (!cloudOn()) return JSON.parse(fs.readFileSync(path.join(folder(), safe(name)), "utf8")) as T;

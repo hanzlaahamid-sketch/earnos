@@ -1,3 +1,5 @@
+import { cookies } from "next/headers";
+import { tradeBySlug } from "@/lib/trades";
 import Link from "next/link";
 import { TOOLS } from "@/lib/trades";
 import { Planner } from "@/components/Planner";
@@ -18,8 +20,11 @@ const checks = [
   "Submission method, exact closing time, opening time, and bid validity period.",
   "Evaluation basis (lowest evaluated bid, QCBS, etc.) and any disqualification clauses.",
 ];
-export default function Page() {
+export default async function Page() {
+  // your own trade's sums come first
+  const trade = tradeBySlug((await cookies()).get("earnos_trade")?.value ?? "");
   return (<><Banner {...TOOLS_PICTURE} title="Tools" sub="Sums and checklists for a small business. You give the numbers." />
+    {trade && <><h2>For a {trade.name.toLowerCase()}</h2><div className="browse">{trade.tools.map((id) => <Link key={id} href={`/tools/${id}`}><Icon name={TOOL_ICONS[id] ?? "draft"} size={28} /><strong>{TOOLS[id][0]}</strong><span>{TOOLS[id][1]}</span></Link>)}</div></>}
     <h2>Money and stock</h2>
     <div className="browse">{Object.entries(TOOLS).map(([id, [name, text]]) => <Link key={id} href={`/tools/${id}`}><Icon name={TOOL_ICONS[id] ?? "draft"} size={28} /><strong>{name}</strong><span>{text}</span></Link>)}</div>
     <h2>Tender deadline planner</h2><Planner />

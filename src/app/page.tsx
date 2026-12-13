@@ -3,6 +3,7 @@ import { fmtUtcAgo } from "@/components/ui";
 import { Suspense } from "react";
 import { Hub } from "@/components/Hub";
 import { Quick } from "@/components/Quick";
+import { Welcome } from "@/components/Welcome";
 import { Fields } from "@/components/Fields";
 import { Headlines, Videos, Reading, Websites } from "@/components/HomeFeeds";
 import { isOwner, signedInEmail } from "@/lib/auth";
@@ -41,6 +42,10 @@ export default async function Home() {
   const chosen = owner ? getSettings(getDb()).myName : email ? (await profileOf(personId(email))).name : "";
   const name = /^Member [a-f0-9]{4}$/.test(chosen) ? "" : chosen.split(" ")[0];
   const mine = (await cookies()).get("earnos_trade")?.value;
+  const jar = await cookies();
+  let hour = 12;
+  try { hour = Number(new Intl.DateTimeFormat("en-GB", { hour: "numeric", hourCycle: "h23", timeZone: decodeURIComponent(jar.get("tz")?.value ?? "") || "UTC" }).format(new Date())); } catch { /* an unknown time zone: greet as if it were noon */ }
+  const greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
   // the plain links under the cards say what is behind each
   const d = getDb(), counted = (n: number, one: string) => (n ? `${n} ${one}${n > 1 ? "s" : ""}` : `No ${one}s yet`);
   const facts: Record<string, string> = {
@@ -50,7 +55,8 @@ export default async function Home() {
   return (
     <>
       {about}
-      <Atlas title={site.title || (name ? `${name}, what do you need?` : "What do you need?")} sub={sub} owner={owner} />
+      <Atlas title={name ? `${greeting}, ${name}` : greeting} sub={`What can I help you with today? ${s.active} open government tenders match your location.`} owner={owner} />
+      {!mine && <Welcome name={name} />}
       <Quick country={country ?? ""} open={s.active} trade={tradeBySlug((await cookies()).get("earnos_trade")?.value ?? "")?.name} />
 
       <DueSoon />
