@@ -20,9 +20,12 @@
 - Step 6, never a dead end: similar open tenders under each tender, next actions on empty search results
   and empty Alerts. Committed, not pushed.
 
+- Step 7, add to home screen: offered from the second visit, once; instructions on iPhone (`install.ts`,
+  `InstallHint.tsx`). Committed, not pushed.
+
 ## Next up
 
-- Step 7.
+- Step 8.
 - Done at the owner's request: player without YouTube's control bar (own pause and sound), newsroom video on
   /news, more channels, and /resources (3D models, free pictures, free sites). Committed, not pushed.
 - Business news page (`news.ts`, BBC, New York Times, CNBC, Al Jazeera, Dawn and Business Recorder for

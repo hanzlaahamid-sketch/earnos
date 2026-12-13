@@ -10,6 +10,7 @@ import "./estate.css";
 import { Inter } from "next/font/google";
 import { Nav } from "@/components/Nav";
 import { Visit } from "@/components/Visit";
+import { InstallHint } from "@/components/InstallHint";
 import { newSince } from "@/lib/new-since";
 import { load } from "@/lib/sync";
 import { Footer } from "@/components/Footer";
@@ -49,6 +50,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <script dangerouslySetInnerHTML={{ __html: "try{var d=document.documentElement.dataset;d.size=localStorage.getItem('pref:size')||'normal';d.still=localStorage.getItem('pref:still')||'0'}catch(e){}" }} />
         <Nav owner={owner} member={member} preview={!!process.env.VERCEL && !authConfigured()} fresh={fresh} />
         <Visit />
+        <InstallHint />
         {announcement && <p className="announce">{announcement}</p>}
         <main id="main"><div className="wrap">{children}</div></main>
         <Footer owner={owner} preview={!!process.env.VERCEL && !authConfigured()} />

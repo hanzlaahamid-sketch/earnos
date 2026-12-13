@@ -7,6 +7,7 @@ import { newFrom, nextVisit } from "../src/lib/visit";
 import { withSearch } from "../src/lib/alerts-store";
 import { dueSoon } from "../src/lib/saved-store";
 import { plain } from "../src/lib/plain";
+import { countVisit, offer } from "../src/lib/install";
 
 const entry = (id: string, title: string, short: boolean) => `<entry><yt:videoId>${id}</yt:videoId><title>${title}</title><link rel="alternate" href="https://www.youtube.com/${short ? "shorts/" : "watch?v="}${id}"/><author><name>Maker</name></author><published>2026-12-13T00:00:00+00:00</published></entry>`;
 
@@ -100,4 +101,16 @@ describe("saved tenders about to close", () => {
 
 describe("text from sources", () => {
   it("shows twice-encoded characters as themselves", () => { expect(plain("Immigration &#38; Passports &amp;amp; more")).toBe("Immigration & Passports & more"); });
+});
+
+describe("offer to install", () => {
+  const hour = 3_600_000;
+  it("waits for a second visit and stays away once dismissed", () => {
+    const first = countVisit(null, hour);
+    expect(offer(first)).toBe(false);
+    expect(offer(countVisit(first, hour + 60_000))).toBe(false);
+    const second = countVisit(first, 3 * hour);
+    expect(offer(second)).toBe(true);
+    expect(offer(countVisit({ ...second, dismissed: true }, 9 * hour))).toBe(false);
+  });
 });
