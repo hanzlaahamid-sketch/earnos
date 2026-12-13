@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { parseFeed, best, withHome, nicheFirst, english, CHANNELS } from "../src/lib/social";
 import { TRADES } from "../src/lib/trades";
+import { NO_PREFS, readPrefs, cookieValues, watched } from "../src/lib/prefs";
 import { inCity } from "../src/lib/fit";
 import { newFrom, nextVisit } from "../src/lib/visit";
 import { withSearch } from "../src/lib/alerts-store";
@@ -13,7 +14,7 @@ describe("business feed", () => {
     const got = parseFeed(`<feed><title>Channel</title>${entry("abcdefghijk", "Price &amp; profit", true)}${entry("ABCDEFGHIJK", "Long talk", false)}</feed>`);
     expect(got.map((v) => [v.id, v.title, v.short])).toEqual([["abcdefghijk", "Price & profit", true], ["ABCDEFGHIJK", "Long talk", false]]);
   });
-  const v = (id: string, views: number, channel = id, days = 1) => ({ id, title: id, channel, published: new Date(Date.UTC(2026, 11, 13) - days * 86_400_000).toISOString(), short: true, views });
+  const v = (id: string, views: number, channel = id, days = 1) => ({ id, title: id, channel, published: new Date(Date.UTC(2026, 11, 13) - days * 86_400_000).toISOString(), short: true, views, channelId: channel });
   const now = Date.UTC(2026, 11, 13);
   it("puts the most watched first, favours newer ones, and does not let one channel fill the page", () => {
     expect(best([v("small", 10), v("big", 1000), v("old", 1000, "old", 300)], 3, 3, now).map((x) => x.id)).toEqual(["big", "old", "small"]);
@@ -25,6 +26,21 @@ describe("business feed", () => {
   });
   it("puts the visitor's own trade ahead of general business videos", () => {
     expect(nicheFirst(["n1", "n2", "n3"].map((id) => v(id, 1)), ["g1", "g2"].map((id) => v(id, 999)), 5).map((x) => x.id)).toEqual(["n1", "n2", "g1", "n3", "g2"]);
+  });
+  it("lifts channels you watch and sinks what you have seen", () => {
+    const a = v("a", 100, "A"), b = v("b", 120, "B");
+    expect(best([a, b], 2, 3, now, { ...NO_PREFS, taste: { A: 2 } }).map((x) => x.id)).toEqual(["a", "b"]);
+    expect(best([a, b], 2, 3, now, { ...NO_PREFS, seen: ["b"] }).map((x) => x.id)).toEqual(["a", "b"]);
+  });
+  it("keeps a visitor's choices and drops anything malformed", () => {
+    const id = "UC" + "x".repeat(22);
+    const made = cookieValues(watched({ ...NO_PREFS, added: [{ id, name: "Shop | talk" }] }, "abcdefghijk", id));
+    const back = readPrefs((n) => encodeURIComponent(made[n as keyof typeof made]));
+    expect(back.added).toEqual([{ id, name: "Shop   talk" }]);
+    expect(back.taste[id]).toBe(1);
+    expect(back.seen).toEqual(["abcdefghijk"]);
+    expect(readPrefs(() => "%E0%A4%A").added).toEqual([]);
+    expect(readPrefs(() => "<script>").hidden).toEqual([]);
   });
   it("knows English from Urdu and Hindi", () => {
     expect(english("How to price a product")).toBe(true);

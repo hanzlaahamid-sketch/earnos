@@ -20,3 +20,5 @@
 ## Next up
 
 - Step 6.
+- Feed, at the owner's request: full-screen reel player with next, previous and auto-advance; add, hide and
+  remove channels; order learns from what is watched; owner uploads head the feed. Committed, not pushed.
