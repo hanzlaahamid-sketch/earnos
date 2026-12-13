@@ -10,7 +10,7 @@ import { logout } from "@/app/earnos/actions";
 type Item = [href: string, label: string, icon: IconName];
 const PUBLIC: Item[] = [["/my", "My desk", "home"], ["/feed", "Feed", "video"], ["/news", "News", "globe"], ["/opportunities", "Opportunities", "search"], ["/resources", "Free stuff", "box"], ["/business", "Business", "shop"], ["/tools", "Tools", "wrench"]];
 const MORE: [string, Item[]][] = [["More", [["/construction", "Construction", "hardhat"], ["/saved", "Saved", "bookmark"], ["/library", "Posts", "image"], ["/blog", "Blog", "draft"], ["/about", "About", "user"]]]];
-const OWNER: Item[] = [["/earnos/brain", "Brain", "chat"], ["/earnos", "Today", "today"], ["/feed", "Feed", "video"], ["/news", "News", "globe"]];
+const OWNER: Item[] = [["/earnos/brain", "Brain", "chat"], ["/earnos", "Today", "today"], ["/feed", "Feed", "video"], ["/news", "News", "globe"], ["/resources", "Free stuff", "box"]];
 type Card = [href: string, label: string, icon: IconName, text: string];
 const GROUPS: [string, Card[]][] = [
   ["Find", [["/earnos/find", "Leads", "search", "Businesses with a phone number, by field and city"], ["/earnos/opportunities?type=government_tender", "Contracts", "draft", "Government tenders with their deadlines"], ["/earnos/opportunities?type=freelance", "Jobs", "globe", "Remote work open to your country"], ["/earnos/leads", "Add your own", "plus", "Type one in or import a list"], ["/business", "By business", "shop", "Tenders and tools for your line of work"], ["/earnos/radar", "Market radar", "sources", "What is in demand right now"]]],
