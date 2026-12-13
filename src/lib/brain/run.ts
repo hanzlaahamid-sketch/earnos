@@ -235,6 +235,7 @@ async function act(d: DatabaseSync, i: Intent, place: Place | null, found: Reply
   if (i.tool === "fix_memory") return { text: d.prepare("UPDATE brain_memory SET fact=? WHERE id=?").run(i.query, i.id!).changes ? `Memory ${i.id} now says: “${i.query}”.` : `There is no memory ${i.id}.` };
   if (i.tool === "phone") {
     const [kind, ...rest] = String(i.city).split("|"), message = rest.join("|"), dial = dialCode(place?.country) || "92";
+    if (kind === "notes") return { text: "Your notepad is ready. It saves on this device, and can be saved as a text file.", links: [{ label: "Open notepad", href: "/notes" }] };
     if (kind === "app") { const a = APPS[i.query as DeviceApp]; return { text: `Tap to open ${a.name} on this device.`, actions: [{ label: `Open ${a.name}`, href: a.href }] }; }
     if (kind === "maps") return { text: "Ready. Tap to open it.", actions: [phoneAction("maps", { name: i.query })!] };
     const spoken = cleanNumber(i.query);

@@ -7,12 +7,14 @@ import { parseCommand, type Plan } from "./command";
 import { TRADES } from "./trades";
 import { openApp, type DeviceApp } from "./apps";
 
+
 export type Permission = "records" | "apps" | "notify" | "location";
 export type Action =
   | Plan
   | { kind: "today" } | { kind: "owes" } | { kind: "low" } | { kind: "help" }
   | { kind: "nudge"; name: string }
   | { kind: "open"; app: DeviceApp }
+  | { kind: "note"; text: string }
   | { kind: "stock"; item: string; qty: number; buy: number; sell: number }
   | { kind: "reminder"; what: string; at: number }
   | { kind: "call" | "sms" | "whatsapp" | "email"; to: string; text: string }
@@ -52,6 +54,7 @@ export function one(text: string, now = new Date()): Action | null {
   if (!t) return null;
   let m: RegExpExecArray | null;
   if (re("(?:what can you do|help|commands)\\??").test(t)) return { kind: "help" };
+  if ((m = re("(?:take a note|make a note|note down|write down|note)(?: that| saying|:)? (.+)").exec(t))) return { kind: "note", text: m[1] };
   const app = openApp(t);
   if (app) return { kind: "open", app };
   if (re("(?:how much (?:did|have) i (?:sell|sold|earn|earned|make|made)(?: today)?|today'?s? (?:sales|total)|my day)\\??").test(t)) return { kind: "today" };

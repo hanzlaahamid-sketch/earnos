@@ -3,6 +3,8 @@
  * it works for everyone and costs nothing. Anything it does not recognise is a search (or, for the owner,
  * a question for Brain).
  */
+import { withoutDevice } from "./apps";
+
 export type Plan =
   | { kind: "sale" | "expense"; amount: number; note: string }
   | { kind: "gave" | "got"; amount: number; name: string }
@@ -23,6 +25,7 @@ const PLACES: [RegExp, string, string][] = [
   [re("videos?|watch|feed"), "/feed", "Open the videos"],
   [re("(?:my )?(?:day ?book|khata|credit book)"), "/daybook", "Open the day book"],
   [re("tools?|calculators?"), "/tools", "Open the tools"],
+  [re("(?:note ?pad|notes?)(?: app)?"), "/notes", "Open your notepad"],
   [re("saved(?: tenders)?"), "/saved", "Open saved tenders"],
   [re("fields?|industries|business(?:es)?"), "/business", "Open the fields"],
   [re("free(?: stuff)?|resources"), "/resources", "Open free stuff"],
@@ -46,7 +49,7 @@ export function parseCommand(text: string, canAsk = false): Plan | null {
   if ((m = new RegExp(`buy(?:ing)?(?: at)? ${N}.*?sell(?:ing)?(?: at)? ${N}$`, "i").exec(t))) return { kind: "margin", cost: num(m[1]), price: num(m[2]) };
   if ((m = re("(?:alert|notify|tell) me(?: about| for| when)? (.+)").exec(t))) return { kind: "alert", q: m[1].replace(/ tenders?$/i, "") };
 
-  const place = t.replace(/^(?:open|go to|show me) (?:the |my )?/i, "");
+  const place = withoutDevice(t).replace(/^(?:open|go to|show me|start|launch|show) (?:the |my |a )?/i, "");
   for (const [pattern, href, label] of PLACES) if (pattern.test(place)) return { kind: "go", href, label };
   // a signed-in person's questions, and the owner's requests, are answered rather than searched
   if (canAsk && (t.endsWith("?") || /^(how|what|why|which|should|can i|help me|explain|give me|ideas for)\b/i.test(t))) return { kind: "ask", q: t };

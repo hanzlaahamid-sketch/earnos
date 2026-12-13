@@ -1,4 +1,4 @@
-import { openApp } from "../apps.ts";
+import { openApp, wantsNotes } from "../apps.ts";
 import { FIELDS, type FieldId } from "../sources/osm.ts";
 import { findTrade } from "../trades.ts";
 
@@ -58,6 +58,7 @@ export function understand(command: string, now = new Date()): Intent {
   if (fix) return { tool: "fix_memory", query: fix[2].slice(0, 200), id: Number(fix[1]) };
 
   // "open the call app": the device's own app, not a question for the AI
+  if (wantsNotes(command)) return { tool: "phone", query: "notepad", city: "notes|" };
   const app = openApp(command);
   if (app) return { tool: "phone", query: app, city: "app|" };
 

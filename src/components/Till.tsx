@@ -10,7 +10,10 @@ import { money } from "@/lib/calc";
 import { cleanNumber, forWhatsApp } from "@/lib/phone";
 import { readAlerts, writeAlerts, withSearch } from "@/lib/alerts-store";
 import { APPS, launch } from "@/lib/apps";
+import { readNotes, writeNotes } from "./Notepad";
 import { remember } from "@/lib/remember";
+import { pcOrders, askComputer, HELPER_FILE, type PcOrder } from "@/lib/helper";
+import { ComputerLink } from "./ComputerLink";
 
 interface Button { label: string; href?: string; run?: () => void }
 interface Slip { id: number; said: string; title: string; lines?: string[]; buttons?: Button[]; undo?: () => void; stamp?: "Done" | "Ready" | "Ask" }
@@ -42,6 +45,7 @@ export function Till({ signedIn, owner }: { signedIn: boolean; owner: boolean })
   const [text, setText] = useState("");
   const [allowed, setAllowed] = useState<Allowed>(START);
   const [hearing, setHearing] = useState(false);
+  const [linked, setLinked] = useState(false);
   const rights = useRef<Allowed>(START);
   const end = useRef<HTMLDivElement>(null);
   const camera = useRef<HTMLInputElement>(null);
@@ -64,6 +68,7 @@ export function Till({ signedIn, owner }: { signedIn: boolean; owner: boolean })
     rights.current = kept;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- permissions and reminders live only in this browser
     setAllowed(kept);
+    setLinked(!!read<string>("helper", ""));
     for (const r of read<Later[]>("reminders", [])) arm(r);
   }, [arm]);
   useEffect(() => { if (slips.length) end.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, [slips.length]);
@@ -99,6 +104,11 @@ export function Till({ signedIn, owner }: { signedIn: boolean; owner: boolean })
       case "stock": return need("records", () => {
         keep("stock", [...read<Item[]>("stock", []), { id, name: a.item, qty: a.qty, low: Math.max(1, Math.round(a.qty / 5)), buy: a.buy, sell: a.sell }]);
         print({ said, title: `${a.qty} × ${a.item} on the shelf`, lines: [`Buy ${money(a.buy)}, sell ${money(a.sell)}`], stamp: "Done", undo: undoRow("stock"), buttons: [{ label: "Stock list", href: "/tools/stock" }] });
+      });
+      case "note": return need("records", () => {
+        const before = readNotes();
+        writeNotes(before ? `${before}\n${a.text}` : a.text);
+        print({ said, title: "Written in your notepad", lines: [a.text], stamp: "Done", undo: () => writeNotes(before), buttons: [{ label: "Open notepad", href: "/notes" }] });
       });
       case "today": {
         const t = totals(read<Entry[]>("daybook", []), read<Credit[]>("khata", []), on);
@@ -191,14 +201,36 @@ export function Till({ signedIn, owner }: { signedIn: boolean; owner: boolean })
       const r = (await (await fetch("/api/ask", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ question, plan: true }) })).json()) as { ok: boolean; text?: string; message?: string; commands?: string[] };
       // what the AI suggests doing is only ever offered: nothing happens until the person presses it
       const offered = (r.commands ?? []).map((c) => ({ c, a: one(c) })).filter((x) => x.a && !["ask", "search", "allow"].includes(x.a.kind));
-      change(slip, { title: r.ok ? "Brain" : "Not now", lines: [r.ok ? r.text! : (r.message ?? "That did not work.")], stamp: r.ok ? "Ready" : "Ask", buttons: offered.map(({ c, a }) => ({ label: `Do: ${c}`, run: () => void act(a!, c) })) });
+      change(slip, { title: r.ok ? "Brain" : "Not now", lines: [r.ok ? r.text! : (r.message ?? "That did not work.")], stamp: r.ok ? "Ready" : "Ask", buttons: offered.map(({ c }) => ({ label: `Do: ${c}`, run: () => void run(c) })) });
     } catch { change(slip, { title: "No connection just now", stamp: "Ask" }); }
+  }
+
+  const link = (token: string | null) => { keep("helper", token ?? ""); setLinked(!!token); };
+
+  /** Has the helper do it. False means it is not something this computer has, so Brain carries on as usual. */
+  async function onComputer(order: PcOrder, said: string): Promise<boolean> {
+    const slip = print({ said, title: "Asking your computer…", lines: ["Look at your computer if it asks you to allow this."], stamp: "Ready" });
+    const r = await askComputer(order, read<string>("helper", ""));
+    if (r?.notFound) { setSlips((s) => s.filter((x) => x.id !== slip)); return false; }
+    if (!r) change(slip, { title: "The helper is not running", lines: ["Open EarnOS Helper on your computer and say it again."], stamp: "Ask" });
+    else {
+      if (r.unpaired) link(null);
+      change(slip, { title: r.text, lines: r.files?.map((f, i) => (order.action === "find_file" ? `${i + 1}. ${f}` : f)).concat(order.action === "find_file" && r.files.length ? ["Say “open file 1” to open one."] : []) ?? [], stamp: r.ok ? "Done" : "Ask" });
+    }
+    return true;
   }
 
   async function run(sentence: string) {
     const actions = parseAgent(sentence);
     if (!actions.length) return;
     setText("");
+    // orders for the computer itself go to the helper, when this browser is paired with one
+    const orders = /Windows/.test(navigator.userAgent) ? pcOrders(sentence) : null;
+    if (orders && read<string>("helper", "")) {
+      for (const o of orders) if (!(await onComputer(o.order, o.said))) for (const a of parseAgent(o.said)) await act(a, o.said);
+      return;
+    }
+    if (orders && actions.every((a) => a.kind === "search" || a.kind === "ask")) return void print({ said: sentence, title: "Connect your computer first", lines: ["Download the helper, open it, and type its code under “My computer”."], stamp: "Ask", buttons: [{ label: "Download the helper", href: HELPER_FILE }] });
     // a long sentence that only looks like a search is better read by the AI
     if (actions.length === 1 && actions[0].kind === "search" && sentence.trim().split(/\s+/).length > 5 && signedIn) return ask(sentence, sentence);
     for (const a of actions) await act(a, sentence);
@@ -220,7 +252,8 @@ export function Till({ signedIn, owner }: { signedIn: boolean; owner: boolean })
       <aside className="till-side">
         <h2>What Brain may do</h2>
         {SWITCHES.map(([key, name, what, Glyph]) => <label key={key} className="switch"><Glyph size={18} strokeWidth={1.5} aria-hidden="true" /><span><strong>{name}</strong><em>{what}</em></span><input type="checkbox" role="switch" checked={allowed[key]} onChange={(e) => void setRight(key, e.target.checked)} /></label>)}
-        <p className="till-note">Brain works inside this site. For calls, messages and maps it opens your app and you press send. It cannot control other apps.</p>
+        <ComputerLink linked={linked} onLink={link} />
+        <p className="till-note">For calls, messages and maps Brain opens your app and you press send. On a Windows computer the helper also opens apps and files. It never deletes anything.</p>
       </aside>
       <section className="tape-side" aria-label="Brain">
         <div className="tape" role="log" aria-live="polite">

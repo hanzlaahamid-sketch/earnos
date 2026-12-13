@@ -843,3 +843,10 @@ body:has(.till) footer.foot{display:none}body:has(.till) main{padding:18px 0 0}
 @keyframes stamp{from{scale:2.4;opacity:0}}
 @media (max-width:860px){.till{grid-template-columns:1fr;height:auto}.till-side{order:2}.tape{min-height:52svh;max-height:62svh}.slot{position:sticky;bottom:8px}}
 .install img{border-radius:10px}.install button.link{min-height:32px}
+
+.notepad textarea{display:block;width:100%;min-height:56svh;padding:22px 24px;border-radius:14px;background:rgb(15 15 18/.92);font-size:1.05rem;line-height:1.8;resize:vertical}
+
+.pc{margin-top:16px;padding-top:14px;border-top:1px solid rgb(255 255 255/.08)}
+.pc h3{display:flex;align-items:center;gap:10px;margin:0 0 6px;font-size:.95rem}.pc h3 svg{color:#e8c48a}
+.pc p{margin:6px 0;font-size:.82rem;line-height:1.55;color:var(--muted)}.pc a{color:#e8c48a;text-decoration:underline}
+.pc form{display:flex;gap:8px;margin-top:10px}.pc input{flex:1;min-width:0}

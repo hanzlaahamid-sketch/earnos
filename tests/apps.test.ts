@@ -22,3 +22,16 @@ describe("opening the device's own apps", () => {
     expect(one("remind me to call Ali tomorrow")).toMatchObject({ kind: "reminder" });
   });
 });
+
+describe("asking for a notepad", () => {
+  it.each(["open notepad in my laptop", "open notepad", "Open the notes app on my phone", "notepad", "show my notes"])("%j opens the site's notepad", (text) => {
+    expect(one(text)).toMatchObject({ kind: "go", href: "/notes" });
+    expect(understand(text)).toMatchObject({ tool: "phone", city: "notes|" });
+  });
+  it("writes a note when told what to write", () => {
+    expect(one("take a note that the delivery is on Friday")).toEqual({ kind: "note", text: "the delivery is on Friday" });
+  });
+  it("ignores where the person is when opening an app", () => {
+    expect(openApp("open call app in my phone")).toBe("phone");
+  });
+});

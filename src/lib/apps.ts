@@ -22,8 +22,13 @@ export function launch(href: string) {
   document.body.appendChild(a); a.click(); a.remove();
 }
 
+/** "open notepad in my laptop" means "open notepad": where they are is not part of the order. */
+export const withoutDevice = (text: string) => text.replace(/\s+(?:in|on) (?:my |this |the )?(?:laptop|computer|pc|phone|mobile|tablet|device)(?=[.!?]*$)/i, "");
+/** Asking for a notepad. The site has its own: a web page cannot start the computer's. */
+export const wantsNotes = (text: string) => /^(?:please |can you )?(?:(?:open|start|launch|show)(?: me)?(?: the| my| a)? )?(?:note ?pad|notes?)(?: app)?[.!?]*$/i.test(withoutDevice(text.trim()));
+
 export function openApp(text: string): DeviceApp | null {
-  const t = text.trim().toLowerCase().replace(/\s+/g, " ").replace(/[.!?]+$/, "").replace(/^(?:please |can you |could you |hey |brain,? )+/, "").replace(/ please$/, "");
+  const t = withoutDevice(text.trim()).toLowerCase().replace(/\s+/g, " ").replace(/[.!?]+$/, "").replace(/^(?:please |can you |could you |hey |brain,? )+/, "").replace(/ please$/, "");
   if (/^(?:make|place|start|do) (?:a )?(?:phone )?call$|^(?:i (?:want|need) to )?call(?: someone| somebody)?$/.test(t)) return "phone";
   for (const [app, words] of WORDS) {
     // "open the call app", "open dialer", "whatsapp app", "call app kholo"
