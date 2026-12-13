@@ -16,7 +16,7 @@ export function storeFeedItems(d: DatabaseSync, feed: Pick<Feed, "id" | "name">,
     } else {
       d.prepare(`INSERT INTO opportunities(source_id,external_id,canonical_url,title,issuer,location,module,sector,procurement_type,source_name,status,published_at,closes_at,verification,classification_basis,missing_json,first_seen_at,last_checked_at,last_changed_at,type)
         VALUES(?,?,?,?,?,?,'business',?,?,?,?,?,?,'source_listed',?,?,?,?,?,'freelance')`).run(feed.id, i.externalId, i.url, i.title, i.organization, i.location, i.category, details, feed.name, status(i), i.publishedAt, i.closesAt,
-        `Listed by ${feed.name}`, JSON.stringify(["Whether applicants from Pakistan are accepted (check the listing)", ...(i.salary ? [] : ["Pay not published"])]), at, at, at);
+        `Listed by ${feed.name}`, JSON.stringify(["Whether applicants from your country are accepted (check the listing)", ...(i.salary ? [] : ["Pay not published"])]), at, at, at);
       inserted++;
     }
   }

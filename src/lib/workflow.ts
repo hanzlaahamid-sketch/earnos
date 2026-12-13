@@ -40,7 +40,7 @@ export function markVerified(d: DatabaseSync, id: number) {
 
 /** Plain templates (no AI). Square brackets mark what the owner must fill in before approval. */
 export function draftTemplate(kind: DraftKind, o: { title: string; issuer: string | null; contact_name: string | null; canonical_url: string }) {
-  const hello = `Assalam-o-Alaikum ${o.contact_name ?? "[contact name]"},`;
+  const hello = `Hello ${o.contact_name ?? "[contact name]"},`;
   const ref = `"${o.title}"${o.issuer ? ` (${o.issuer})` : ""}${o.canonical_url ? `\n${o.canonical_url}` : ""}`;
   const sign = "\n\nRegards,\n[your name]\n[your phone or email]";
   if (kind === "proposal") return { subject: `Proposal: ${o.title}`, body: `${hello}\n\nRegarding ${ref}\n\nWhat I understand you need:\n[one or two sentences]\n\nWhat I will deliver:\n[scope]\n\nTimeline: [dates]\nPrice and payment terms: [amount and terms]\nRelevant experience: [only what is true]${sign}` };

@@ -6,7 +6,7 @@ import { daysUntil } from "@/lib/pipeline/status";
 import { Icon } from "./Icon";
 
 export const fmtPKT = (iso: string | null) =>
-  iso ? new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Karachi", dateStyle: "medium", timeStyle: "short" }).format(new Date(iso)) + " PKT" : "Not stated";
+  iso ? new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Karachi", dateStyle: "medium", timeStyle: "short"  }).format(new Date(iso)) + " (GMT+5)" : "Not stated";
 export const fmtUtcAgo = (iso: string | null) => {
   if (!iso) return "never";
   const m = Math.round((Date.now() - new Date(iso).getTime()) / 60000);

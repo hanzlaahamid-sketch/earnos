@@ -14,6 +14,9 @@ export const SOURCES: Source[] = [
   { name: "CNBC", url: "https://www.cnbc.com/id/10001147/device/rss/rss.html" },
   { name: "CNBC", url: "https://www.cnbc.com/id/10000664/device/rss/rss.html" },
   { name: "Al Jazeera", url: "https://www.aljazeera.com/xml/rss/all.xml", only: MONEY },
+  { name: "France 24", url: "https://www.france24.com/en/business/rss" },
+  { name: "DW", url: "https://rss.dw.com/xml/rss-en-bus" },
+  { name: "NPR", url: "https://feeds.npr.org/1006/rss.xml" },
   { name: "Dawn", url: "https://www.dawn.com/feeds/business", home: "PK" },
   { name: "Business Recorder", url: "https://www.brecorder.com/feeds/latest-news", only: MONEY, home: "PK" },
 ];
@@ -43,8 +46,9 @@ export function arrange(stories: Story[], limit: number, each = 8): Story[] {
   }).slice(0, limit);
 }
 
-export async function news(country = "", limit = 37): Promise<Story[]> {
-  const lists = await Promise.all(SOURCES.filter((s) => !s.home || s.home === country).map(async (s) => {
+/** International outlets for everyone. Give a country to get only the outlets from there. */
+export async function news(country = "", limit = 48): Promise<Story[]> {
+  const lists = await Promise.all(SOURCES.filter((s) => (country ? s.home === country : !s.home)).map(async (s) => {
     try {
       const r = await fetch(s.url, { headers: { "user-agent": "Mozilla/5.0 (compatible; EarnOS news reader)" }, next: { revalidate: 900 }, signal: AbortSignal.timeout(7000) });
       if (!r.ok) return [];

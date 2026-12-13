@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { GUIDES } from "@/lib/guides";
 
-export const metadata = { title: "Guides", description: "Short, practical answers about tenders, bidding and keeping a shop's accounts in Pakistan.", alternates: { canonical: "/guides" } };
+export const metadata = { title: "Guides", description: "Short, practical answers about tenders, bidding and keeping a shop's accounts.", alternates: { canonical: "/guides" } };
 
 export default function Page() {
   return (<>

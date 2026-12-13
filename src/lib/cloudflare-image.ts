@@ -13,7 +13,7 @@ export async function makePicture(prompt: string, env = process.env, fetchImpl: 
     const r = await fetchImpl(`https://api.cloudflare.com/client/v4/accounts/${env.CF_ACCOUNT_ID}/ai/run/@cf/black-forest-labs/${model}`, {
       method: "POST", signal: AbortSignal.timeout(60_000), body: init.body, headers: { ...init.headers, authorization: `Bearer ${env.CF_API_TOKEN}` },
     });
-    if (r.status === 429) throw new Stop("Cloudflare's free allowance for today is used up. It resets at 5 am Pakistan time.");
+    if (r.status === 429) throw new Stop("Cloudflare's free allowance for today is used up. It resets at midnight UTC.");
     if (r.status === 401 || r.status === 403) throw new Stop("Cloudflare did not accept the token");
     const body = (await r.json().catch(() => ({}))) as { result?: { image?: string }; errors?: { message?: string }[] };
     if (!r.ok || !body.result?.image) throw new Error(body.errors?.[0]?.message?.slice(0, 200) || `Cloudflare answered ${r.status}`);

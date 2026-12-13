@@ -9,7 +9,7 @@ export interface Track {
 }
 export interface Desk { words: Words; goods: boolean; track: Track; daily: string[] }
 
-const SHOP: Words = { sale: "Sale", expense: "Expense", gave: "Udhaar given", got: "Udhaar received", person: "Customer" };
+const SHOP: Words = { sale: "Sale", expense: "Expense", gave: "Credit given", got: "Credit received", person: "Customer" };
 const CLIENT: Words = { sale: "Payment", expense: "Expense", gave: "Client owes", got: "Client paid", person: "Client" };
 const name = (label: string): Field => ({ key: "name", label });
 const phone: Field = { key: "phone", label: "Phone", type: "tel" };
@@ -17,7 +17,7 @@ const due = (label: string): Field => ({ key: "due", label, type: "date" });
 const amount = (label: string, key = "amount"): Field => ({ key, label, type: "number" });
 
 export const DESKS: Record<string, Desk> = {
-  shopkeeper: { words: SHOP, goods: true, daily: ["Note every sale and udhaar as it happens", "Check what is running low before the supplier calls", "Close the day and count the cash"],
+  shopkeeper: { words: SHOP, goods: true, daily: ["Note every sale and credit as it happens", "Check what is running low before the supplier calls", "Close the day and count the cash"],
     track: { title: "Supplier bills", add: "Add bill", fields: [name("Supplier"), amount("Amount"), due("Pay by"), phone], stages: ["To pay", "Paid"], total: { label: "Still to pay", plus: "amount", openOnly: true } } },
   trader: { words: SHOP, goods: true, daily: ["Confirm rates with two suppliers before quoting", "Follow up unpaid orders", "Check stock against promised deliveries"],
     track: { title: "Orders", add: "Add order", fields: [name("Buyer"), { key: "what", label: "Goods" }, amount("Order value"), due("Deliver by"), phone], stages: ["Quoted", "Confirmed", "Delivered", "Paid"], total: { label: "Orders not yet paid", plus: "amount", openOnly: true } } },

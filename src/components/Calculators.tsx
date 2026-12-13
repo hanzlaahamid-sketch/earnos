@@ -176,7 +176,7 @@ function Commission() {
 }
 
 interface Doc { name: string; have: boolean; expires: string }
-const USUAL = ["CNIC / company registration", "NTN and income tax return", "Sales tax registration", "PEC or trade licence", "Bank statement or solvency", "Experience certificates", "Audited accounts", "Bid security (pay order)", "Affidavit of not being blacklisted"];
+const USUAL = ["National ID or company registration", "Tax number and last tax return", "Sales tax registration", "Trade or professional licence", "Bank statement or solvency", "Experience certificates", "Audited accounts", "Bid security", "Affidavit of not being blacklisted"];
 function Documents() {
   const [docs, set] = useStored<Doc[]>("documents", USUAL.map((name) => ({ name, have: false, expires: "" })));
   const [name, setName] = useState("");

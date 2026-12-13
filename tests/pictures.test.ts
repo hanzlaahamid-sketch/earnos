@@ -1,11 +1,11 @@
 import { test, expect } from "vitest";
 import fs from "node:fs";
-import { TRADE_SLIDES, FIELD_SLIDES, ROW_PICTURES, HOME_PICTURE, TENDERS_PICTURE, TOOLS_PICTURE } from "@/lib/slides";
+import { TRADE_SLIDES, FIELD_SLIDES, ROW_PICTURES, HOME_PICTURE, BACKDROP, TENDERS_PICTURE, TOOLS_PICTURE } from "@/lib/slides";
 import { TRADES } from "@/lib/trades";
 import { FIELDS } from "@/lib/fields";
 import { DOORS } from "@/components/Hub";
 
-const used = [HOME_PICTURE, TENDERS_PICTURE, TOOLS_PICTURE, ...Object.values(ROW_PICTURES), ...Object.values(TRADE_SLIDES).flat(), ...Object.values(FIELD_SLIDES).flat()].map((s) => s.file).concat(DOORS.map((d) => `cards/${d[2]}.jpg`));
+const used = [HOME_PICTURE, BACKDROP, TENDERS_PICTURE, TOOLS_PICTURE, ...Object.values(ROW_PICTURES), ...Object.values(TRADE_SLIDES).flat(), ...Object.values(FIELD_SLIDES).flat()].map((s) => s.file).concat(DOORS.map((d) => `cards/${d[2]}.jpg`));
 
 test("no picture is shown in two places, and every one exists", () => {
   expect(new Set(used).size).toBe(used.length);

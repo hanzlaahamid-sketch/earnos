@@ -5,7 +5,7 @@ import { MicButton } from "./MicButton";
 
 const POINTS: [title: string, text: string, href: string, link: string][] = [
   ["Win work", "Government tenders with their closing dates, each linked to the official notice.", "/opportunities", "See open tenders"],
-  ["Run your shop", "Sales, expenses, udhaar reminders and what to reorder, kept on your own phone.", "/daybook", "Open the day book"],
+  ["Run your shop", "Sales, expenses, credit reminders and what to reorder, kept on your own phone.", "/daybook", "Open the day book"],
   ["Stay ahead", "Business videos and headlines chosen for your line of work.", "/news", "Read the news"],
   ["Find your field", "A page for every kind of business, with its own tools.", "/business", "Choose yours"],
 ];

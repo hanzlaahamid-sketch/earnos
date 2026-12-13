@@ -5,20 +5,22 @@ import { Watch } from "@/components/Watch";
 import { getPlace } from "@/lib/place";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Business news", description: "Finance and business headlines from BBC, New York Times, CNBC and others, updated through the day." };
+export const metadata = { title: "Business news", description: "Finance and business headlines from BBC, New York Times, CNBC, Al Jazeera, France 24, DW, NPR and others, updated through the day." };
 
 const ago = (at: number) => { const m = Math.max(1, Math.round((Date.now() - at) / 60_000)); return m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} d ago`; };
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ from?: string }> }) {
-  const [all, clips] = await Promise.all([news((await getPlace())?.country), newsVideos()]);
-  const from = (await searchParams).from;
-  const sources = [...new Set(all.map((s) => s.source))];
-  const shown = from ? all.filter((s) => s.source === from) : all;
+  const country = (await getPlace())?.country;
+  const [world, near, clips] = await Promise.all([news(), country ? news(country) : [], newsVideos()]);
+  const from = (await searchParams).from, all = from === "near" ? near : world;
+  const sources = [...new Set(world.map((s) => s.source))];
+  const shown = from && from !== "near" ? all.filter((s) => s.source === from) : all;
   const [lead, ...rest] = shown;
   return (<>
     <h1>Business news</h1>
     <nav className="tabs" aria-label="Outlet">
       <Link href="/news" aria-current={from ? undefined : "page"}>All</Link>
+      {near.length > 0 && <Link href="/news?from=near" aria-current={from === "near" ? "page" : undefined}>Near you</Link>}
       {sources.map((s) => <Link key={s} href={`/news?from=${encodeURIComponent(s)}`} aria-current={from === s ? "page" : undefined}>{s}</Link>)}
     </nav>
     {!lead ? <div className="card empty">The headlines did not load just now. Try again in a minute.</div> : <>

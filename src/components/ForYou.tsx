@@ -1,16 +1,16 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { tradeBySlug } from "@/lib/trades";
-import { matchingTenders, browseCounts } from "@/lib/queries";
+import { matchingTenders } from "@/lib/queries";
 import { rank, inCity } from "@/lib/fit";
 import { OppCard } from "./ui";
-import { ForYouForm, ForgetChoice } from "./ForYouForm";
+import { ForgetChoice } from "./ForYouForm";
 
 /** The home page's answer to "what is here for me". Asked once; the choice stays in the visitor's browser. */
 export async function ForYou({ country }: { country?: string }) {
   const jar = await cookies();
   const trade = tradeBySlug(jar.get("earnos_trade")?.value ?? "");
-  if (!trade) return <ForYouForm cities={browseCounts(country).cities.map((c) => c.name)} />;
+  if (!trade) return null;
   const city = decodeURIComponent(jar.get("earnos_city")?.value ?? "");
   const all = rank(matchingTenders(country, trade.words, trade.categories, 200).rows, trade, city);
   const near = inCity(all.map((x) => x.o), city);

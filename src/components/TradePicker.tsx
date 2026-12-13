@@ -2,16 +2,20 @@
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { TRADES } from "@/lib/trades";
-import { TRADE_ICONS } from "@/lib/icons";
-import { Icon } from "./Icon";
+import { Figure } from "./Figure";
 import { remember } from "@/lib/remember";
+
+/** Every kind of work in one plain list; one tap chooses it. */
+export function TradeTiles({ onPick, busy }: { onPick: (slug: string) => void; busy?: boolean }) {
+  return <div className="picks" aria-busy={busy}>{TRADES.map((t) => <button key={t.slug} type="button" className="choice" disabled={busy} title={t.line} onClick={() => onPick(t.slug)}><Figure name={t.slug} size={28} /><strong>{t.name}</strong></button>)}</div>;
+}
 
 /** The one question asked: what do you do? The answer is a cookie in this browser, nothing else. */
 export function TradePicker() {
   const router = useRouter();
   const [busy, start] = useTransition();
   const pick = (slug: string) => { remember("earnos_trade", slug); start(() => router.refresh()); };
-  return <div className="browse" aria-busy={busy}>{TRADES.map((t) => <button key={t.slug} type="button" className="choice" onClick={() => pick(t.slug)}><Icon name={TRADE_ICONS[t.slug] ?? "bulb"} size={20} /><strong>{t.name}</strong><span>{t.line}</span></button>)}</div>;
+  return <TradeTiles busy={busy} onPick={pick} />;
 }
 
 export function ChangeTrade() {

@@ -1,16 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { fieldBySlug } from "@/lib/fields";
-import { tradeBySlug, TOOLS } from "@/lib/trades";
-import { DESKS } from "@/lib/desks";
+import { tradeBySlug } from "@/lib/trades";
 import { matchingTenders } from "@/lib/queries";
 import { getPlace } from "@/lib/place";
-import { isOwner } from "@/lib/auth";
-import { rank } from "@/lib/fit";
 import { Banner } from "@/components/Banner";
 import { FIELD_SLIDES } from "@/lib/slides";
-import { CopyText } from "@/components/CopyText";
-import { OppCard } from "@/components/ui";
+import { Figure } from "@/components/Figure";
 
 export const dynamic = "force-dynamic";
 
@@ -22,37 +18,20 @@ export async function generateMetadata({ params }: { params: Promise<{ field: st
 export default async function Page({ params }: { params: Promise<{ field: string }> }) {
   const field = fieldBySlug((await params).field);
   if (!field) notFound();
-  const place = await getPlace(), owner = await isOwner();
-  const clients = field.slug === "freelancing-and-entrepreneurship";
+  const country = (await getPlace())?.country, base = `/business/field/${field.slug}`;
+  const rooms: [href: string, name: string, text: string, figure: string][] = [
+    [`${base}/businesses`, "Businesses", "Daily jobs and trackers for each kind", "shopkeeper"],
+    [`${base}/tenders`, "Tenders", "Government work that fits this field", "find"],
+    [`${base}/tools`, "Tools", "Sums, paperwork and messages to send", "price"],
+    [`${base}/videos`, "Videos", "Short lessons from people who do it", "watch"],
+  ];
   return (<>
-    <p className="meta"><Link href="/business">All fields</Link></p>
     <Banner slides={FIELD_SLIDES[field.slug]} title={field.name} sub={field.line} />
-    <nav className="jump" aria-label="In this field">
-      {field.trades.map((t) => <a key={t} href={`#${t}`}>{tradeBySlug(t)!.name}</a>)}
-      {clients && <a href="#clients">Finding clients</a>}
-    </nav>
-    {field.trades.map((slug) => {
-      const trade = tradeBySlug(slug)!, desk = DESKS[slug];
-      const found = matchingTenders(place?.country, trade.words, trade.categories, 40);
-      const best = rank(found.rows, trade, place?.city ?? "").slice(0, 3);
-      return (
-        <section key={slug} id={slug} className="niche">
-          <div className="niche-head">
-            <div><h2>{trade.name}</h2><p>{trade.line}.</p></div>
-            <Link className="btn" href={`/business/${slug}`}>Open this page</Link>
-          </div>
-          <div className="niche-body">
-            <div><h3>Every day</h3><ul>{desk.daily.map((d) => <li key={d}>{d}</li>)}</ul></div>
-            <div><h3>Keep track of</h3><ul><li><Link href={`/business/${slug}#track`}>{desk.track.title}</Link></li><li><Link href={`/business/${slug}#book`}>Day book</Link></li></ul></div>
-            <div><h3>Sums and paperwork</h3><ul>{trade.tools.map((id) => <li key={id}><Link href={`/tools/${id}`}>{TOOLS[id][0]}</Link></li>)}</ul></div>
-          </div>
-          {best.length > 0 && <><h3>Open tenders that fit ({found.total})</h3><div className="tickets">{best.map(({ o }) => <OppCard key={o.id} o={o} href={`/opportunities/${o.id}`} />)}</div></>}
-        </section>);
-    })}
-    {clients && <section id="clients" className="niche">
-      <div className="niche-head"><div><h2>Finding clients</h2><p>Messages you can send today, and where to look.</p></div>
-        {owner && <Link className="btn" href="/earnos/find">Find businesses to call</Link>}</div>
-      {field.trades.map((slug) => <div key={slug} className="message-block"><h3>{tradeBySlug(slug)!.name}</h3><CopyText text={tradeBySlug(slug)!.message} /></div>)}
-    </section>}
+    <ul className="rooms">{rooms.map(([href, name, text, figure]) => <li key={href}><Link href={href}><Figure name={figure} size={32} /><strong>{name}</strong><span>{text}</span></Link></li>)}</ul>
+    <h2>Your business</h2>
+    <ul className="rooms">{field.trades.map((slug) => {
+      const t = tradeBySlug(slug)!, open = matchingTenders(country, t.words, t.categories, 1).total;
+      return (<li key={slug}><Link href={`/business/${slug}`}><Figure name={slug} size={32} /><strong>{t.name}</strong><span>{t.line}</span>{open > 0 && <em>{open} open tender{open > 1 ? "s" : ""}</em>}</Link></li>);
+    })}</ul>
   </>);
 }

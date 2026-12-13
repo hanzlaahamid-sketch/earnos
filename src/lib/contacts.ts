@@ -71,7 +71,7 @@ const allowed = (d: DatabaseSync, contactId: number) => {
 
 /** Plain templates; [brackets] must be filled in before the message can be opened or recorded as sent. */
 export function template(purpose: Purpose, name: string): { subject: string; body: string } {
-  const hi = `Assalam-o-Alaikum ${name},`;
+  const hi = `Hello ${name},`;
   const end = "\n\n[your name]\nIf you would rather not hear from me, just say so and I will not message again.";
   const body = {
     introduction: "I am [who you are]. I came across your work on [where you found them] and wanted to introduce myself.\n\n[one genuine, specific point]",

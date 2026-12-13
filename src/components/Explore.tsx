@@ -33,12 +33,12 @@ export function Browse({ country }: { country?: string }) {
 }
 
 const STEPS = [
-  ["Find", "Search by city or kind of work. Each tender keeps a link to the official notice."],
-  ["Check", "Read the notice and the documents. The checklist under Tools shows what to look for."],
-  ["Plan", "Add the closing date to your calendar and work backwards with the bid planner."],
-  ["Bid", "Submit through the organisation that issued it. We never bid for you."],
+  ["Find", "Search your city or kind of work"],
+  ["Check", "Read the official notice"],
+  ["Plan", "Put the closing date in your calendar"],
+  ["Bid", "Submit it yourself to the office"],
 ];
 export const Story = () => (<>
-  <div className="section-head"><h2>From notice to bid</h2></div>
-  <ol className="story">{STEPS.map(([title, text]) => <li key={title}><h3>{title}</h3><p>{text}</p></li>)}</ol>
+  <div className="home-head"><h2>From notice to bid</h2></div>
+  <ol className="steps">{STEPS.map(([title, text]) => <li key={title}><h3>{title}</h3><p>{text}</p></li>)}</ol>
 </>);

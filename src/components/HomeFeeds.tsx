@@ -14,8 +14,8 @@ import { Icon } from "./Icon";
 const ago = (at: number) => { const m = Math.max(1, Math.round((Date.now() - at) / 60_000)); return m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} d ago`; };
 const Head = ({ title, href, all }: { title: string; href: string; all: string }) => <div className="home-head"><h2>{title}</h2><Link href={href}>{all}<Icon name="forward" size={14} /></Link></div>;
 
-export async function Headlines({ country }: { country: string }) {
-  const stories = await news(country, 7);
+export async function Headlines() {
+  const stories = await news("", 7);
   if (!stories.length) return null;
   // the big one should have a picture, when any of them has
   const lead = stories.find((s) => s.image) ?? stories[0], rest = stories.filter((s) => s !== lead);

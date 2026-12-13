@@ -22,7 +22,9 @@ const nextConfig: NextConfig = {
   images: { qualities: [75, 90] },
   outputFileTracingIncludes: { "/**": ["./showcase/hub.db"] },
   async redirects() {
-    return ["realestate", "property", "estate"].map((word) => ({ source: `/${word}`, destination: "/real-estate", permanent: false }));
+    // the guides had one country in their addresses; the old ones still arrive
+    const moved = [["how-to-bid-on-a-ppra-tender", "how-to-bid-on-a-government-tender"], ["best-way-to-find-tenders-in-pakistan", "best-way-to-find-government-tenders"], ["how-to-keep-udhaar-khata-for-your-shop", "how-to-track-customer-credit-for-your-shop"]];
+    return [...["realestate", "property", "estate"].map((word) => ({ source: `/${word}`, destination: "/real-estate", permanent: false })), ...moved.map(([from, to]) => ({ source: `/guides/${from}`, destination: `/guides/${to}`, permanent: true }))];
   },
   async headers() {
     return [{ source: "/:path*", headers: [

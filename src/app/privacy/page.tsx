@@ -17,6 +17,7 @@ export default function Page() {
     <h2>Outside services</h2>
     <ul>
       <li>The owner&apos;s Brain requests, and photos they ask about, are sent to Google Gemini.</li>
+      <li>A question you ask in the homepage bar is sent to Google Gemini with your chosen work, city and country, not your name or email. Do not type private details into it.</li>
       <li>Picture descriptions are sent to Cloudflare or AI Horde.</li>
       <li>Business searches are sent to OpenStreetMap services.</li>
       <li>If you use a microphone button, your browser turns speech into text; Chrome sends the audio to Google to do it.</li>

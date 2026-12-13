@@ -14,7 +14,7 @@ export function DueSoon() {
       <h2 id="due-head">Saved by you, closing soon</h2>
       <ul>{due.map((t) => <li key={t.id}>
         <Link href={`/opportunities/${t.id}`}>{t.title}</Link>
-        <span>{new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Karachi", dateStyle: "medium", timeStyle: "short" }).format(new Date(t.closes!))} PKT</span>
+        <span>{new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Karachi", dateStyle: "medium", timeStyle: "short" }).format(new Date(t.closes!))} (GMT+5)</span>
         <a href={`/opportunities/${t.id}/calendar`}>Add to calendar</a>
       </li>)}</ul>
     </section>

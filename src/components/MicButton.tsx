@@ -14,7 +14,9 @@ export function MicButton({ target }: { target: string }) {
     const field = document.getElementById(target) as HTMLInputElement | null;
     if (!field || on) return;
     setOn(true);
-    listen("en-US", (t) => { field.value = t; }, (t) => { setOn(false); if (t) { field.value = t; field.focus(); } });
+    // set as if typed, so whatever watches the field notices
+    const put = (value: string) => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(field, value); field.dispatchEvent(new Event("input", { bubbles: true })); };
+    listen("en-US", put, (t) => { setOn(false); if (t) { put(t); field.focus(); } });
   };
   return <button type="button" className="mic" aria-pressed={on} aria-label="Search by voice" title="Search by voice" onClick={start}><Icon name="mic" size={20} /></button>;
 }

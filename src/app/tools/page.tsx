@@ -8,7 +8,7 @@ import { TOOL_ICONS } from "@/lib/icons";
 export const metadata = { title: "Tools" };
 const checks = [
   "Is the buyer allowed to accept bids from my type of firm (see eligibility section)?",
-  "Does the tender require registration (e.g. PEC category, tax registration, sales-tax, chamber/trade licence)? Do I hold it, current?",
+  "Does the tender require registration (e.g. professional category, tax registration, sales-tax, chamber/trade licence)? Do I hold it, current?",
   "Experience: does it require similar completed projects, of what value and period? Can I document them?",
   "Financial: turnover, bank statements, solvency certificate or audited accounts required?",
   "Bid security / earnest money: amount, form (e.g. pay order), and who it must be payable to.",

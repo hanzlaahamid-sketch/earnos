@@ -111,6 +111,13 @@ export function recentTenders({ country, q = "", category = "", since = "", limi
   return getDb().prepare(`SELECT * FROM opportunities WHERE ${where.join(" AND ")} ORDER BY first_seen_at DESC, closes_at LIMIT ${Math.min(100, Math.max(1, Math.floor(limit)))}`).all(...args) as unknown as OppRow[];
 }
 
+/** How many open public tenders close in the next few days. */
+export function closingWithin(days: number, country?: string) {
+  const mine = country ? tendersOf(country) : PUBLIC_ONLY;
+  const where = `is_test=0 AND status='active' AND julianday(closes_at) > julianday('now') AND julianday(closes_at) <= julianday('now', ?) AND ${mine}`;
+  return (getDb().prepare(`SELECT COUNT(*) c FROM opportunities WHERE ${where}`).get(`+${Math.floor(days)} days`, ...(country ? [countryName(country)] : [])) as { c: number }).c;
+}
+
 /** Public tenders whose closing date the source changed since `since`. */
 export function movedDeadlines(since: string, country?: string) {
   const mine = country ? tendersOf(country) : PUBLIC_ONLY;

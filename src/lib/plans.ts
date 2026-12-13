@@ -10,7 +10,7 @@ export const PRICES = { monthly: 5, yearly: 48, lifetime: 59 } as const;
 export const PAID: Feature[] = ["export", "sync", "branded-quote", "bid-planner"];
 export const FEATURES: [name: string, free: boolean][] = [
   ["Tender search, notices and closing dates", true], ["Business video feed and news", true], ["3D models and free resources", true],
-  ["Day book: sales, expenses, udhaar and stock", true], ["Calculators and quotations", true],
+  ["Day book: sales, expenses, credit and stock", true], ["Calculators and quotations", true],
   ["Your book on every device", false], ["Spreadsheet downloads", false], ["Quotations with your own name and details", false], ["Bid planner", false],
 ];
 
