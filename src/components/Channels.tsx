@@ -5,7 +5,7 @@ import { loadPrefs, storePrefs, type Added } from "@/lib/prefs";
 import { Icon } from "./Icon";
 
 /** The channels in this feed: hide one, bring it back, or add any YouTube channel. */
-export function Channels({ channels, hidden, added }: { channels: Added[]; hidden: string[]; added: string[] }) {
+export function Channels({ channels, hidden, added, open }: { channels: Added[]; hidden: string[]; added: string[]; open?: boolean }) {
   const router = useRouter();
   const [q, setQ] = useState("");
   const [note, setNote] = useState("");
@@ -31,7 +31,7 @@ export function Channels({ channels, hidden, added }: { channels: Added[]; hidde
     setBusy(false);
   }
   return (
-    <details className="panel channels">
+    <details className="panel channels" open={open}>
       <summary>Your channels<Icon name="chevron" size={14} /></summary>
       <form className="row" onSubmit={add}>
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Add a YouTube channel: @name or link" aria-label="YouTube channel to add" />
