@@ -16,7 +16,8 @@ export function GoogleButton({ clientId, next }: { clientId: string; next?: stri
   };
   return (<>
     <Script src="https://accounts.google.com/gsi/client" onReady={ready} />
-    <div ref={box} style={{ minHeight: 44 }} />
+    {/* Google draws this in a frame, which browsers back with white unless the scheme matches */}
+    <div ref={box} style={{ minHeight: 44, colorScheme: "light" }} />
     {error && <p role="alert" className="msg bad">{error}</p>}
   </>);
 }
