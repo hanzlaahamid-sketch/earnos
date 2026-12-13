@@ -1,5 +1,5 @@
 import { who, fromHere, reply } from "@/lib/who";
-import { send, messages, conversations, people, setBlocked, latestNotice, profileOf, cleanText, PERSON } from "@/lib/inbox";
+import { send, messages, conversations, people, setBlocked, latestNotice, visibleTo, cleanText, PERSON } from "@/lib/inbox";
 
 /** Each person reads only their own conversations, the owner included. Everyone sees the latest notice. */
 export async function GET(request: Request) {
@@ -13,7 +13,7 @@ export async function GET(request: Request) {
     }
     if (q.has("people")) return reply({ ok: true, people: await people(id, q.get("people") ?? "") });
     const other = q.get("with") ?? "";
-    if (PERSON.test(other)) return reply({ ok: true, me: id, messages: await messages(id, other), person: await profileOf(other) });
+    if (PERSON.test(other)) return reply({ ok: true, me: id, messages: await messages(id, other), person: await visibleTo(id, other) });
     return reply({ ok: true, me: id, conversations: await conversations(id) });
   } catch (e) {
     console.error((e as Error).message);

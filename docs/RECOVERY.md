@@ -6,7 +6,7 @@ Open the Vercel dashboard, project `earnos`, Deployments. Pick the last good one
 
 ## Online data is wrong or was lost
 Supabase dashboard, Storage, bucket `earnos`:
-- `hub.db` is the live data.
+- `hub.db` is the live data, stored compressed (gzip). The daily copies are not compressed, and either kind can be put back.
 - `backups/hub-0.db` … `hub-6.db` are copies by weekday (0 is Sunday).
 
 Download the copy you want and upload it as `hub.db`, replacing the current one. The site picks it up within a minute.

@@ -13,6 +13,8 @@ export async function GET() {
   const row = d.prepare("SELECT value FROM app_settings WHERE key='cron'").get() as { value: string } | undefined;
   if (row && Date.now() - Number(row.value) < 55 * 60_000) return Response.json({ ok: true, skipped: true });
   d.prepare("INSERT INTO app_settings(key,value) VALUES('cron',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").run(String(Date.now()));
+  // saved before the slow part, so calls arriving meanwhile see that this round is taken
+  await save(true);
   await tick();
   // if the owner changed something while the sources were being read, theirs wins and this round is dropped
   await save(true);

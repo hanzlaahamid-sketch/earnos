@@ -19,19 +19,31 @@ const stamp = (at: number) => `${String(at).padStart(13, "0")}-${crypto.randomBy
 const pair = (a: string, b: string) => [a, b].sort().join("-");
 const known = (...ids: string[]) => { if (!ids.every((i) => PERSON.test(i))) throw new Error("Unknown person"); };
 
+const unnamed = (id: string): Profile => ({ id, name: `Member ${id.slice(0, 4)}`, colour: COLOURS[0], about: "", listed: false });
+
 export async function profileOf(id: string): Promise<Profile> {
   known(id);
   const p = await get<Profile>(`profile/${id}.json`);
   if (id === ownerId()) return { id, name: "EarnOS", colour: p?.colour ?? COLOURS[0], about: p?.about ?? "The people who run this site", listed: true };
-  return p ?? { id, name: `Member ${id.slice(0, 4)}`, colour: COLOURS[0], about: "", listed: false };
+  return p ?? unnamed(id);
+}
+
+/** What one person may be told about another. An id can be worked out from an email address, so an unlisted
+ * person stays nameless to anyone they are not already talking with. */
+export async function visibleTo(me: string, other: string): Promise<Profile> {
+  known(me, other);
+  const p = await profileOf(other);
+  return p.listed || other === me || (await get(`mail/${me}/${other}.json`)) ? p : unnamed(other);
 }
 
 export async function saveProfile(id: string, wanted: { name?: unknown; colour?: unknown; about?: unknown; listed?: unknown }) {
   known(id);
   const line = (v: unknown, max: number) => cleanText(v).replace(/\s+/g, " ").slice(0, max);
-  let name = line(wanted.name, 40);
-  // nobody else may pass for the people who run the site
-  if (id !== ownerId() && /earn\s*os|admin|support|official/i.test(name)) throw new Error("Choose another name: that one is reserved.");
+  // invisible and direction-changing characters are dropped, and odd letter shapes become ordinary ones
+  let name = line(String(wanted.name ?? "").normalize("NFKC").replace(/[\u200b\u2060-\u2064\u202a-\u202e\u2066-\u2069\ufeff\u00ad]/g, ""), 40);
+  // nobody else may pass for the people who run the site, including with letters borrowed from another alphabet
+  const lookalike = /\p{Script=Latin}/u.test(name) && /[\p{Script=Cyrillic}\p{Script=Greek}]/u.test(name);
+  if (id !== ownerId() && (lookalike || /earn\s*os|admin|support|official/i.test(name.replace(/\p{Cf}/gu, "")))) throw new Error("Choose another name: that one is reserved.");
   name ||= `Member ${id.slice(0, 4)}`;
   const clean: Profile = { id, name, colour: COLOURS.includes(String(wanted.colour)) ? String(wanted.colour) : COLOURS[0], about: line(wanted.about, 120), listed: wanted.listed === true };
   await put(`profile/${id}.json`, clean);
@@ -53,7 +65,18 @@ export async function setBlocked(me: string, other: string, on: boolean) {
   await put(`block/${me}/${other}.json`, { on });
 }
 
-export async function send(me: string, to: string, text: string, now = Date.now()) {
+// One sender's messages are taken one at a time, so the limits cannot be slipped past by sending them all at once.
+// This holds within one server, which is where a burst lands.
+const turns = new Map<string, Promise<unknown>>();
+export function send(me: string, to: string, text: string, now = Date.now()) {
+  const next = (turns.get(me) ?? Promise.resolve()).then(() => deliver(me, to, text, now));
+  const settled = next.catch(() => {});
+  turns.set(me, settled);
+  void settled.then(() => { if (turns.get(me) === settled) turns.delete(me); });
+  return next;
+}
+
+async function deliver(me: string, to: string, text: string, now: number) {
   known(me, to);
   if (me === to) throw new Error("That is you");
   if (!text) throw new Error("Type a message first");

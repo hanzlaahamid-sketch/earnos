@@ -6,6 +6,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import zlib from "node:zlib";
 
 const BUCKET = "earnos";
 export const onlineFile = () => path.join(os.tmpdir(), "earnos-preview.db");
@@ -40,7 +41,9 @@ export function pull(close: () => void, maxAgeMs = 3000) {
       const r = await call(`object/${BUCKET}/hub.db`);
       if (!r.ok) return;
       const next = `${onlineFile()}.next`;
-      fs.writeFileSync(next, Buffer.from(await r.arrayBuffer()));
+      const got = Buffer.from(await r.arrayBuffer());
+      // copies are stored compressed; one saved before that is read as it is
+      fs.writeFileSync(next, got[0] === 0x1f && got[1] === 0x8b ? zlib.gunzipSync(got) : got);
       close();
       for (const f of [`${onlineFile()}-wal`, `${onlineFile()}-shm`]) fs.rmSync(f, { force: true });
       fs.renameSync(next, onlineFile());
@@ -73,7 +76,8 @@ export function push(snapshot: (to: string) => void, uploads: string, onlyIfUnch
       const copy = `${onlineFile()}.out`;
       fs.rmSync(copy, { force: true });
       snapshot(copy);
-      await put("hub.db", fs.readFileSync(copy), "application/octet-stream");
+      // compressed to about a twentieth: every server fetches this again after each change, out of a monthly allowance
+      await put("hub.db", zlib.gzipSync(fs.readFileSync(copy)), "application/gzip");
       fs.rmSync(copy, { force: true });
       version = (await remoteVersion()) ?? version;
       checkedAt = Date.now();
