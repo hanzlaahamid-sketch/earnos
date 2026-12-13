@@ -3,6 +3,7 @@ import { parseFeed, mix, CHANNELS } from "../src/lib/social";
 import { TRADES } from "../src/lib/trades";
 import { inCity } from "../src/lib/fit";
 import { newFrom, nextVisit } from "../src/lib/visit";
+import { withSearch } from "../src/lib/alerts-store";
 
 const entry = (id: string, title: string, short: boolean) => `<entry><yt:videoId>${id}</yt:videoId><title>${title}</title><link rel="alternate" href="https://www.youtube.com/${short ? "shorts/" : "watch?v="}${id}"/><author><name>Maker</name></author><published>2026-12-13T00:00:00+00:00</published></entry>`;
 
@@ -40,4 +41,16 @@ describe("new since the last visit", () => {
     expect(newFrom(later, 15 * hour)).toBe(12 * hour);
   });
   it("ignores a cookie it cannot read", () => { expect(newFrom("nonsense", hour)).toBeNull(); });
+});
+
+describe("saving a search", () => {
+  it("keeps each search once, ignores an empty one, and keeps the last ten", () => {
+    const one = withSearch([], " Road ", "", 1_000_000_000);
+    expect(one).toHaveLength(1);
+    expect(withSearch(one, "road", "")).toBe(one);
+    expect(withSearch(one, "  ", "")).toBe(one);
+    let many = one;
+    for (let i = 0; i < 12; i++) many = withSearch(many, `word ${i}`, "Works", 2_000_000_000 + i);
+    expect(many).toHaveLength(10);
+  });
 });

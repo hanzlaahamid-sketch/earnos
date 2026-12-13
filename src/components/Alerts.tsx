@@ -2,11 +2,9 @@
 /** Saved searches kept in this browser. "New" means first seen since the visitor last marked the search as read. */
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { readAlerts, writeAlerts, withSearch, type Alert } from "@/lib/alerts-store";
 
-interface Alert { id: number; q: string; category: string; since: string }
 interface Found { id: number; title: string; issuer: string | null; closes: string | null }
-const KEY = "earnos:alerts";
-const read = (): Alert[] => { try { const v = JSON.parse(localStorage.getItem(KEY) ?? "[]"); return Array.isArray(v) ? v : []; } catch { return []; } };
 const query = (a: { q: string; category: string }, extra: Record<string, string> = {}) => new URLSearchParams(Object.entries({ q: a.q, category: a.category, ...extra }).filter(([, v]) => v)).toString();
 
 export function Alerts({ categories, country }: { categories: string[]; country: string }) {
@@ -20,15 +18,14 @@ export function Alerts({ categories, country }: { categories: string[]; country:
     }
     setFound(out);
   }, []);
-  const keep = (list: Alert[]) => { setAlerts(list); try { localStorage.setItem(KEY, JSON.stringify(list)); } catch { /* private window */ } };
+  const keep = (list: Alert[]) => { setAlerts(list); writeAlerts(list); };
   // eslint-disable-next-line react-hooks/set-state-in-effect -- saved searches exist only in the browser
-  useEffect(() => { const list = read(); setAlerts(list); void check(list); }, [check]);
+  useEffect(() => { const list = readAlerts(); setAlerts(list); void check(list); }, [check]);
 
   function add(e: React.FormEvent) {
     e.preventDefault();
     if (!f.q.trim() && !f.category) return;
-    // a week back, so there is something to see at once
-    const next = [...alerts, { id: Date.now(), q: f.q.trim(), category: f.category, since: new Date(Date.now() - 7 * 86_400_000).toISOString() }].slice(-10);
+    const next = withSearch(alerts, f.q, f.category);
     keep(next); setF({ q: "", category: "" }); void check(next);
   }
   const seen = (id: number) => { keep(alerts.map((a) => (a.id === id ? { ...a, since: new Date().toISOString() } : a))); setFound({ ...found, [id]: [] }); };

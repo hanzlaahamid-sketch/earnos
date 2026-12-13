@@ -8,7 +8,9 @@
   "Closing soonest", one press to change. Committed, not pushed.
 - Step 2, new since your last visit: visit time kept in the `earnos_visit` cookie (`visit.ts`), new matching
   tenders on the home page and a count on "Opportunities". Committed, not pushed.
+- Step 3, save this search: a button on Opportunities and Construction results once words or a category
+  are chosen (`SaveSearch.tsx`, shared `alerts-store.ts`). Committed, not pushed.
 
 ## Next up
 
-- Step 3.
+- Step 4.
