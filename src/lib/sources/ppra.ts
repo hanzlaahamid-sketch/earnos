@@ -1,3 +1,4 @@
+import { plain } from "../plain.ts";
 import * as cheerio from "cheerio";
 import type { NormalizedOpportunity } from "../types";
 import { politeFetchText } from "../security/fetcher";
@@ -14,7 +15,7 @@ export const PPRA_SOURCE = {
 };
 
 const MONTHS: Record<string, string> = { jan: "01", feb: "02", mar: "03", apr: "04", may: "05", jun: "06", jul: "07", aug: "08", sep: "09", oct: "10", nov: "11", dec: "12" };
-const clean = (s: string | undefined) => (s ?? "").replace(/\s+/g, " ").trim();
+const clean = (s: string | undefined) => plain((s ?? "").replace(/\s+/g, " ").trim());
 
 /** "Jan 11, 2027" (+ optional "11:00 AM") -> ISO with PKT offset. Returns null if unparseable. */
 export function parsePortalDate(date: string, time?: string): string | null {

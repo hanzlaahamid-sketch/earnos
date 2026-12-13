@@ -6,6 +6,7 @@ import { inCity } from "../src/lib/fit";
 import { newFrom, nextVisit } from "../src/lib/visit";
 import { withSearch } from "../src/lib/alerts-store";
 import { dueSoon } from "../src/lib/saved-store";
+import { plain } from "../src/lib/plain";
 
 const entry = (id: string, title: string, short: boolean) => `<entry><yt:videoId>${id}</yt:videoId><title>${title}</title><link rel="alternate" href="https://www.youtube.com/${short ? "shorts/" : "watch?v="}${id}"/><author><name>Maker</name></author><published>2026-12-13T00:00:00+00:00</published></entry>`;
 
@@ -95,4 +96,8 @@ describe("saved tenders about to close", () => {
     ];
     expect(dueSoon(list, now).map((t) => t.id)).toEqual([2, 1]);
   });
+});
+
+describe("text from sources", () => {
+  it("shows twice-encoded characters as themselves", () => { expect(plain("Immigration &#38; Passports &amp;amp; more")).toBe("Immigration & Passports & more"); });
 });

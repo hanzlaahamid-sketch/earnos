@@ -17,9 +17,12 @@
 - Feed, at the owner's request: ranked by views and age, English (mostly American creators) for everyone,
   every fourth place a Pakistani creator for visitors in Pakistan.
 
+- Step 6, never a dead end: similar open tenders under each tender, next actions on empty search results
+  and empty Alerts. Committed, not pushed.
+
 ## Next up
 
-- Step 6.
+- Step 7.
 - Business news page (`news.ts`, BBC, New York Times, CNBC, Al Jazeera, Dawn and Business Recorder for
   Pakistan) and a full-height video in Quick watch.
 - Quick watch: one video per screen with like, save, share and not-for-me; Saved and Channels tabs.

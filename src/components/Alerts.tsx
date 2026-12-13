@@ -36,7 +36,8 @@ export function Alerts({ categories, country }: { categories: string[]; country:
       <label className="tool-field">Kind<select value={f.category} onChange={(e) => setF({ ...f, category: e.target.value })}><option value="">Any</option>{categories.map((c) => <option key={c}>{c}</option>)}</select></label>
       <button>Save this search</button>
     </form>
-    {alerts.length === 0 && <p className="meta">Nothing saved yet. Saved searches stay in this browser.</p>}
+    {alerts.length === 0 && <div className="card empty"><p>Nothing saved yet. Start with one of these, or type your own above.</p>
+      <p className="row" style={{ justifyContent: "center" }}>{["road", "school", "supply", "repair"].map((w) => <button key={w} type="button" className="ghost" onClick={() => { const next = withSearch(alerts, w, ""); keep(next); void check(next); }}>{w}</button>)}</p></div>}
     {alerts.map((a) => (
       <section key={a.id} className="card">
         <div className="row between">

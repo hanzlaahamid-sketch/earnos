@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { plain } from "@/lib/plain";
 import { SaveButton } from "./Save";
 import type { OppRow } from "@/lib/queries";
 import { daysUntil } from "@/lib/pipeline/status";
@@ -33,8 +34,8 @@ export function OppCard({ o, href, score }: { o: OppRow; href: string; score?: b
         <em>{kind}</em>
       </span>
       <span className="body">
-        <strong>{o.title}</strong>
-        <span className="who">{o.issuer ?? "Organisation not stated"}{town ? ` · ${town}` : ""}</span>
+        <strong>{plain(o.title)}</strong>
+        <span className="who">{o.issuer ? plain(o.issuer) : "Organisation not stated"}{town ? ` · ${town}` : ""}</span>
         <span className="chips">
           {o.status !== "active" && <StatusBadge s={o.status} own={own} />}
           {o.source_id === "manual" ? <span className="badge">Added by you</span> : o.source_id === "ppra-active-tenders" ? (o.verification === "detail_verified" ? <VerifBadge v={o.verification} /> : null) : <span className="badge">via {o.source_name}</span>}

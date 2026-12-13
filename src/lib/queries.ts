@@ -117,3 +117,12 @@ export function movedDeadlines(since: string, country?: string) {
   return getDb().prepare(`SELECT o.id, o.title, c.old_value AS was, c.new_value AS now FROM change_log c JOIN opportunities o ON o.id=c.opportunity_id
     WHERE c.field='closes_at' AND c.changed_at > ? AND o.is_test=0 AND o.status='active' AND ${mine} ORDER BY c.id DESC LIMIT 30`).all(...(country ? [since, countryName(country)] : [since])) as unknown as { id: number; title: string; was: string | null; now: string | null }[];
 }
+
+/** Open notices of the same kind as this one, those in the same city first. */
+export function similarTenders(o: { id: number; procurement_category: string | null; location: string | null }, country?: string, limit = 4) {
+  if (!o.procurement_category) return [];
+  const rows = listOpportunities({ country, category: o.procurement_category }).rows.filter((x) => x.id !== o.id);
+  const city = (o.location ?? "").split(" - ")[0].trim().toLowerCase();
+  const near = city ? rows.filter((x) => (x.location ?? "").toLowerCase().includes(city)) : [];
+  return [...near, ...rows.filter((x) => !near.includes(x))].slice(0, limit);
+}
