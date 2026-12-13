@@ -1,7 +1,6 @@
 import { requireOwner } from "@/lib/auth";
 import { OPP_TYPES, LEAD_FIELDS } from "@/lib/leads";
 import { ActionForm } from "@/components/ActionForm";
-import { Photo } from "@/components/Photo";
 import { createLead, importCsv } from "../work-actions";
 export const dynamic = "force-dynamic";
 
@@ -14,7 +13,6 @@ export default async function Page() {
   await requireOwner();
   return (<><h1>Add leads</h1>
     <p className="lede">Anything you add here is private. Only record business contacts you found openly or that were given to you.</p>
-    <Photo file="desk.jpg" alt="A desk with a laptop, notebook and tea" />
     <h2>One lead</h2>
     <ActionForm action={createLead} className="card" reset>
       <div className="fields">

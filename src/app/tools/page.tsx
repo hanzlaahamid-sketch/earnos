@@ -2,6 +2,7 @@ import Link from "next/link";
 import { TOOLS } from "@/lib/trades";
 import { Planner } from "@/components/Planner";
 import { Banner } from "@/components/Banner";
+import { TOOLS_PICTURE } from "@/lib/slides";
 import { Icon } from "@/components/Icon";
 import { TOOL_ICONS } from "@/lib/icons";
 export const metadata = { title: "Tools" };
@@ -18,7 +19,7 @@ const checks = [
   "Evaluation basis (lowest evaluated bid, QCBS, etc.) and any disqualification clauses.",
 ];
 export default function Page() {
-  return (<><Banner file="blueprints.jpg" alt="Rolled drawings, a hard hat and a ruler on a drafting table" title="Tools" sub="Sums and checklists for a small business. You give the numbers." />
+  return (<><Banner {...TOOLS_PICTURE} title="Tools" sub="Sums and checklists for a small business. You give the numbers." />
     <h2>Money and stock</h2>
     <div className="browse">{Object.entries(TOOLS).map(([id, [name, text]]) => <Link key={id} href={`/tools/${id}`}><Icon name={TOOL_ICONS[id] ?? "draft"} size={28} /><strong>{name}</strong><span>{text}</span></Link>)}</div>
     <h2>Tender deadline planner</h2><Planner />

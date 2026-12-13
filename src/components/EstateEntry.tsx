@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 
 /**
  * One screen held still while the scroll flies the viewer from the lake, through the glass, into the house.
- * The pictures are 4K stills; only their size and opacity move, so it stays smooth on a phone.
+ * The pictures are stills; only their size and opacity move, so it stays smooth on a phone.
  */
 export function EstateEntry({ children }: { children: React.ReactNode }) {
   const track = useRef<HTMLElement>(null);
@@ -37,10 +37,10 @@ export function EstateEntry({ children }: { children: React.ReactNode }) {
   return (
     <section className="estate" ref={track}>
       <div className="estate-stage">
-        {/* eslint-disable-next-line @next/next/no-img-element -- served at its full 4K size on purpose */}
-        <img className="estate-out" src="/images/estate/exterior.jpg" alt="A lit timber and stone house above a still lake at dusk, with snow mountains behind" fetchPriority="high" />
-        {/* eslint-disable-next-line @next/next/no-img-element -- served at its full 4K size on purpose */}
-        <img className="estate-in" src="/images/estate/interior.jpg" alt="Inside the house: a tall living room with a timber ceiling, a fire and a staircase, looking over the lake" />
+        {/* eslint-disable-next-line @next/next/no-img-element -- served at full size on purpose */}
+        <img className="estate-out" src="/images/estate/exterior.jpg" alt="A modern glass and concrete villa reflected in a still pool at dusk, mountains behind" fetchPriority="high" />
+        {/* eslint-disable-next-line @next/next/no-img-element -- served at full size on purpose */}
+        <img className="estate-in" src="/images/estate/interior.jpg" alt="Inside the villa: a tall living room with a glass wall, a floating staircase and a long fireplace" />
         <div className="estate-title" aria-hidden={inside}>
           <h1>Come home to the deal.</h1>
           <p>Private property and construction desk</p>

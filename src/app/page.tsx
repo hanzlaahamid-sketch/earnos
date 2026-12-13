@@ -1,7 +1,9 @@
 import { stats } from "@/lib/queries";
 import { fmtUtcAgo } from "@/components/ui";
-import { Slideshow } from "@/components/Slideshow";
-import { WORK_SLIDES } from "@/lib/slides";
+import { Suspense } from "react";
+import { Hub } from "@/components/Hub";
+import { Headlines, Videos, Reading, Websites } from "@/components/HomeFeeds";
+import { isOwner } from "@/lib/auth";
 import { Atlas } from "@/components/Atlas";
 import { ForYou } from "@/components/ForYou";
 import { DueSoon } from "@/components/DueSoon";
@@ -17,19 +19,24 @@ export default async function Home() {
   const place = await getPlace(); const country = place?.country;
   const s = stats(country); const site = getSite(getDb());
   const hidden = new Set(site.hidden.split(","));
+  const owner = await isOwner();
   return (
     <>
       {/* tells search engines what the site is and how to search it */}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@type": "WebSite", name: "EarnOS", url: "https://earnos-sand.vercel.app/", potentialAction: { "@type": "SearchAction", target: "https://earnos-sand.vercel.app/opportunities?q={search_term_string}", "query-input": "required name=search_term_string" } }) }} />
-      <Atlas title={site.title || (place ? `Find tenders worth bidding on in ${place.name}` : "Find tenders worth bidding on")} sub={site.subtitle || `${s.active} government tenders${country === "PK" ? " from PPRA and the World Bank" : ""}. Every one links to its official notice.`} />
+      <Atlas plain={hidden.has("photo")} title={site.title || (place ? `Find tenders worth bidding on in ${place.name}` : "Find tenders worth bidding on")} sub={site.subtitle || `${s.active} government tenders${country === "PK" ? " from PPRA and the World Bank" : ""}. Every one links to its official notice.`} />
 
       <DueSoon />
       <ForYou country={country} />
       <NewSince />
+      <Hub owner={owner} open={s.active} />
+      <Suspense fallback={<p className="meta">Loading the headlines…</p>}><Headlines country={country ?? ""} /></Suspense>
+      <Suspense fallback={<p className="meta">Loading videos…</p>}><Videos country={country ?? ""} /></Suspense>
       {!hidden.has("closing soon") && <ClosingSoon country={country} />}
+      <Reading />
+      <Websites />
       {!hidden.has("cities") && <Browse country={country} />}
       {!hidden.has("how it works") && <Story />}
-      {!hidden.has("photo") && <><h2>Find your field</h2><div className="wide-show"><Slideshow slides={WORK_SLIDES} /></div></>}
 
       <p className="meta live" style={{ marginTop: 40 }}>{s.last?.status === "ok" ? `Checked against the official sources ${fmtUtcAgo(s.last.finished_at)}.` : "Sources not checked yet."} Coverage is partial.</p>
     </>

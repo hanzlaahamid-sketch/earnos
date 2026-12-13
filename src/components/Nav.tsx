@@ -45,7 +45,7 @@ export function Nav({ owner, preview, member, fresh = 0 }: { owner: boolean; pre
   return (
     <header className={open ? "top open" : "top"} ref={ref}>
       <div className="top-row">
-        <Link href={owner ? "/earnos" : "/"} className="brand" onClick={shut}><Mark size={26} /><span>EarnOS</span></Link>
+        <Link href="/" className="brand" onClick={shut}><Mark size={26} /><span>EarnOS</span></Link>
         <button type="button" className="top-toggle" aria-expanded={open} aria-controls="top-menu" aria-label={open ? "Close menu" : "Open menu"} onClick={() => setOpen(!open)}><Icon name={open ? "close" : "menu"} size={22} /></button>
         <div className="top-menu" id="top-menu">
           <nav aria-label="Main">
