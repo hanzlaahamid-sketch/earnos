@@ -8,6 +8,7 @@ import { getPlace } from "@/lib/place";
 import { isOwner } from "@/lib/auth";
 import { rank } from "@/lib/fit";
 import { Banner } from "@/components/Banner";
+import { FIELD_SLIDES } from "@/lib/slides";
 import { CopyText } from "@/components/CopyText";
 import { OppCard } from "@/components/ui";
 
@@ -25,7 +26,7 @@ export default async function Page({ params }: { params: Promise<{ field: string
   const clients = field.slug === "freelancing-and-entrepreneurship";
   return (<>
     <p className="meta"><Link href="/business">All fields</Link></p>
-    <Banner file={field.photo} alt={field.alt} title={field.name} sub={field.line} />
+    <Banner slides={FIELD_SLIDES[field.slug]} title={field.name} sub={field.line} />
     <nav className="jump" aria-label="In this field">
       {field.trades.map((t) => <a key={t} href={`#${t}`}>{tradeBySlug(t)!.name}</a>)}
       {clients && <a href="#clients">Finding clients</a>}

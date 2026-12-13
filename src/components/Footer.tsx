@@ -30,7 +30,7 @@ export function Footer({ owner, preview }: { owner: boolean; preview?: boolean }
             </nav>))}
         </div>
         <p className="credits">Data from {OUTSIDE.map(([label, href]) => <a key={href} href={href} target="_blank" rel="noopener noreferrer">{label}</a>)}</p>
-        <p className="small">Listings can be out of date or wrong. Check the original source before you act. Nothing here promises work or income.</p>
+        <p className="small">Listings can be out of date or wrong. Check the original source before you act. Nothing here promises work or income. Some pictures were made with AI.</p>
       </div>
     </footer>
   );

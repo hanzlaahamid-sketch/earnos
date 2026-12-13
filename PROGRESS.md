@@ -42,6 +42,9 @@
   tasks itself and retries with the stronger model. Pictures use FLUX.2 klein with a rewritten prompt.
   Not pushed.
 
+- Slideshows on Industries, field, trade and home pages (`slides.ts`, `Slideshow.tsx`) with eight new
+  pictures made with FLUX.2; a live dot and rise-on-scroll.
+
 ## Next up
 
 - Step 8.

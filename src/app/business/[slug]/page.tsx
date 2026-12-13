@@ -13,6 +13,7 @@ import { ToolsQueue } from "@/components/ToolsQueue";
 import { rank } from "@/lib/fit";
 import { cookies } from "next/headers";
 import { DESKS } from "@/lib/desks";
+import { TRADE_SLIDES } from "@/lib/slides";
 import { fieldOf } from "@/lib/fields";
 import { videosFor } from "@/lib/social";
 import { readPrefs } from "@/lib/prefs";
@@ -40,7 +41,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   const mine = jar.get("earnos_trade")?.value === trade.slug;
   return (<>
     <p className="meta"><Link href="/business">All fields</Link>{fieldOf(trade.slug) && <> / <Link href={`/business/field/${fieldOf(trade.slug)!.slug}`}>{fieldOf(trade.slug)!.name}</Link></>}</p>
-    <Banner file={["contractor", "manufacturer", "real-estate", "transport"].includes(trade.slug) ? "blueprints.jpg" : "desk.jpg"} alt="" title={trade.name} sub={`${trade.line}.`} />
+    <Banner slides={TRADE_SLIDES[trade.slug]} title={trade.name} sub={`${trade.line}.`} />
     <nav className="jump" aria-label="On this page">
       <a href="#track">{desk.track.title}</a><a href="#book">Day book</a><a href="#tools">Tools</a><a href="#tenders">Tenders</a><a href="#watch">Videos</a>
       <MyWork slug={trade.slug} mine={mine} />

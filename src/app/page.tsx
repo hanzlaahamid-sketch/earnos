@@ -1,6 +1,7 @@
 import { stats } from "@/lib/queries";
 import { fmtUtcAgo } from "@/components/ui";
-import { Photo } from "@/components/Photo";
+import { Slideshow } from "@/components/Slideshow";
+import { WORK_SLIDES } from "@/lib/slides";
 import { Atlas } from "@/components/Atlas";
 import { ForYou } from "@/components/ForYou";
 import { DueSoon } from "@/components/DueSoon";
@@ -28,11 +29,9 @@ export default async function Home() {
       {!hidden.has("closing soon") && <ClosingSoon country={country} />}
       {!hidden.has("cities") && <Browse country={country} />}
       {!hidden.has("how it works") && <Story />}
-      {!hidden.has("photo") && <div className="parallax">
-        <Photo file="hero-site.jpg" alt="Construction site with scaffolding below the Margalla Hills" priority />
-      </div>}
+      {!hidden.has("photo") && <><h2>Find your field</h2><div className="wide-show"><Slideshow slides={WORK_SLIDES} /></div></>}
 
-      <p className="meta" style={{ marginTop: 40 }}>{s.last?.status === "ok" ? `Checked against the official sources ${fmtUtcAgo(s.last.finished_at)}.` : "Sources not checked yet."} Coverage is partial.</p>
+      <p className="meta live" style={{ marginTop: 40 }}>{s.last?.status === "ok" ? `Checked against the official sources ${fmtUtcAgo(s.last.finished_at)}.` : "Sources not checked yet."} Coverage is partial.</p>
     </>
   );
 }
