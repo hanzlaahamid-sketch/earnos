@@ -5,13 +5,18 @@ import { usePathname } from "next/navigation";
 import { Mark } from "./Art";
 import { Icon, type IconName } from "./Icon";
 import { TimeZone } from "./TimeZone";
+import { FIELDS } from "@/lib/fields";
 import { logout } from "@/app/earnos/actions";
 
 type Item = [href: string, label: string, icon: IconName];
-const PUBLIC: Item[] = [["/my", "My desk", "home"], ["/daybook", "Day book", "draft"], ["/feed", "Feed", "video"], ["/news", "News", "globe"], ["/opportunities", "Opportunities", "search"], ["/resources", "Free stuff", "box"], ["/business", "Business", "shop"], ["/tools", "Tools", "wrench"]];
-const MORE: [string, Item[]][] = [["More", [["/messages", "Messages", "chat"], ["/pricing", "Pricing", "money"], ["/guides", "Guides", "draft"], ["/construction", "Construction", "hardhat"], ["/saved", "Saved", "bookmark"], ["/library", "Posts", "image"], ["/blog", "Blog", "draft"], ["/about", "About", "user"]]]];
-const OWNER: Item[] = [["/earnos/me", "My space", "user"], ["/earnos/brain", "Brain", "chat"], ["/earnos", "Today", "today"], ["/feed", "Feed", "video"], ["/news", "News", "globe"], ["/resources", "Free stuff", "box"], ["/daybook", "Day book", "draft"]];
+const PUBLIC: Item[] = [["/opportunities", "Tenders", "search"], ["/daybook", "Day book", "draft"], ["/feed", "Feed", "video"], ["/news", "News", "globe"]];
+const MORE: [string, Item[]][] = [["More", [["/my", "My desk", "home"], ["/tools", "Tools", "wrench"], ["/resources", "Free stuff", "box"], ["/messages", "Messages", "chat"], ["/guides", "Guides", "draft"], ["/pricing", "Pricing", "money"], ["/construction", "Construction", "hardhat"], ["/saved", "Saved", "bookmark"], ["/library", "Posts", "image"], ["/blog", "Blog", "draft"], ["/about", "About", "user"]]]];
+const OWNER: Item[] = [["/earnos/me", "My space", "user"], ["/earnos/brain", "Brain", "chat"]];
+const OWNER_MORE: [string, Item[]][] = [["More", [["/earnos", "Today", "today"], ["/daybook", "Day book", "draft"], ["/feed", "Feed", "video"], ["/news", "News", "globe"], ["/resources", "Free stuff", "box"]]]];
+
 type Card = [href: string, label: string, icon: IconName, text: string];
+const FIELD_ICONS: Record<string, IconName> = { "shops-and-trade": "shop", "construction-and-property": "hardhat", "freelancing-and-entrepreneurship": "globe", "clinics-and-education": "cap", "food-and-farming": "leaf" };
+const INDUSTRIES: [string, Card[]] = ["Industries", [...FIELDS.map((f): Card => [`/business/field/${f.slug}`, f.name, FIELD_ICONS[f.slug] ?? "shop", f.line]), ["/business", "All fields", "forward", "Every kind of business on one page"]]];
 const GROUPS: [string, Card[]][] = [
   ["Find", [["/earnos/find", "Leads", "search", "Businesses with a phone number, by field and city"], ["/earnos/opportunities?type=government_tender", "Contracts", "draft", "Government tenders with their deadlines"], ["/earnos/opportunities?type=freelance", "Jobs", "globe", "Remote work open to your country"], ["/earnos/leads", "Add your own", "plus", "Type one in or import a list"], ["/business", "By business", "shop", "Tenders and tools for your line of work"], ["/earnos/radar", "Market radar", "sources", "What is in demand right now"]]],
   ["Reach", [["/earnos/contacts", "Contacts", "people", "Messages you send yourself, and replies"], ["/earnos/calls", "Calls", "phone", "Who to ring next and what to say"], ["/earnos/connectors", "Connectors", "globe", "Send your posts to other websites"], ["/library", "Posts", "image", "Pictures and videos on your website"], ["/blog", "Blog", "draft", "Articles on your website"]]],
@@ -45,17 +50,17 @@ export function Nav({ owner, preview, member, fresh = 0 }: { owner: boolean; pre
         <div className="top-menu" id="top-menu">
           <nav aria-label="Main">
             {(owner ? OWNER : PUBLIC).map(link)}
-            {!owner && MORE.map(([label, items]) => (
-              <div className="drop" key={label}>
-                <button type="button" aria-expanded={menu === label} onClick={() => setMenu(menu === label ? null : label)}>{label}<Icon name="chevron" size={14} /></button>
-                <div className={menu === label ? "drop-list shown" : "drop-list"}>{items.map(link)}</div>
-              </div>))}
-            {owner && GROUPS.map(([label, cards]) => (
+            {(owner ? [INDUSTRIES, ...GROUPS] : [INDUSTRIES]).map(([label, cards]) => (
               <div className="mega-item" key={label}>
                 <button type="button" aria-expanded={menu === label} onClick={() => setMenu(menu === label ? null : label)}>{label}<Icon name="chevron" size={14} /></button>
                 <div className={menu === label ? "mega shown" : "mega"}>
                   {cards.map(([href, title, icon, text]) => <Link key={href} href={href} className="mega-card" onClick={shut}><Icon name={icon} size={24} /><strong>{title}</strong><span>{text}</span></Link>)}
                 </div>
+              </div>))}
+            {(owner ? OWNER_MORE : MORE).map(([label, items]) => (
+              <div className="drop" key={label}>
+                <button type="button" aria-expanded={menu === label} onClick={() => setMenu(menu === label ? null : label)}>{label}<Icon name="chevron" size={14} /></button>
+                <div className={menu === label ? "drop-list shown" : "drop-list"}>{items.map(link)}</div>
               </div>))}
           </nav>
           <div className="top-end">

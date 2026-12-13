@@ -57,9 +57,10 @@ export function ImageMaker({ start, fast }: { start: string; fast: boolean }) {
     if (fast) {
       setStatus("Drawing…");
       try {
-        const r = await fetch("/api/image", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ prompt: `${text}, ${LOOKS[look][1]}` }) });
+        const r = await fetch("/api/image", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ prompt: text, look: LOOKS[look][1], shape }) });
         const out = (await r.json()) as { image?: string; message?: string };
         if (!out.image) throw new Error(out.message || "That did not work.");
+        // the better model draws the shape asked for; a square from the stand-in is cut to fit
         const src = await crop(`data:image/jpeg;base64,${out.image}`, width, height);
         setMade((old) => [{ id: crypto.randomUUID(), src, prompt: text }, ...old].slice(0, 8));
         setShown(0);

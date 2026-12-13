@@ -5,6 +5,7 @@ import { GUIDES, faqJson } from "../src/lib/guides";
 import { DESKS } from "../src/lib/desks";
 import { total, type Row } from "../src/lib/tracker";
 import { TRADES } from "../src/lib/trades";
+import { FIELDS } from "../src/lib/fields";
 
 const day = "2026-12-13";
 const khata: Credit[] = [
@@ -70,5 +71,13 @@ describe("a page for every business", () => {
     expect(total(rows, DESKS.restaurant.track)).toBe(600);
     expect(total([{ id: 1, stage: 0, values: { amount: "5000", fuel: "1200", other: "300" } }], DESKS.transport.track)).toBe(3500);
     expect(total(rows, DESKS["cold-outreach"].track)).toBeNull();
+  });
+});
+
+describe("fields", () => {
+  it("put every trade in exactly one field", () => {
+    const listed = FIELDS.flatMap((f) => f.trades);
+    expect([...listed].sort()).toEqual(TRADES.map((t) => t.slug).sort());
+    expect(new Set(FIELDS.map((f) => f.slug)).size).toBe(FIELDS.length);
   });
 });

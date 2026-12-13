@@ -37,6 +37,11 @@
 - Owner's "My space" (`/earnos/me`), messages between any signed-in people (opt-in listing, blocking), pop-up notices, profile name
   and colour (`box.ts`, `inbox.ts`). Not pushed until the owner says.
 
+- Fields: `/business` lists five fields, `/business/field/[field]` has a section per trade, each with its own
+  page (`fields.ts`). Luxury finish (Bodoni Moda headings, thin rules, short menu). Brain finishes written
+  tasks itself and retries with the stronger model. Pictures use FLUX.2 klein with a rewritten prompt.
+  Not pushed.
+
 ## Next up
 
 - Step 8.

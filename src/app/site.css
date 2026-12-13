@@ -3,7 +3,7 @@
   color-scheme:dark;
   --bg:#08080a;--soft:#111114;--surface:rgb(255 255 255/.035);--field:rgb(255 255 255/.05);--ink:#f4f4f5;--muted:#a1a1aa;--faint:#75757e;--line:rgb(255 255 255/.09);--strong:rgb(255 255 255/.18);
   --brand:#f4f4f5;--brand-ink:#0a0a0b;--tint:rgb(255 255 255/.08);--urgent:#e8c48a;--urgent-bg:#2a2315;--ok:#8fd3ae;--ok-bg:#10241a;--bad:#f0a5a0;--bad-bg:#2a1516;--warn:#e8c48a;--warn-bg:#2a2315;
-  --r:12px;--r-s:8px;--panel:#0f1012;
+  --r:3px;--r-s:2px;--panel:#0f1012;
   --shadow:0 18px 50px -20px rgb(0 0 0/.7);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -493,3 +493,47 @@ body:has(.shorts) .toast{bottom:auto;top:76px}
 .side-list{padding:10px;max-height:70vh;overflow-y:auto}.side-list .threads{max-height:none;padding:8px 0 0;overflow:visible}
 .threads button{grid-template-columns:auto minmax(0,1fr);column-gap:10px}.threads button .face{grid-row:1/span 3}.threads button>:not(.face){grid-column:2}
 .face{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;color:#0a0a0b;font-style:normal;font-weight:600}
+
+/* ---------- the finish: a display serif, thin rules, square corners and room around things ---------- */
+h1,h2,.brand,.lead-story strong,.field-row h2 a{font-family:var(--display),Georgia,serif;font-optical-sizing:auto;font-weight:500;letter-spacing:-.005em}
+h1{font-size:clamp(2.3rem,4.6vw,3.9rem);line-height:1.06;margin-bottom:18px}
+h2{font-size:clamp(1.4rem,2vw,1.85rem);line-height:1.2;margin:72px 0 22px}
+.atlas h1{font-weight:500;letter-spacing:-.012em;font-size:clamp(2.6rem,6vw,5rem)}
+.banner{height:clamp(260px,34vw,420px)}.banner h1{font-size:clamp(2.2rem,4.4vw,3.6rem)}
+main{padding:56px 0 120px}
+.lede{font-size:1.12rem;line-height:1.7;margin-bottom:40px}
+.top-row{min-height:76px}
+.top .brand{font-size:1.45rem}
+.top nav>a,.top nav .drop>button,.top nav .mega-item>button,.top-end a,.top-end button{font-size:.72rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;border-radius:0;background:none}
+.top nav>a:hover,.top nav .drop>button:hover,.top nav .mega-item>button:hover,.top-end a:hover,.top-end button:hover{background:none;color:var(--ink)}
+.top nav>a[aria-current=page],.top nav .drop>button[aria-expanded=true],.top nav .mega-item>button[aria-expanded=true]{background:none;color:var(--ink);box-shadow:inset 0 -1px 0 var(--ink)}
+.top-end .signin-link{background:none;color:var(--ink);border:1px solid var(--strong)}.top-end .signin-link:hover{background:var(--brand);color:var(--brand-ink)}
+button,.btn{font-size:.74rem;font-weight:600;letter-spacing:.13em;text-transform:uppercase;padding:11px 22px}
+.rail-actions button,.threads button,button.choice,.side-toggle,.top-toggle,.mega-card{text-transform:none;letter-spacing:0}
+.card,.panel{background:transparent;border-width:1px 0 0;border-radius:0;padding-inline:0}
+.notice,.inbox .panel,.quick.panel,.book .panel,.tracker.panel,body:has(.atlas) .panel{border-width:1px;padding-inline:22px;background:var(--panel)}
+.browse{gap:0;column-gap:40px}.browse a,button.choice{border-width:1px 0 0;border-radius:0;background:none;padding:22px 0}
+.browse a:hover,button.choice:hover{box-shadow:none;border-color:var(--ink);background:none}
+.tickets{background:transparent;border-width:1px 0;border-radius:0}
+body:has(.atlas) .tickets{background:var(--panel);border-width:1px}
+.ticket .chips .badge{border:0;padding:0}
+
+/* a page that opens with words, then fields as large editorial rows */
+.opening{max-width:720px;margin-bottom:64px}.opening p{color:var(--muted);font-size:1.15rem;margin:0}
+.fields-list{display:grid;gap:88px}
+.field-row{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:56px;align-items:center}
+.field-row:nth-child(even) .field-photo{order:2}
+.field-photo{display:block;overflow:hidden;aspect-ratio:4/3}.field-photo .photo{width:100%;height:100%;aspect-ratio:auto;margin:0;border-radius:0;transition:transform .9s cubic-bezier(.16,1,.3,1)}.field-row:hover .field-photo .photo{transform:scale(1.04)}
+.field-row h2{margin:0 0 12px;font-size:clamp(1.8rem,3vw,2.6rem)}.field-row h2 a{text-decoration:none}
+.field-row p{color:var(--muted);max-width:42ch;margin:0 0 24px}
+.field-row ul{list-style:none;margin:0;padding:0}.field-row li{border-top:1px solid var(--line)}.field-row li:last-child{border-bottom:1px solid var(--line)}
+.field-row li a{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;text-decoration:none}.field-row li a:hover{padding-inline:8px;background:var(--tint)}.field-row li a{transition:padding .25s,background-color .25s}
+
+.niche{padding-top:28px;margin-top:64px;border-top:1px solid var(--strong)}
+.niche-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px}.niche-head h2{margin:0;padding:0;border:0}.niche-head p{margin:8px 0 0;color:var(--muted)}
+.niche-body{display:grid;gap:32px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));margin:28px 0}
+.niche h3{font-size:.72rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin:0 0 10px}
+.niche ul{list-style:none;margin:0;padding:0}.niche-body li{padding:7px 0;border-top:1px solid var(--line);font-size:.92rem}
+.message-block{margin-top:20px}
+@media (max-width:860px){.field-row{grid-template-columns:1fr;gap:20px}.field-row:nth-child(even) .field-photo{order:0}main{padding:36px 0 80px}h2{margin-top:52px}.fields-list{gap:56px}}
+.ask,.ask button,.ticket .badge,.tracker.panel,.quick.panel,.figure,.open-book{border-radius:var(--r)!important}

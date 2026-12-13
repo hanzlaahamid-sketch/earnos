@@ -7,7 +7,7 @@ import { getDb } from "@/lib/db";
 import { getSite, ACCENTS } from "@/lib/settings";
 import "./site.css";
 import "./estate.css";
-import { Inter } from "next/font/google";
+import { Inter, Bodoni_Moda } from "next/font/google";
 import { Nav } from "@/components/Nav";
 import { Visit } from "@/components/Visit";
 import { InstallHint } from "@/components/InstallHint";
@@ -20,6 +20,8 @@ import { Footer } from "@/components/Footer";
 import { isOwner, authConfigured, signedInEmail } from "@/lib/auth";
 
 const font = Inter({ subsets: ["latin"], variable: "--font", axes: ["opsz"] });
+// a high-contrast display face for headings only
+const display = Bodoni_Moda({ subsets: ["latin"], variable: "--display", axes: ["opsz"] });
 
 export const viewport: Viewport = { themeColor: "#08080a", colorScheme: "dark" };
 
@@ -46,7 +48,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const member = owner ? null : await signedInEmail();
   const fresh = (await newSince()).length;
   return (
-    <html lang="en" suppressHydrationWarning className={font.variable}>
+    <html lang="en" suppressHydrationWarning className={`${font.variable} ${display.variable}`}>
       <body style={tint ? ({ "--brand": tint, "--brand-ink": COLOURS.includes(own) ? "#0a0a0b" : "#fff", "--c1": tint } as React.CSSProperties) : undefined}>
         <a href="#main" style={{ position: "absolute", left: -999 }} className="skip">Skip to content</a>
         <Offline />
