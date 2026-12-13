@@ -2,6 +2,9 @@ import { describe, it, expect } from "vitest";
 import { totals, owing, sellItem, toReorder, type Entry, type Credit, type Item } from "../src/lib/daybook";
 import { hasAccess, PAID } from "../src/lib/plans";
 import { GUIDES, faqJson } from "../src/lib/guides";
+import { DESKS } from "../src/lib/desks";
+import { total, type Row } from "../src/lib/tracker";
+import { TRADES } from "../src/lib/trades";
 
 const day = "2026-12-13";
 const khata: Credit[] = [
@@ -48,5 +51,24 @@ describe("guides", () => {
       expect(JSON.parse(faqJson(g)).mainEntity).toHaveLength(g.faq.length);
     }
     expect(faqJson({ ...GUIDES[0], faq: [["</script>", "x"]] })).not.toContain("<");
+  });
+});
+
+describe("a page for every business", () => {
+  it("gives each trade its own day book words and tracker", () => {
+    for (const t of TRADES) {
+      const d = DESKS[t.slug];
+      expect(d, t.slug).toBeTruthy();
+      const keys = d.track.fields.map((f) => f.key);
+      expect(keys).toContain("name");
+      expect(new Set(keys).size).toBe(keys.length);
+      if (d.track.total) for (const k of [d.track.total.plus, ...(d.track.total.minus ?? [])]) expect(keys, `${t.slug} ${k}`).toContain(k);
+    }
+  });
+  it("adds up what is still open and takes costs off", () => {
+    const rows: Row[] = [{ id: 1, stage: 0, values: { amount: "1000", advance: "400" } }, { id: 2, stage: 3, values: { amount: "500" } }];
+    expect(total(rows, DESKS.restaurant.track)).toBe(600);
+    expect(total([{ id: 1, stage: 0, values: { amount: "5000", fuel: "1200", other: "300" } }], DESKS.transport.track)).toBe(3500);
+    expect(total(rows, DESKS["cold-outreach"].track)).toBeNull();
   });
 });

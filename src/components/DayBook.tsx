@@ -12,7 +12,7 @@ const keep = (key: string, value: unknown) => { try { localStorage.setItem(`earn
 const newId = () => Date.now();
 const wa = (text: string, phone = "") => { const n = cleanNumber(phone); return `https://wa.me/${n ? forWhatsApp(n) : ""}?text=${encodeURIComponent(text)}`; };
 
-export function DayBook({ words }: { words: Words }) {
+export function DayBook({ words, goods = true }: { words: Words; goods?: boolean }) {
   const [ready, setReady] = useState(false);
   const [entries, setEntries] = useState<Entry[]>([]);
   const [khata, setKhata] = useState<Credit[]>([]);
@@ -68,7 +68,7 @@ export function DayBook({ words }: { words: Words }) {
       <label className="big">Amount<input inputMode="decimal" type="number" min="0" step="any" value={f.amount} onChange={(e) => setF({ ...f, amount: e.target.value })} placeholder="0" /></label>
       <label>{words.person} (for credit)<input list="book-people" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></label>
       <datalist id="book-people">{[...new Set(khata.map((c) => c.name))].map((n) => <option key={n} value={n} />)}</datalist>
-      {stock.length > 0 && <><label>Item sold<select value={f.item} onChange={(e) => setF({ ...f, item: e.target.value })}><option value="">Not from the list</option>{stock.map((i) => <option key={i.id} value={i.id}>{i.name} ({i.qty})</option>)}</select></label>
+      {goods && stock.length > 0 && <><label>Item sold<select value={f.item} onChange={(e) => setF({ ...f, item: e.target.value })}><option value="">Not from the list</option>{stock.map((i) => <option key={i.id} value={i.id}>{i.name} ({i.qty})</option>)}</select></label>
         <label>How many<input type="number" min="1" inputMode="numeric" value={f.qty} onChange={(e) => setF({ ...f, qty: e.target.value })} /></label></>}
       <label>Note<input value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} /></label>
       <div className="buttons">
@@ -88,10 +88,10 @@ export function DayBook({ words }: { words: Words }) {
           <a className="btn ghost" href={wa(reminder(d.name, money(d.amount), shop), phones[d.name])} target="_blank" rel="noopener noreferrer"><Icon name="chat" size={14} />Remind</a>
         </li>)}</ul>}
       </section>
-      <section className="panel"><h2>Running low</h2>
+      {goods && <section className="panel"><h2>Running low</h2>
         {!low.length ? <p className="meta">{stock.length ? "Nothing is low." : <>Add your goods under <Link href="/tools/stock">Stock list</Link> and they appear here.</>}</p>
           : <><ul className="lines">{low.map((i) => <li key={i.id}><strong>{i.name}</strong><b>{i.qty} left</b></li>)}</ul><a className="btn" href={wa(orderList(low))} target="_blank" rel="noopener noreferrer"><Icon name="send" size={14} />Send order on WhatsApp</a></>}
-      </section>
+      </section>}
     </div>
 
     <section className="panel"><h2>Today</h2>

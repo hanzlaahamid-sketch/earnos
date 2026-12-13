@@ -31,6 +31,9 @@
 
 - Monetization step 7: `/guides` with a template, FAQ data and three pages (`guides.ts`).
 
+- A page for every business (`/business/[slug]`): daily jobs, its own tracker, day book, tools, tenders,
+  videos (`desks.ts`, `Tracker.tsx`); `/my` goes to it. This covers step 12.
+
 ## Next up
 
 - Step 8.
