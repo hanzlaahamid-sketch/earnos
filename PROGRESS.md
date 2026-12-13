@@ -23,6 +23,12 @@
 - Step 7, add to home screen: offered from the second visit, once; instructions on iPhone (`install.ts`,
   `InstallHint.tsx`). Committed, not pushed.
 
+- Day book (`/daybook`): sales, expenses, udhaar with WhatsApp reminders, reorder list, day summary. Uses
+  the khata and stock lists. Committed, not pushed.
+- Monetization steps 1 to 3: `db/monetization.sql` (the owner runs it in Supabase), `plans.ts` with
+  `hasAccess`, `/pricing`. Payments closed, nothing locked. Next: Paddle checkout and webhook, after
+  Paddle confirms Pakistan payouts and Vercel is on Pro. Committed, not pushed.
+
 ## Next up
 
 - Step 8.

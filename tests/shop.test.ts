@@ -1,0 +1,39 @@
+import { describe, it, expect } from "vitest";
+import { totals, owing, sellItem, toReorder, type Entry, type Credit, type Item } from "../src/lib/daybook";
+import { hasAccess, PAID } from "../src/lib/plans";
+
+const day = "2026-12-13";
+const khata: Credit[] = [
+  { id: 1, name: "Ali", amount: 500, gave: true, note: "", on: day }, { id: 2, name: "Ali", amount: 200, gave: false, note: "", on: day },
+  { id: 3, name: "Sana", amount: 900, gave: true, note: "", on: "2026-12-01" }, { id: 4, name: "Paid up", amount: 50, gave: true, note: "", on: day }, { id: 5, name: "Paid up", amount: 50, gave: false, note: "", on: day },
+];
+
+describe("day book", () => {
+  it("counts cash without credit given, and only for that day", () => {
+    const entries: Entry[] = [{ id: 1, on: day, kind: "sale", amount: 1000, note: "" }, { id: 2, on: day, kind: "expense", amount: 300, note: "" }, { id: 3, on: "2026-12-12", kind: "sale", amount: 9999, note: "" }];
+    expect(totals(entries, khata, day)).toMatchObject({ sales: 1000, expenses: 300, given: 550, back: 250, cash: 950 });
+  });
+  it("lists who still owes, largest first", () => { expect(owing(khata)).toEqual([{ name: "Sana", amount: 900 }, { name: "Ali", amount: 300 }]); });
+  it("takes sold goods off the shelf and works out the profit", () => {
+    const stock: Item[] = [{ id: 7, name: "Sugar", qty: 6, low: 4, buy: 100, sell: 120 }];
+    const sold = sellItem(stock, 7, 3)!;
+    expect(sold).toMatchObject({ amount: 360, profit: 60, note: "3 x Sugar" });
+    expect(toReorder(sold.stock).map((i) => i.name)).toEqual(["Sugar"]);
+    expect(sellItem(stock, 99, 1)).toBeNull();
+  });
+});
+
+describe("plans", () => {
+  const now = Date.parse("2026-12-13T00:00:00Z");
+  it("locks nothing until payments are open, and never locks the daily tools", () => {
+    expect(hasAccess(null, "export")).toBe(true);
+    expect(hasAccess(null, "daybook", true)).toBe(true);
+    for (const f of PAID) expect(hasAccess(null, f, true, now)).toBe(false);
+  });
+  it("keeps lifetime for good and ends a period plan when it runs out", () => {
+    expect(hasAccess({ plan: "lifetime" }, "export", true, now)).toBe(true);
+    expect(hasAccess({ plan: "monthly", until: "2027-01-01" }, "sync", true, now)).toBe(true);
+    expect(hasAccess({ plan: "yearly", until: "2026-12-01" }, "sync", true, now)).toBe(false);
+    expect(hasAccess({ plan: "free" }, "sync", true, now)).toBe(false);
+  });
+});
