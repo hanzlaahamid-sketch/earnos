@@ -12,12 +12,24 @@ export function ClosingSoon({ country }: { country?: string }) {
   </>);
 }
 
+function Bars({ title, rows, param }: { title: string; rows: { name: string; n: number }[]; param: string }) {
+  const most = Math.max(...rows.map((r) => r.n));
+  return (
+    <section className="panel">
+      <h2>{title}</h2>
+      <ul className="bars">{rows.map((r) => <li key={r.name}><Link href={`/opportunities?${param}=${encodeURIComponent(r.name)}`}><span>{r.name}</span><i><u style={{ width: `${Math.max(3, (r.n / most) * 100)}%` }} /></i><b>{r.n}</b></Link></li>)}</ul>
+    </section>
+  );
+}
+
 export function Browse({ country }: { country?: string }) {
   const { cities, categories } = browseCounts(country);
-  return (<>
-    {cities.length > 0 && <><div className="section-head"><h2>By city</h2></div><div className="browse">{cities.map((c) => <Link key={c.name} href={`/opportunities?q=${encodeURIComponent(c.name)}`}><b>{c.n}</b><span>{c.name}</span></Link>)}</div></>}
-    {categories.length > 0 && <><div className="section-head"><h2>By kind of work</h2></div><div className="browse">{categories.map((c) => <Link key={c.name} href={`/opportunities?category=${encodeURIComponent(c.name)}`}><b>{c.n}</b><span>{c.name}</span></Link>)}</div></>}
-  </>);
+  return (
+    <div className="split">
+      {cities.length > 0 && <Bars title="Where the work is" rows={cities} param="q" />}
+      {categories.length > 0 && <Bars title="What is being bought" rows={categories} param="category" />}
+    </div>
+  );
 }
 
 const STEPS = [

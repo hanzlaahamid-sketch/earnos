@@ -7,13 +7,13 @@ import { getDb } from "@/lib/db";
 import { getSite, ACCENTS } from "@/lib/settings";
 import "./site.css";
 import "./estate.css";
-import { Geist } from "next/font/google";
+import { Inter } from "next/font/google";
 import { Nav } from "@/components/Nav";
 import { load } from "@/lib/sync";
 import { Footer } from "@/components/Footer";
 import { isOwner, authConfigured, signedInEmail } from "@/lib/auth";
 
-const font = Geist({ subsets: ["latin"], variable: "--font" });
+const font = Inter({ subsets: ["latin"], variable: "--font", axes: ["opsz"] });
 
 export const viewport: Viewport = { themeColor: "#08080a", colorScheme: "dark" };
 
