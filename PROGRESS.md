@@ -12,7 +12,9 @@
   are chosen (`SaveSearch.tsx`, shared `alerts-store.ts`). Committed, not pushed.
 - Step 4, saved and closing soon: a strip on the home page for saved tenders closing within three days and
   not yet sent in, with the calendar link (`DueSoon.tsx`, shared `saved-store.ts`). Committed, not pushed.
+- Step 5, save from any row: a bookmark on every public tender row (`OppCard`), not on owner or Brain
+  lists. Committed, not pushed.
 
 ## Next up
 
-- Step 5.
+- Step 6.

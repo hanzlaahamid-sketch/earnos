@@ -361,3 +361,9 @@ body:has(.atlas) .tickets+.section-head{margin-top:16px}
 .due h2{margin:0 0 6px;font-size:.95rem;color:var(--urgent)}
 .due ul{list-style:none;margin:0;padding:0}.due li{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline;padding:8px 0;border-top:1px solid var(--line);font-size:.88rem}
 .due li>a:first-child{flex:1 1 320px;min-width:0;text-decoration:none;font-weight:500}.due li span{color:var(--muted)}
+/* save from the row itself */
+.saveable{position:relative}.saveable .ticket{padding-right:62px}
+.saveable .row-save{position:absolute;right:12px;top:50%;translate:0 -50%;width:38px;min-height:38px;padding:0;background:none;border-color:transparent;color:var(--faint)}
+.saveable .row-save:hover{background:var(--tint);color:var(--ink)}
+.saveable .row-save[aria-pressed=true]{color:var(--urgent);border-color:var(--line);background:none}
+@container (max-width:780px){.saveable .row-save{top:10px;translate:none;right:8px}}

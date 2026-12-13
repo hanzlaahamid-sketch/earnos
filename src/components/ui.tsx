@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SaveButton } from "./Save";
 import type { OppRow } from "@/lib/queries";
 import { daysUntil } from "@/lib/pipeline/status";
 import { Icon } from "./Icon";
@@ -24,7 +25,7 @@ export function OppCard({ o, href, score }: { o: OppRow; href: string; score?: b
   const pay = o.estimated_value ? `${o.currency} ${o.estimated_value.toLocaleString("en")}` : /Pay as published: ([^·]+)/.exec(o.procurement_type ?? "")?.[1]?.trim();
   const own = o.source_id !== "ppra-active-tenders";
   const town = o.location?.replace(/[\s.]*-\s*Pakistan$/i, "").replace(/^[a-z]/, (c) => c.toUpperCase());
-  return (
+  const card = (
     <Link href={href} className={`ticket k-${kind.toLowerCase()}${left !== null && left >= 0 && left <= 3 ? " urgent" : ""}`}>
       <span className="stub">
         {days !== null && days <= 0 ? <><b>0</b><small>closed</small></> : left === null ? <><b className="open">Open</b><small>no deadline</small></>
@@ -44,6 +45,9 @@ export function OppCard({ o, href, score }: { o: OppRow; href: string; score?: b
       </span>
     </Link>
   );
+  // a button cannot sit inside a link, so the row holds both; the owner's own pages have their own tools
+  if (!href.startsWith("/opportunities/")) return card;
+  return <div className="saveable">{card}<SaveButton compact tender={{ id: o.id, title: o.title, closes: o.closes_at }} /></div>;
 }
 
 export function Filters({ action, q, status, category, module, categories, showModule, types, type }: { action: string; q?: string; status?: string; category?: string; module?: string; categories: string[]; showModule?: boolean; types?: Record<string, string>; type?: string }) {

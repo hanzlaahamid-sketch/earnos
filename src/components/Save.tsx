@@ -8,12 +8,12 @@ import { readSaved as read, writeSaved as write, type SavedTender } from "@/lib/
 const STAGES = ["Shortlisted", "Preparing", "Submitted", "Won", "Lost"];
 
 /** Visitors keep tenders in their own browser; no account, nothing sent to us. */
-export function SaveButton({ tender }: { tender: SavedTender }) {
+export function SaveButton({ tender, compact }: { tender: SavedTender; compact?: boolean }) {
   const [on, setOn] = useState(false);
   // eslint-disable-next-line react-hooks/set-state-in-effect -- what is saved only exists in the browser
   useEffect(() => setOn(read().some((t) => t.id === tender.id)), [tender.id]);
   const toggle = () => { const rest = read().filter((t) => t.id !== tender.id); write(on ? rest : [tender, ...rest].slice(0, 100)); setOn(!on); };
-  return <button type="button" className="save" aria-pressed={on} onClick={toggle}><Icon name={on ? "check" : "bookmark"} />{on ? "Saved" : "Save"}</button>;
+  return <button type="button" className={compact ? "save row-save" : "save"} aria-pressed={on} onClick={toggle} aria-label={compact ? `${on ? "Remove from saved" : "Save"}: ${tender.title}` : undefined} title={compact ? (on ? "Saved" : "Save") : undefined}><Icon name={on ? "check" : "bookmark"} />{compact ? null : on ? "Saved" : "Save"}</button>;
 }
 
 export function SavedList() {
