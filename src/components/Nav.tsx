@@ -19,7 +19,7 @@ const GROUPS: [string, Card[]][] = [
 ];
 
 /** One bar across the top: the main places as links, the rest in small lists. On a phone it all opens from one button. */
-export function Nav({ owner, preview, member }: { owner: boolean; preview?: boolean; member?: string | null }) {
+export function Nav({ owner, preview, member, fresh = 0 }: { owner: boolean; preview?: boolean; member?: string | null; fresh?: number }) {
   const [open, setOpen] = useState(false);
   const [menu, setMenu] = useState<string | null>(null);
   const ref = useRef<HTMLElement>(null);
@@ -36,7 +36,7 @@ export function Nav({ owner, preview, member }: { owner: boolean; preview?: bool
   }, []);
 
   const here = (href: string) => href === path || (href !== "/earnos" && path.startsWith(href + "/"));
-  const link = ([href, label, icon]: Item) => <Link key={href} href={href} aria-current={here(href) ? "page" : undefined} onClick={shut}><Icon name={icon} />{label}</Link>;
+  const link = ([href, label, icon]: Item) => <Link key={href} href={href} aria-current={here(href) ? "page" : undefined} onClick={shut}><Icon name={icon} />{label}{href === "/opportunities" && fresh > 0 && <em className="count" aria-label={`${fresh} new`}>{fresh > 99 ? "99+" : fresh}</em>}</Link>;
   return (
     <header className={open ? "top open" : "top"} ref={ref}>
       <div className="top-row">

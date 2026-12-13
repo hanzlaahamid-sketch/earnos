@@ -6,7 +6,9 @@
   (`src/lib/social.ts`). Step 1 should build on the `earnos_trade` cookie rather than add a second choice.
 - Step 1, For you: trade and city asked once on the home page (`ForYou.tsx`), matching tenders above
   "Closing soonest", one press to change. Committed, not pushed.
+- Step 2, new since your last visit: visit time kept in the `earnos_visit` cookie (`visit.ts`), new matching
+  tenders on the home page and a count on "Opportunities". Committed, not pushed.
 
 ## Next up
 
-- Step 2.
+- Step 3.

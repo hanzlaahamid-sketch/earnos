@@ -9,6 +9,8 @@ import "./site.css";
 import "./estate.css";
 import { Inter } from "next/font/google";
 import { Nav } from "@/components/Nav";
+import { Visit } from "@/components/Visit";
+import { newSince } from "@/lib/new-since";
 import { load } from "@/lib/sync";
 import { Footer } from "@/components/Footer";
 import { isOwner, authConfigured, signedInEmail } from "@/lib/auth";
@@ -36,6 +38,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const announcement = site.announcement.startsWith("Early preview. Tender data as of") ? "" : site.announcement;
   const tint = ACCENTS[accent];
   const member = owner ? null : await signedInEmail();
+  const fresh = (await newSince()).length;
   return (
     <html lang="en" suppressHydrationWarning className={font.variable}>
       <body style={tint ? ({ "--brand": tint, "--brand-ink": "#fff", "--c1": tint } as React.CSSProperties) : undefined}>
@@ -44,7 +47,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <Shortcuts />
         {/* reading comfort chosen on /your-data, applied before the page is drawn */}
         <script dangerouslySetInnerHTML={{ __html: "try{var d=document.documentElement.dataset;d.size=localStorage.getItem('pref:size')||'normal';d.still=localStorage.getItem('pref:still')||'0'}catch(e){}" }} />
-        <Nav owner={owner} member={member} preview={!!process.env.VERCEL && !authConfigured()} />
+        <Nav owner={owner} member={member} preview={!!process.env.VERCEL && !authConfigured()} fresh={fresh} />
+        <Visit />
         {announcement && <p className="announce">{announcement}</p>}
         <main id="main"><div className="wrap">{children}</div></main>
         <Footer owner={owner} preview={!!process.env.VERCEL && !authConfigured()} />

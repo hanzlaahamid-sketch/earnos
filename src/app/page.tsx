@@ -3,6 +3,7 @@ import { fmtUtcAgo } from "@/components/ui";
 import { Photo } from "@/components/Photo";
 import { Atlas } from "@/components/Atlas";
 import { ForYou } from "@/components/ForYou";
+import { NewSince } from "@/components/NewSince";
 import { ClosingSoon, Browse, Story } from "@/components/Explore";
 import { getPlace } from "@/lib/place";
 import { getDb } from "@/lib/db";
@@ -21,6 +22,7 @@ export default async function Home() {
       <Atlas title={site.title || (place ? `Find tenders worth bidding on in ${place.name}` : "Find tenders worth bidding on")} sub={site.subtitle || `${s.active} government tenders${country === "PK" ? " from PPRA and the World Bank" : ""}. Every one links to its official notice.`} />
 
       <ForYou country={country} />
+      <NewSince />
       {!hidden.has("closing soon") && <ClosingSoon country={country} />}
       {!hidden.has("cities") && <Browse country={country} />}
       {!hidden.has("how it works") && <Story />}

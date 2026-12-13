@@ -355,3 +355,4 @@ button.choice strong{font-weight:600}button.choice span{color:var(--muted);font-
 .tickets .none{margin:0;padding:14px 20px}
 body:has(.atlas) .tickets+.section-head{margin-top:16px}
 @media (max-width:600px){.foryou label,.foryou select,.foryou button{width:100%}}
+.top .count{min-width:18px;padding:0 5px;border-radius:99px;background:var(--urgent);color:#0a0a0b;font-style:normal;font-size:.7rem;font-weight:600;line-height:18px;text-align:center}

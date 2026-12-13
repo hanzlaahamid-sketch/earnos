@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { parseFeed, mix, CHANNELS } from "../src/lib/social";
 import { TRADES } from "../src/lib/trades";
 import { inCity } from "../src/lib/fit";
+import { newFrom, nextVisit } from "../src/lib/visit";
 
 const entry = (id: string, title: string, short: boolean) => `<entry><yt:videoId>${id}</yt:videoId><title>${title}</title><link rel="alternate" href="https://www.youtube.com/${short ? "shorts/" : "watch?v="}${id}"/><author><name>Maker</name></author><published>2026-12-13T00:00:00+00:00</published></entry>`;
 
@@ -25,4 +26,18 @@ describe("for you", () => {
     expect(inCity(rows, "lahore")).toEqual([rows[0]]);
     expect(inCity(rows, "")).toEqual([]);
   });
+});
+
+describe("new since the last visit", () => {
+  const hour = 3_600_000;
+  it("says nothing is new to a first visitor, and counts from the previous visit afterwards", () => {
+    expect(newFrom("", 10 * hour)).toBeNull();
+    const first = nextVisit("", 10 * hour);
+    expect(newFrom(first, 10 * hour + 60_000)).toBe(10 * hour);
+    // two hours later is a new visit: count from where the last one ended
+    const later = nextVisit(first, 12 * hour);
+    expect(newFrom(later, 12 * hour + 60_000)).toBe(10 * hour);
+    expect(newFrom(later, 15 * hour)).toBe(12 * hour);
+  });
+  it("ignores a cookie it cannot read", () => { expect(newFrom("nonsense", hour)).toBeNull(); });
 });
