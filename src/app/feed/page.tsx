@@ -2,6 +2,7 @@ import Link from "next/link";
 import { cookies } from "next/headers";
 import { tradeBySlug } from "@/lib/trades";
 import { videosFor, DISCUSSIONS } from "@/lib/social";
+import { getPlace } from "@/lib/place";
 import { Clip } from "@/components/Clip";
 import { Icon } from "@/components/Icon";
 import { TradePicker, ChangeTrade } from "@/components/TradePicker";
@@ -17,7 +18,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
     <TradePicker />
   </>);
   const all = (await searchParams).show === "all";
-  const videos = await videosFor(trade.slug, !all, 24);
+  const videos = await videosFor(trade.slug, !all, 24, (await getPlace())?.country);
   return (<>
     <div className="row between"><h1>For a {trade.name.toLowerCase()}</h1><ChangeTrade /></div>
     <nav className="tabs" aria-label="Kind of video">

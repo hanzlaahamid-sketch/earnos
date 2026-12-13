@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { parseFeed, mix, CHANNELS } from "../src/lib/social";
+import { parseFeed, best, withHome, nicheFirst, english, CHANNELS } from "../src/lib/social";
 import { TRADES } from "../src/lib/trades";
 import { inCity } from "../src/lib/fit";
 import { newFrom, nextVisit } from "../src/lib/visit";
@@ -13,12 +13,26 @@ describe("business feed", () => {
     const got = parseFeed(`<feed><title>Channel</title>${entry("abcdefghijk", "Price &amp; profit", true)}${entry("ABCDEFGHIJK", "Long talk", false)}</feed>`);
     expect(got.map((v) => [v.id, v.title, v.short])).toEqual([["abcdefghijk", "Price & profit", true], ["ABCDEFGHIJK", "Long talk", false]]);
   });
-  it("takes one from each channel in turn", () => {
-    const v = (id: string) => ({ id, title: id, channel: "", published: "", short: true });
-    expect(mix([[v("a1"), v("a2")], [v("b1")]], 3).map((x) => x.id)).toEqual(["a1", "b1", "a2"]);
+  const v = (id: string, views: number, channel = id, days = 1) => ({ id, title: id, channel, published: new Date(Date.UTC(2026, 11, 13) - days * 86_400_000).toISOString(), short: true, views });
+  const now = Date.UTC(2026, 11, 13);
+  it("puts the most watched first, favours newer ones, and does not let one channel fill the page", () => {
+    expect(best([v("small", 10), v("big", 1000), v("old", 1000, "old", 300)], 3, 3, now).map((x) => x.id)).toEqual(["big", "old", "small"]);
+    expect(best([v("a1", 900, "a"), v("a2", 800, "a"), v("a3", 700, "a"), v("b1", 5, "b")], 4, 2, now).map((x) => x.id)).toEqual(["a1", "b1", "a2"]);
+  });
+  it("gives every fourth place to a local creator", () => {
+    const world = ["w1", "w2", "w3", "w4"].map((id) => v(id, 1));
+    expect(withHome(world, [v("h1", 1)], 5).map((x) => x.id)).toEqual(["w1", "w2", "w3", "h1", "w4"]);
+  });
+  it("puts the visitor's own trade ahead of general business videos", () => {
+    expect(nicheFirst(["n1", "n2", "n3"].map((id) => v(id, 1)), ["g1", "g2"].map((id) => v(id, 999)), 5).map((x) => x.id)).toEqual(["n1", "n2", "g1", "n3", "g2"]);
+  });
+  it("knows English from Urdu and Hindi", () => {
+    expect(english("How to price a product")).toBe(true);
+    expect(english("Dukan kaise chalayen")).toBe(false);
+    expect(english("کاروبار کا طریقہ")).toBe(false);
   });
   it("has something for every trade", () => {
-    for (const t of TRADES) expect(CHANNELS.some((c) => c.trades === "all" || c.trades.includes(t.slug)), t.slug).toBe(true);
+    for (const t of TRADES) expect(CHANNELS.some((c) => !c.home && (c.trades === "all" || c.trades.includes(t.slug))), t.slug).toBe(true);
   });
 });
 

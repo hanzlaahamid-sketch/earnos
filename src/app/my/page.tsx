@@ -24,7 +24,7 @@ export default async function Page() {
   </>);
   const place = await getPlace();
   const best = rank(matchingTenders(place?.country, trade.words, trade.categories, 80).rows, trade, place?.city ?? "").slice(0, 4);
-  const videos = await videosFor(trade.slug, true, 4);
+  const videos = await videosFor(trade.slug, true, 4, place?.country);
   return (<>
     <div className="row between"><h1>{trade.name}</h1><ChangeTrade /></div>
     <DeskNumbers />

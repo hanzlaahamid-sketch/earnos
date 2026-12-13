@@ -14,6 +14,8 @@
   not yet sent in, with the calendar link (`DueSoon.tsx`, shared `saved-store.ts`). Committed, not pushed.
 - Step 5, save from any row: a bookmark on every public tender row (`OppCard`), not on owner or Brain
   lists. Committed, not pushed.
+- Feed, at the owner's request: ranked by views and age, English (mostly American creators) for everyone,
+  every fourth place a Pakistani creator for visitors in Pakistan.
 
 ## Next up
 
