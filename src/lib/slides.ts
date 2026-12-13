@@ -6,7 +6,7 @@ export interface Slide { file: string; alt: string }
 
 const pic = (name: string, alt: string): Slide => ({ file: `pages/${name}.jpg`, alt });
 
-export const HOME_PICTURE = pic("home", "Tall towers at night seen from the street below");
+export const HOME_PICTURE = pic("entrance", "New York towers at blue hour seen from the street below");
 export const TENDERS_PICTURE = pic("tenders", "The glass front of a modern government building");
 export const TOOLS_PICTURE = pic("tools", "A black desk mat with a phone, stylus and notebook");
 

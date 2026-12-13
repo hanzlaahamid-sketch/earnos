@@ -18,6 +18,8 @@ const nextConfig: NextConfig = {
   reactCompiler: true,
   // Pages are DB-backed and per-request; cacheComponents (scaffold default) is intentionally off.
   poweredByHeader: false,
+  // without this every picture is re-compressed at 75, which shows on the large ones
+  images: { qualities: [75, 90] },
   outputFileTracingIncludes: { "/**": ["./showcase/hub.db"] },
   async redirects() {
     return ["realestate", "property", "estate"].map((word) => ({ source: `/${word}`, destination: "/real-estate", permanent: false }));

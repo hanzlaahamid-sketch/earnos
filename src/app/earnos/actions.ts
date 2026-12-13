@@ -13,16 +13,15 @@ export async function login(_: unknown, fd: FormData): Promise<{ error: string }
   if (!loginAllowed(ip)) return { error: "Too many attempts. Try again in 15 minutes." };
   if (!checkPassword(String(fd.get("password") ?? ""))) { loginFailed(ip); audit("login_failed", { ip }); return { error: "Incorrect password, or private access is not configured (see README)." }; }
   await createSession(); audit("login_ok", { ip }, "owner");
-  redirect("/earnos");
+  redirect("/");
 }
 export async function googleLogin(credential: string, next = ""): Promise<{ error: string }> {
   const email = await verifyGoogle(credential);
   if (!email) return { error: "Google could not confirm that sign-in. Try again." };
   await createSession(email);
   const back = next === "real-estate" ? "/real-estate" : null;
-  if (email !== ownerEmail()) redirect(back ?? "/my");
-  audit("login_ok", { with: "google" }, "owner");
-  redirect(back ?? "/earnos");
+  if (email === ownerEmail()) audit("login_ok", { with: "google" }, "owner");
+  redirect(back ?? "/");
 }
 export async function logout() { await destroySession(); redirect("/earnos/login"); }
 

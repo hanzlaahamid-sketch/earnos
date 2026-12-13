@@ -3,7 +3,9 @@ import { fmtUtcAgo } from "@/components/ui";
 import { Suspense } from "react";
 import { Hub } from "@/components/Hub";
 import { Headlines, Videos, Reading, Websites } from "@/components/HomeFeeds";
-import { isOwner } from "@/lib/auth";
+import { isOwner, signedInEmail } from "@/lib/auth";
+import { Landing } from "@/components/Landing";
+import { googleClientId } from "@/lib/google";
 import { Atlas } from "@/components/Atlas";
 import { ForYou } from "@/components/ForYou";
 import { DueSoon } from "@/components/DueSoon";
@@ -20,11 +22,16 @@ export default async function Home() {
   const s = stats(country); const site = getSite(getDb());
   const hidden = new Set(site.hidden.split(","));
   const owner = await isOwner();
+  const signedIn = owner || !!(await signedInEmail());
+  const title = site.title || (place ? `Find tenders worth bidding on in ${place.name}` : "Find tenders worth bidding on");
+  const sub = site.subtitle || `${s.active} government tenders${country === "PK" ? " from PPRA and the World Bank" : ""}. Every one links to its official notice.`;
+  // tells search engines what the site is and how to search it
+  const about = <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@type": "WebSite", name: "EarnOS", url: "https://earnos-sand.vercel.app/", potentialAction: { "@type": "SearchAction", target: "https://earnos-sand.vercel.app/opportunities?q={search_term_string}", "query-input": "required name=search_term_string" } }) }} />;
+  if (!signedIn) return <>{about}<Landing title={title} sub={sub} clientId={googleClientId()} plain={hidden.has("photo")} /></>;
   return (
     <>
-      {/* tells search engines what the site is and how to search it */}
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@type": "WebSite", name: "EarnOS", url: "https://earnos-sand.vercel.app/", potentialAction: { "@type": "SearchAction", target: "https://earnos-sand.vercel.app/opportunities?q={search_term_string}", "query-input": "required name=search_term_string" } }) }} />
-      <Atlas plain={hidden.has("photo")} title={site.title || (place ? `Find tenders worth bidding on in ${place.name}` : "Find tenders worth bidding on")} sub={site.subtitle || `${s.active} government tenders${country === "PK" ? " from PPRA and the World Bank" : ""}. Every one links to its official notice.`} />
+      {about}
+      <Atlas title={title} sub={sub} />
 
       <DueSoon />
       <ForYou country={country} />
