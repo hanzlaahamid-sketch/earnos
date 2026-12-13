@@ -3,6 +3,7 @@ import { fmtUtcAgo } from "@/components/ui";
 import { Photo } from "@/components/Photo";
 import { Atlas } from "@/components/Atlas";
 import { ForYou } from "@/components/ForYou";
+import { DueSoon } from "@/components/DueSoon";
 import { NewSince } from "@/components/NewSince";
 import { ClosingSoon, Browse, Story } from "@/components/Explore";
 import { getPlace } from "@/lib/place";
@@ -21,6 +22,7 @@ export default async function Home() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@type": "WebSite", name: "EarnOS", url: "https://earnos-sand.vercel.app/", potentialAction: { "@type": "SearchAction", target: "https://earnos-sand.vercel.app/opportunities?q={search_term_string}", "query-input": "required name=search_term_string" } }) }} />
       <Atlas title={site.title || (place ? `Find tenders worth bidding on in ${place.name}` : "Find tenders worth bidding on")} sub={site.subtitle || `${s.active} government tenders${country === "PK" ? " from PPRA and the World Bank" : ""}. Every one links to its official notice.`} />
 
+      <DueSoon />
       <ForYou country={country} />
       <NewSince />
       {!hidden.has("closing soon") && <ClosingSoon country={country} />}

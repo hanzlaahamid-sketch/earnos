@@ -357,3 +357,7 @@ body:has(.atlas) .tickets+.section-head{margin-top:16px}
 @media (max-width:600px){.foryou label,.foryou select,.foryou button{width:100%}}
 .top .count{min-width:18px;padding:0 5px;border-radius:99px;background:var(--urgent);color:#0a0a0b;font-style:normal;font-size:.7rem;font-weight:600;line-height:18px;text-align:center}
 .tool-grid>button{align-self:end;justify-self:start}
+.due{margin-bottom:16px;border-color:#4a3c22}
+.due h2{margin:0 0 6px;font-size:.95rem;color:var(--urgent)}
+.due ul{list-style:none;margin:0;padding:0}.due li{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline;padding:8px 0;border-top:1px solid var(--line);font-size:.88rem}
+.due li>a:first-child{flex:1 1 320px;min-width:0;text-decoration:none;font-weight:500}.due li span{color:var(--muted)}

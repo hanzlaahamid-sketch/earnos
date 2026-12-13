@@ -4,6 +4,7 @@ import { TRADES } from "../src/lib/trades";
 import { inCity } from "../src/lib/fit";
 import { newFrom, nextVisit } from "../src/lib/visit";
 import { withSearch } from "../src/lib/alerts-store";
+import { dueSoon } from "../src/lib/saved-store";
 
 const entry = (id: string, title: string, short: boolean) => `<entry><yt:videoId>${id}</yt:videoId><title>${title}</title><link rel="alternate" href="https://www.youtube.com/${short ? "shorts/" : "watch?v="}${id}"/><author><name>Maker</name></author><published>2026-12-13T00:00:00+00:00</published></entry>`;
 
@@ -52,5 +53,16 @@ describe("saving a search", () => {
     let many = one;
     for (let i = 0; i < 12; i++) many = withSearch(many, `word ${i}`, "Works", 2_000_000_000 + i);
     expect(many).toHaveLength(10);
+  });
+});
+
+describe("saved tenders about to close", () => {
+  const now = Date.parse("2026-12-13T00:00:00Z"), at = (days: number) => new Date(now + days * 86_400_000).toISOString();
+  it("shows only what is still to be sent in within three days, soonest first", () => {
+    const list = [
+      { id: 1, title: "later", closes: at(2) }, { id: 2, title: "sooner", closes: at(1) }, { id: 3, title: "far", closes: at(9) },
+      { id: 4, title: "gone", closes: at(-1) }, { id: 5, title: "sent", closes: at(1), stage: "Submitted" }, { id: 6, title: "open", closes: null },
+    ];
+    expect(dueSoon(list, now).map((t) => t.id)).toEqual([2, 1]);
   });
 });

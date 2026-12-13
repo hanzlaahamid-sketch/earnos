@@ -3,12 +3,9 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { csv } from "@/lib/calc";
 import { Icon } from "./Icon";
+import { readSaved as read, writeSaved as write, type SavedTender } from "@/lib/saved-store";
 
-export interface SavedTender { id: number; title: string; closes: string | null; stage?: string }
-const KEY = "saved-tenders";
 const STAGES = ["Shortlisted", "Preparing", "Submitted", "Won", "Lost"];
-const read = (): SavedTender[] => { try { const v = JSON.parse(localStorage.getItem(KEY) ?? "[]"); return Array.isArray(v) ? v : []; } catch { return []; } };
-const write = (v: SavedTender[]) => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch { /* private window: saving is simply not kept */ } };
 
 /** Visitors keep tenders in their own browser; no account, nothing sent to us. */
 export function SaveButton({ tender }: { tender: SavedTender }) {

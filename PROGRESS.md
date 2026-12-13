@@ -10,7 +10,9 @@
   tenders on the home page and a count on "Opportunities". Committed, not pushed.
 - Step 3, save this search: a button on Opportunities and Construction results once words or a category
   are chosen (`SaveSearch.tsx`, shared `alerts-store.ts`). Committed, not pushed.
+- Step 4, saved and closing soon: a strip on the home page for saved tenders closing within three days and
+  not yet sent in, with the calendar link (`DueSoon.tsx`, shared `saved-store.ts`). Committed, not pushed.
 
 ## Next up
 
-- Step 4.
+- Step 5.
