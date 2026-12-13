@@ -20,6 +20,8 @@
 ## Next up
 
 - Step 6.
+- Business news page (`news.ts`, BBC, New York Times, CNBC, Al Jazeera, Dawn and Business Recorder for
+  Pakistan) and a full-height video in Quick watch.
 - Quick watch: one video per screen with like, save, share and not-for-me; Saved and Channels tabs.
 - Feed, at the owner's request: full-screen reel player with next, previous and auto-advance; add, hide and
   remove channels; order learns from what is watched; owner uploads head the feed. Committed, not pushed.
