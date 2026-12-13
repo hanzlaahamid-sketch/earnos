@@ -451,3 +451,14 @@ body:has(.shorts) .feed-head>*{pointer-events:auto}
 .install p{flex:1 1 220px;display:grid;margin:0}.install strong{font-weight:560;font-size:.92rem}.install span{color:var(--muted);font-size:.82rem}
 body:has(.chat) .install,body:has(.shorts) .install,body:has(.estate) .install{display:none}
 @media print{.install{display:none}}
+
+/* ---------- day book ---------- */
+.book{display:grid;gap:16px}.book .figures,.book .split{margin:0}.book .panel h2{display:flex;justify-content:space-between;gap:12px;margin:0 0 10px;border:0;padding:0;font-size:.95rem}
+.quick{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));align-items:end;padding:18px 20px}
+.quick label{margin:0}.quick input,.quick select{width:100%}.quick .big input{font-size:1.5rem;font-weight:560;min-height:52px}
+.quick .buttons{grid-column:1/-1;display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.quick .buttons button{min-height:52px;font-size:1rem}
+.quick .msg{grid-column:1/-1;margin:0}
+.lines{list-style:none;margin:0 0 10px;padding:0}.lines li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:8px 0;border-top:1px solid var(--line)}
+.lines li strong{flex:1 1 140px;font-weight:500;min-width:0}.lines li b{font-weight:560}.lines li input{width:130px;min-height:36px}.lines li .btn,.lines li button{min-height:36px;padding:4px 12px;font-size:.82rem}
+.open-book{display:flex;align-items:center;gap:14px;margin-bottom:14px;padding:18px 20px;border:1px solid var(--strong);border-radius:var(--r);background:var(--panel);text-decoration:none}
+.open-book:hover{background:var(--tint)}.open-book span{flex:1;display:grid}.open-book strong{font-size:1.05rem}.open-book em{font-style:normal;color:var(--muted);font-size:.86rem}

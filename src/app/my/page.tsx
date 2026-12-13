@@ -29,6 +29,7 @@ export default async function Page() {
   const videos = await videosFor(trade.slug, true, 4, place?.country, readPrefs((n) => jar.get(n)?.value));
   return (<>
     <div className="row between"><h1>{trade.name}</h1><ChangeTrade /></div>
+    <Link href="/daybook" className="open-book"><Icon name="draft" size={22} /><span><strong>Open today&apos;s book</strong><em>Sales, expenses, money owed and what to reorder</em></span><Icon name="forward" /></Link>
     <DeskNumbers />
     <h2>This week</h2>
     <ol className="story">{trade.steps.map((s) => <li key={s}><p>{s}</p></li>)}</ol>
