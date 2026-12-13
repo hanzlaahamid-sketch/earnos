@@ -3,7 +3,7 @@ export const metadata = { title: "Privacy", description: "What EarnOS keeps, whe
 export default function Page() {
   return (<>
     <h1>Privacy</h1>
-    <p className="lede">What this site keeps, where it goes and how to remove it. Last updated 13 December 2026.</p>
+    <p className="lede">What this site keeps, where it goes and how to remove it. Last updated 14 December 2026.</p>
     <h2>Browsing without an account</h2>
     <p>No account is needed. One cookie holds your time zone so results fit your country. There are no advertising or tracking cookies and no analytics scripts.</p>
     <h2>What stays in your browser</h2>
@@ -18,6 +18,12 @@ export default function Page() {
     <p>Contacts, leads, messages, money records and chats the owner adds are stored in private storage (Supabase) used by this site, and hosting is by Vercel.</p>
     <h2>Messages and profile</h2>
     <p>If you sign in and send a message, your display name, profile and messages are kept in private storage used by this site. Your email address is not shown to other members or stored with your messages. You appear in the people search only if you choose to, you can block anyone, and you can ask the owner to remove your records.</p>
+    <h2 id="brain">Brain</h2>
+    <p>What you tell Brain to record (sales, credit, stock, notes and reminders) stays in your own browser.</p>
+    <p>If you press “That didn’t work”, the sentence shown in the box is sent to this site so it can be improved. Numbers and email addresses are taken out, you can edit it first, and your name, account and address are not kept with it.</p>
+    <h2 id="helper">The Windows helper</h2>
+    <p>The helper is optional. It runs on your computer and accepts orders only from this site in a browser you paired with its code. It can open installed apps and your main folders, find and open documents, pictures, music and video, save notes, make a folder, change the volume, lock the screen and read battery and free space.</p>
+    <p>It cannot delete files or run typed commands, and it asks on your computer before saving a note, making a folder or locking. The names of files it finds are shown to you in your browser and are not sent to this site. Close its window to stop it. Delete the downloaded file to remove it.</p>
     <h2>Outside services</h2>
     <ul>
       <li>The owner&apos;s Brain requests, and photos they ask about, are sent to Google Gemini.</li>

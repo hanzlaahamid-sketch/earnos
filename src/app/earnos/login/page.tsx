@@ -13,6 +13,7 @@ export const dynamic = "force-dynamic";
 export default async function Login({ searchParams }: { searchParams: Promise<{ next?: string; failed?: string }> }) {
   const { next, failed } = await searchParams;
   const id = googleClientId(), password = !!process.env.EARNOS_ADMIN_PASSWORD;
+  const providers = (Object.keys(PROVIDERS) as Provider[]).filter((p) => ready(p));
   return (<div className="gate">
     <CityLights />
     <section className="gate-words">
@@ -23,9 +24,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
       <h2>Welcome to EarnOS</h2>
       {failed && <p role="alert" className="msg bad">That sign-in did not go through. Try again.</p>}
       {id && <GoogleButton clientId={id} next={next} />}
-      <ul className="providers">{(Object.keys(PROVIDERS) as Provider[]).map((p) => <li key={p}>
-        {ready(p) ? <a href={`/api/auth/${p}`}><Brand name={p} />{PROVIDERS[p].name}</a> : <span aria-disabled="true" title="Not switched on yet"><Brand name={p} />{PROVIDERS[p].name}<small>soon</small></span>}
-      </li>)}</ul>
+      {providers.length > 0 && <ul className="providers">{providers.map((p) => <li key={p}><a href={`/api/auth/${p}`}><Brand name={p} />{PROVIDERS[p].name}</a></li>)}</ul>}
       <p className="or"><span>or</span></p>
       <UsernameForm />
       <p className="gate-look"><Link href="/opportunities">Look around without an account</Link></p>

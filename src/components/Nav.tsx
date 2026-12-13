@@ -20,7 +20,7 @@ const INDUSTRIES: [string, Card[]] = ["Industries", [...FIELDS.map((f): Card => 
 const GROUPS: [string, Card[]][] = [
   ["Find", [["/earnos/find", "Leads", "search", "Businesses with a phone number, by field and city"], ["/earnos/opportunities?type=government_tender", "Contracts", "draft", "Government tenders with their deadlines"], ["/earnos/opportunities?type=freelance", "Jobs", "globe", "Remote work open to your country"], ["/earnos/leads", "Add your own", "plus", "Type one in or import a list"], ["/business", "By business", "shop", "Tenders and tools for your line of work"], ["/earnos/radar", "Market radar", "sources", "What is in demand right now"]]],
   ["Reach", [["/earnos/contacts", "Contacts", "people", "Messages you send yourself, and replies"], ["/earnos/calls", "Calls", "phone", "Who to ring next and what to say"], ["/earnos/connectors", "Connectors", "globe", "Send your posts to other websites"], ["/library", "Posts", "image", "Pictures and videos on your website"], ["/blog", "Blog", "draft", "Articles on your website"]]],
-  ["Track", [["/earnos/pipeline", "Pipeline", "pipeline", "Where every deal stands"], ["/earnos/money", "Money", "money", "What you expect and what arrived"], ["/earnos/sources", "Sources", "clock", "Where results come from and when checked"]]],
+  ["Track", [["/earnos/pipeline", "Pipeline", "pipeline", "Where every deal stands"], ["/earnos/money", "Money", "money", "What you expect and what arrived"], ["/earnos/sources", "Sources", "clock", "Where results come from and when checked"], ["/earnos/stuck", "Did not work", "search", "What people asked Brain for and did not get"]]],
 ];
 
 /** One bar across the top: the main places as links, the rest in small lists. On a phone it all opens from one button. */

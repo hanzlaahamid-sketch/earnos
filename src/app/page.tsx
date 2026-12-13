@@ -1,11 +1,10 @@
 import { stats } from "@/lib/queries";
 import { fmtUtcAgo } from "@/components/ui";
 import { Suspense } from "react";
-import { Hub } from "@/components/Hub";
 import { Quick } from "@/components/Quick";
 import { Welcome } from "@/components/Welcome";
 import { Fields } from "@/components/Fields";
-import { Headlines, Videos, Reading, Websites } from "@/components/HomeFeeds";
+import { Headlines } from "@/components/HomeFeeds";
 import { isOwner, signedInEmail } from "@/lib/auth";
 import { Landing } from "@/components/Landing";
 import { googleClientId } from "@/lib/google";
@@ -13,14 +12,10 @@ import { Atlas } from "@/components/Atlas";
 import { ForYou } from "@/components/ForYou";
 import { DueSoon } from "@/components/DueSoon";
 import { NewSince } from "@/components/NewSince";
-import { Browse, Story, ClosingSoon } from "@/components/Explore";
 import { getPlace } from "@/lib/place";
 import { getDb } from "@/lib/db";
 import { cookies } from "next/headers";
 import { tradeBySlug } from "@/lib/trades";
-import { listPosts } from "@/lib/library";
-import { listContacts } from "@/lib/contacts";
-import { listMoney, moneyTotals } from "@/lib/money";
 import { getSite, getSettings } from "@/lib/settings";
 import { profileOf, personId } from "@/lib/inbox";
 
@@ -30,6 +25,7 @@ export default async function Home() {
   const place = await getPlace(); const country = place?.country;
   const s = stats(country); const site = getSite(getDb());
   const hidden = new Set(site.hidden.split(","));
+
   const owner = await isOwner();
   const signedIn = owner || !!(await signedInEmail());
   const title = site.title || "Find work worth bidding for, wherever you are";
@@ -46,12 +42,6 @@ export default async function Home() {
   let hour = 12;
   try { hour = Number(new Intl.DateTimeFormat("en-GB", { hour: "numeric", hourCycle: "h23", timeZone: decodeURIComponent(jar.get("tz")?.value ?? "") || "UTC" }).format(new Date())); } catch { /* an unknown time zone: greet as if it were noon */ }
   const greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
-  // the plain links under the cards say what is behind each
-  const d = getDb(), counted = (n: number, one: string) => (n ? `${n} ${one}${n > 1 ? "s" : ""}` : `No ${one}s yet`);
-  const facts: Record<string, string> = {
-    "/library": counted(listPosts(d, owner, "post").length, "post"), "/blog": counted(listPosts(d, owner, "blog").length, "article"),
-    ...(owner ? { "/earnos/contacts": counted(listContacts(d).length, "contact"), "/earnos/money": moneyTotals(listMoney(d)).map((m) => `${m.currency} ${m.received.toLocaleString("en")} received`).join(", ") || "Nothing recorded yet" } : {}),
-  };
   return (
     <>
       {about}
@@ -63,14 +53,7 @@ export default async function Home() {
       <ForYou country={country} />
       <NewSince />
       <Fields country={country} mine={mine} />
-      <Hub owner={owner} open={s.active} facts={facts} />
-      {!hidden.has("how it works") && <Story />}
       <Suspense fallback={<p className="meta">Loading the headlines…</p>}><Headlines /></Suspense>
-      <Suspense fallback={<p className="meta">Loading videos…</p>}><Videos country={country ?? ""} /></Suspense>
-      {!hidden.has("closing soon") && <ClosingSoon country={country} />}
-      <Reading />
-      <Websites />
-      {!hidden.has("cities") && <details className="fold"><summary>Where the work is, by city and kind</summary><Browse country={country} /></details>}
 
       <p className="meta live" style={{ marginTop: 40 }}>{s.last?.status === "ok" ? `Checked against the official sources ${fmtUtcAgo(s.last.finished_at)}.` : "Sources not checked yet."} Coverage is partial.</p>
     </>

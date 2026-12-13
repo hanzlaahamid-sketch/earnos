@@ -11,7 +11,7 @@ import { openApp, type DeviceApp } from "./apps";
 export type Permission = "records" | "apps" | "notify" | "location";
 export type Action =
   | Plan
-  | { kind: "today" } | { kind: "owes" } | { kind: "low" } | { kind: "help" }
+  | { kind: "today" } | { kind: "summary" } | { kind: "owes" } | { kind: "low" } | { kind: "help" }
   | { kind: "nudge"; name: string }
   | { kind: "open"; app: DeviceApp }
   | { kind: "note"; text: string }
@@ -57,6 +57,7 @@ export function one(text: string, now = new Date()): Action | null {
   if ((m = re("(?:take a note|make a note|note down|write down|note)(?: that| saying|:)? (.+)").exec(t))) return { kind: "note", text: m[1] };
   const app = openApp(t);
   if (app) return { kind: "open", app };
+  if (re("(?:(?:show me |give me )?(?:my |the )?(?:end of (?:the )?day|daily|day) summary|sum up (?:my |the )?day|close (?:my |the )?day)").test(t)) return { kind: "summary" };
   if (re("(?:how much (?:did|have) i (?:sell|sold|earn|earned|make|made)(?: today)?|today'?s? (?:sales|total)|my day)\\??").test(t)) return { kind: "today" };
   if (re("who owes(?: me)?(?: money)?\\??").test(t)) return { kind: "owes" };
   if (re("(?:what(?:'s| is) (?:running )?low|low stock|reorder list|what should i reorder)\\??").test(t)) return { kind: "low" };

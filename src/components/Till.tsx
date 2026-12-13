@@ -14,6 +14,8 @@ import { readNotes, writeNotes } from "./Notepad";
 import { remember } from "@/lib/remember";
 import { pcOrders, askComputer, HELPER_FILE, type PcOrder } from "@/lib/helper";
 import { ComputerLink } from "./ComputerLink";
+import { Stuck } from "./Stuck";
+import { summary } from "@/lib/summary";
 
 interface Button { label: string; href?: string; run?: () => void }
 interface Slip { id: number; said: string; title: string; lines?: string[]; buttons?: Button[]; undo?: () => void; stamp?: "Done" | "Ready" | "Ask" }
@@ -70,7 +72,12 @@ export function Till({ signedIn, owner }: { signedIn: boolean; owner: boolean })
     setAllowed(kept);
     setLinked(!!read<string>("helper", ""));
     for (const r of read<Later[]>("reminders", [])) arm(r);
-  }, [arm]);
+    // once a day, Brain opens with where things stand
+    if (read<string>("summarised", "") !== today()) {
+      const s = summary(read<Entry[]>("daybook", []), read<Credit[]>("khata", []), read<Item[]>("stock", []));
+      if (s) { keep("summarised", today()); print({ said: "Summary", title: s.title, lines: s.lines, stamp: "Ready" }); }
+    }
+  }, [arm, print]);
   useEffect(() => { if (slips.length) end.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, [slips.length]);
 
   async function setRight(what: Permission, on: boolean): Promise<boolean> {
@@ -113,6 +120,10 @@ export function Till({ signedIn, owner }: { signedIn: boolean; owner: boolean })
       case "today": {
         const t = totals(read<Entry[]>("daybook", []), read<Credit[]>("khata", []), on);
         return void print({ said, title: "Today", lines: [`Sales ${money(t.sales)}`, `Costs ${money(t.expenses)}`, `Cash ${money(t.cash)}`, `Credit given ${money(t.given)}`], stamp: "Ready" });
+      }
+      case "summary": {
+        const s = summary(read<Entry[]>("daybook", []), read<Credit[]>("khata", []), read<Item[]>("stock", []));
+        return void print({ said, title: s?.title ?? "Nothing to sum up yet", lines: s?.lines ?? ["Tell me a sale or a cost first."], stamp: "Ready" });
       }
       case "owes": {
         const debts = owing(read<Credit[]>("khata", []));
@@ -253,6 +264,7 @@ export function Till({ signedIn, owner }: { signedIn: boolean; owner: boolean })
         <h2>What Brain may do</h2>
         {SWITCHES.map(([key, name, what, Glyph]) => <label key={key} className="switch"><Glyph size={18} strokeWidth={1.5} aria-hidden="true" /><span><strong>{name}</strong><em>{what}</em></span><input type="checkbox" role="switch" checked={allowed[key]} onChange={(e) => void setRight(key, e.target.checked)} /></label>)}
         <ComputerLink linked={linked} onLink={link} />
+        <p className="till-note"><Link href="/privacy#brain">What Brain and the helper can see</Link></p>
         <p className="till-note">For calls, messages and maps Brain opens your app and you press send. On a Windows computer the helper also opens apps and files. It never deletes anything.</p>
       </aside>
       <section className="tape-side" aria-label="Brain">
@@ -266,6 +278,7 @@ export function Till({ signedIn, owner }: { signedIn: boolean; owner: boolean })
               {s.buttons?.map((b) => (!b.href ? <button key={b.label} type="button" onClick={b.run}>{b.label}</button> : b.href.startsWith("/") ? <Link key={b.label} href={b.href}>{b.label}</Link> : <a key={b.label} href={b.href} target={b.href.startsWith("https:") ? "_blank" : undefined} rel="noopener noreferrer">{b.label}</a>))}
               {s.undo && <button type="button" onClick={() => { s.undo!(); change(s.id, { title: `Undone: ${s.title}`, undo: undefined, buttons: [] }); }}>Undo</button>}
             </p>}
+            {s.said !== "Summary" && s.said !== "Reminder" && s.title !== "Thinking…" && <Stuck said={s.said} got={s.title} />}
             {s.stamp && <span className={`stamp st-${s.stamp.toLowerCase()}`}>{s.stamp}</span>}
           </article>)}
           <div ref={end} />
