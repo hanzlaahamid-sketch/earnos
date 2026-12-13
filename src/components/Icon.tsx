@@ -47,6 +47,10 @@ const PATHS = {
   wrench: "M15 4a5 5 0 0 0-4.500 7L4 17.500 6.500 20l6.500-6.500a5 5 0 0 0 7-6l-3 3-2.500-2.500 3-3A5 5 0 0 0 15 4z",
   video: "M4 6h11v12H4zM15 10l5-3v10l-5-3",
   heart: "M12 20S4 15 4 9.500A4 4 0 0 1 12 7a4 4 0 0 1 8 2.500C20 15 12 20 12 20z",
+  play: "M8 5l11 7-11 7z",
+  pause: "M8 5v14M16 5v14",
+  sound: "M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12",
+  quiet: "M4 9h4l5-4v14l-5-4H4zM17 9l5 6M22 9l-5 6",
 } as const;
 export type IconName = keyof typeof PATHS;
 export const Icon = ({ name, size = 18 }: { name: IconName; size?: number }) => (

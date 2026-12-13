@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { news } from "@/lib/news";
+import { newsVideos } from "@/lib/social";
+import { Watch } from "@/components/Watch";
 import { getPlace } from "@/lib/place";
 
 export const dynamic = "force-dynamic";
@@ -8,7 +10,7 @@ export const metadata = { title: "Business news", description: "Finance and busi
 const ago = (at: number) => { const m = Math.max(1, Math.round((Date.now() - at) / 60_000)); return m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} d ago`; };
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ from?: string }> }) {
-  const all = await news((await getPlace())?.country);
+  const [all, clips] = await Promise.all([news((await getPlace())?.country), newsVideos()]);
   const from = (await searchParams).from;
   const sources = [...new Set(all.map((s) => s.source))];
   const shown = from ? all.filter((s) => s.source === from) : all;
@@ -33,6 +35,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ f
         </a>
       </li>)}</ul>
     </>}
-    <p className="meta">Headlines belong to their outlets and open on their sites.</p>
+    {clips.length > 0 && !from && <><h2>Video from the newsrooms</h2><Watch videos={clips} /></>}
+    <p className="meta">Headlines and videos belong to their outlets. Stories open on their sites.</p>
   </>);
 }

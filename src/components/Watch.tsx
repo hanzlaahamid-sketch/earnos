@@ -68,7 +68,7 @@ export function Watch({ videos }: { videos: Video[] }) {
         onTouchStart={(e) => { touch.current = e.touches[0].clientY; }}
         onTouchEnd={(e) => { const moved = touch.current - e.changedTouches[0].clientY; if (Math.abs(moved) > 50) step(moved > 0 ? 1 : -1); }}>
         <div className={now.short ? "stage short" : "stage"}>
-          <iframe key={now.id} ref={frame} onLoad={hello} src={`${PLAYER}/embed/${now.id}?autoplay=1&playsinline=1&rel=0&enablejsapi=1`} title={now.title} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
+          <iframe key={now.id} ref={frame} onLoad={hello} src={`${PLAYER}/embed/${now.id}?autoplay=1&playsinline=1&rel=0&enablejsapi=1${now.short ? "&controls=0" : ""}`} title={now.title} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
         </div>
         <div className="reel-side">
           <button type="button" className="ghost" onClick={close} aria-label="Close"><Icon name="close" /></button>

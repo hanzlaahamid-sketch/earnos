@@ -8,7 +8,7 @@ import { TimeZone } from "./TimeZone";
 import { logout } from "@/app/earnos/actions";
 
 type Item = [href: string, label: string, icon: IconName];
-const PUBLIC: Item[] = [["/my", "My desk", "home"], ["/feed", "Feed", "video"], ["/news", "News", "globe"], ["/opportunities", "Opportunities", "search"], ["/business", "Business", "shop"], ["/tools", "Tools", "wrench"]];
+const PUBLIC: Item[] = [["/my", "My desk", "home"], ["/feed", "Feed", "video"], ["/news", "News", "globe"], ["/opportunities", "Opportunities", "search"], ["/resources", "Free stuff", "box"], ["/business", "Business", "shop"], ["/tools", "Tools", "wrench"]];
 const MORE: [string, Item[]][] = [["More", [["/construction", "Construction", "hardhat"], ["/saved", "Saved", "bookmark"], ["/library", "Posts", "image"], ["/blog", "Blog", "draft"], ["/about", "About", "user"]]]];
 const OWNER: Item[] = [["/earnos/brain", "Brain", "chat"], ["/earnos", "Today", "today"], ["/feed", "Feed", "video"], ["/news", "News", "globe"]];
 type Card = [href: string, label: string, icon: IconName, text: string];

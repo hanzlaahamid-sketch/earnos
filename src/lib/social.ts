@@ -32,6 +32,12 @@ export const CHANNELS: Channel[] = [
   { id: "UCV6KDgJskWaEckne5aPA0aQ", name: "Graham Stephan", trades: ["real-estate"] },
   { id: "UCJV7Qy0bakHCGnsx4tK7iaw", name: "The Restaurant Boss", trades: ["restaurant"] },
   { id: "UCp0rRUsMDlJ1meYAQ6_37Dw", name: "Millennial Farmer", trades: ["agriculture"] },
+  { id: "UCWv7vMbMWH4-V0ZXdmDpPBA", name: "Programming with Mosh", trades: ["it-services", "freelancer", "education"] },
+  { id: "UC8butISFwT-Wl7EV0hUK0BQ", name: "freeCodeCamp", trades: ["it-services", "education"] },
+  { id: "UCsBjURrPoezykLs9EqgamOA", name: "Fireship", trades: ["it-services", "freelancer"] },
+  { id: "UCQ4FNww3XoNgqIlkBqEAVCg", name: "Iman Gadzhi", trades: ["marketing", "freelancer", "it-services", "cold-outreach", "consultant"] },
+  { id: "UCoOae5nYA7VqaXzerajD0lg", name: "Ali Abdaal", trades: ["freelancer", "consultant", "education"] },
+  { id: "UCUMZ7gohGI9HcU9VNsr2FJQ", name: "Bloomberg Originals", trades: ["trader", "consultant", "real-estate", "manufacturer"] },
   // from Pakistan, for visitors there
   { id: "UCM5QNdoIefx6eumjPk8ZTMw", name: "Azad Chaiwala", trades: "all", only: BUSINESS, home: "PK" },
   { id: "UCw3jwyEmeiRdkS22sOjMsSA", name: "Hisham Sarwar", trades: ["freelancer", "it-services", "education", "consultant", "marketing"], only: BUSINESS, home: "PK" },
@@ -119,4 +125,16 @@ export async function videosFor(trade: string, shortsOnly: boolean, limit = 24, 
   }));
   const of = (kind: string) => best(lists.filter((l) => l.kind === kind).flatMap((l) => l.videos), limit, 4, Date.now(), prefs);
   return withHome(nicheFirst(of("niche"), of("general"), limit), of("home"), limit);
+}
+
+/** Video from the large newsrooms, for the news page. */
+export const NEWSROOMS = ["UCNye-wNBqNL5ZzHSJj3l8Bg", "UC16niRr50-MSBwiO3YDb3RA", "UCqnbDFdCpuN8CMEg0VuEBqA", "UC7fWeaHhqgM4Ry-RMpM2YYw", "UCIALMKvObZNtJ6AmdCLP7Lg", "UCrp_UI8XtuYfpiqluWLD7Lw"];
+export async function newsVideos(limit = 12): Promise<Video[]> {
+  const lists = await Promise.all(NEWSROOMS.map(async (id) => {
+    try {
+      const r = await fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${id}`, { next: { revalidate: 900 }, signal: AbortSignal.timeout(6000) });
+      return r.ok ? parseFeed(await r.text()).slice(0, 2) : [];
+    } catch { return []; }
+  }));
+  return lists.flat().sort((a, b) => b.published.localeCompare(a.published)).slice(0, limit);
 }

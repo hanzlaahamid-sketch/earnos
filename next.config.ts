@@ -10,7 +10,7 @@ const csp = [
   "media-src 'self' blob: https:",
   "font-src 'self' data:",
   "connect-src 'self' data: blob: https://accounts.google.com https://aihorde.net" + (process.env.NODE_ENV === "production" ? "" : " ws:"),
-  "frame-src https://accounts.google.com https://www.youtube-nocookie.com https://player.vimeo.com",
+  "frame-src https://accounts.google.com https://www.youtube-nocookie.com https://player.vimeo.com https://sketchfab.com",
   "worker-src 'self'", "manifest-src 'self'", "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'",
 ].join("; ");
 

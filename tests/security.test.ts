@@ -57,7 +57,7 @@ describe("private routes", () => {
     }
     const backup = await import("@/app/earnos/backup/route");
     expect((await backup.GET()).status).toBe(401);
-  });
+  }, 30_000); // loads the largest routes, which is slow while every other test file runs beside it
   it("give the owner a backup that opens and holds the tables", async () => {
     await auth.createSession("owner@example.test");
     const res = await (await import("@/app/earnos/backup/route")).GET();

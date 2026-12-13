@@ -23,6 +23,8 @@
 ## Next up
 
 - Step 7.
+- Done at the owner's request: player without YouTube's control bar (own pause and sound), newsroom video on
+  /news, more channels, and /resources (3D models, free pictures, free sites). Committed, not pushed.
 - Business news page (`news.ts`, BBC, New York Times, CNBC, Al Jazeera, Dawn and Business Recorder for
   Pakistan) and a full-height video in Quick watch.
 - Quick watch: one video per screen with like, save, share and not-for-me; Saved and Channels tabs.

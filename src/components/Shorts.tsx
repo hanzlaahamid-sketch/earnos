@@ -19,6 +19,8 @@ export function Shorts({ videos }: { videos: Video[] }) {
   const [liked, setLiked] = useState<string[]>([]);
   const [saved, setSaved] = useState<string[]>([]);
   const [note, setNote] = useState("");
+  const [paused, setPaused] = useState(false);
+  const [muted, setMuted] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
 
@@ -53,7 +55,10 @@ export function Shorts({ videos }: { videos: Video[] }) {
     return () => window.removeEventListener("message", heard);
   }, [at, go]);
 
+  const tell = (func: string) => frame.current?.contentWindow?.postMessage(JSON.stringify({ event: "command", func, args: [], id: 1, channel: "widget" }), PLAYER);
   const hello = () => {
+    setPaused(false);
+    if (muted) tell("mute");
     const to = frame.current?.contentWindow;
     to?.postMessage(JSON.stringify({ event: "listening", id: 1, channel: "widget" }), PLAYER);
     to?.postMessage(JSON.stringify({ event: "command", func: "addEventListener", args: ["onStateChange"], id: 1, channel: "widget" }), PLAYER);
@@ -91,7 +96,7 @@ export function Shorts({ videos }: { videos: Video[] }) {
           <div className="slide-main">
             <div className="slide-screen">
               {started && i === at
-                ? <iframe ref={frame} onLoad={hello} src={`${PLAYER}/embed/${v.id}?autoplay=1&playsinline=1&rel=0&enablejsapi=1`} title={v.title} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
+                ? <iframe ref={frame} onLoad={hello} src={`${PLAYER}/embed/${v.id}?autoplay=1&playsinline=1&rel=0&controls=0&enablejsapi=1`} title={v.title} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
                 : <button type="button" onClick={() => { setStarted(true); setAt(i); }} aria-label={`Play ${v.title}`}>
                     {/* eslint-disable-next-line @next/next/no-img-element -- YouTube's own still */}
                     <img src={`https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`} alt="" loading={i < 2 ? "eager" : "lazy"} /><i aria-hidden="true" />
@@ -100,6 +105,10 @@ export function Shorts({ videos }: { videos: Video[] }) {
             <p className="slide-caption"><strong>{v.title}</strong><span>{v.channel}{v.views > 999 ? ` · ${new Intl.NumberFormat("en", { notation: "compact" }).format(v.views)} views` : ""}</span></p>
           </div>
           <div className="rail-actions">
+            {started && i === at && <>
+              <button type="button" onClick={() => { tell(paused ? "playVideo" : "pauseVideo"); setPaused(!paused); }}><i><Icon name={paused ? "play" : "pause"} size={20} /></i>{paused ? "Play" : "Pause"}</button>
+              <button type="button" aria-pressed={muted} onClick={() => { tell(muted ? "unMute" : "mute"); setMuted(!muted); }}><i><Icon name={muted ? "quiet" : "sound"} size={20} /></i>{muted ? "Muted" : "Sound"}</button>
+            </>}
             <button type="button" aria-pressed={liked.includes(v.id)} onClick={() => like(v)}><i><Icon name="heart" size={20} /></i>Like</button>
             <button type="button" aria-pressed={saved.includes(v.id)} onClick={() => setSaved(toggleShelf("saved", v).map((x) => x.id))}><i><Icon name="bookmark" size={20} /></i>Save</button>
             <button type="button" onClick={() => void share(v)}><i><Icon name="send" size={20} /></i>Share</button>
