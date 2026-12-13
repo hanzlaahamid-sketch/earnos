@@ -46,7 +46,8 @@ export function parseCommand(text: string, canAsk = false): Plan | null {
   if ((m = new RegExp(`buy(?:ing)?(?: at)? ${N}.*?sell(?:ing)?(?: at)? ${N}$`, "i").exec(t))) return { kind: "margin", cost: num(m[1]), price: num(m[2]) };
   if ((m = re("(?:alert|notify|tell) me(?: about| for| when)? (.+)").exec(t))) return { kind: "alert", q: m[1].replace(/ tenders?$/i, "") };
 
-  for (const [pattern, href, label] of PLACES) if (pattern.test(t)) return { kind: "go", href, label };
+  const place = t.replace(/^(?:open|go to|show me) (?:the |my )?/i, "");
+  for (const [pattern, href, label] of PLACES) if (pattern.test(place)) return { kind: "go", href, label };
   // a signed-in person's questions, and the owner's requests, are answered rather than searched
   if (canAsk && (t.endsWith("?") || /^(how|what|why|which|should|can i|help me|explain|give me|ideas for)\b/i.test(t))) return { kind: "ask", q: t };
   if (canAsk && /^(remind|call|text|whatsapp|email|write|draft|what|how|who|why|make me|change|hide|show my|good morning|practise|my goal|i am|i have|remember|every|turn)\b/i.test(t)) return { kind: "ask", q: t };

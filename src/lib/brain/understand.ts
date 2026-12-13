@@ -1,3 +1,4 @@
+import { openApp } from "../apps.ts";
 import { FIELDS, type FieldId } from "../sources/osm.ts";
 import { findTrade } from "../trades.ts";
 
@@ -55,6 +56,10 @@ export function understand(command: string, now = new Date()): Intent {
   if (/^(?:please )?(?:price|quote) (?:a |this |the )?job\b/.test(t)) return { tool: "price", query: command.slice(0, 300) };
   const fix = /^(?:change|correct|update) memory (\d+) to (.+)$/.exec(command.trim().replace(/[.!]+$/, ""));
   if (fix) return { tool: "fix_memory", query: fix[2].slice(0, 200), id: Number(fix[1]) };
+
+  // "open the call app": the device's own app, not a question for the AI
+  const app = openApp(command);
+  if (app) return { tool: "phone", query: app, city: "app|" };
 
   // "call Ali", "text Sana that I am late": prepared here, pressed by the owner
   const urdu = /^(.+?) ko (call|phone|message|msg) (?:karo|kro|kar do|lagao)$/.exec(t);

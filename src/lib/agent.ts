@@ -5,12 +5,14 @@
  */
 import { parseCommand, type Plan } from "./command";
 import { TRADES } from "./trades";
+import { openApp, type DeviceApp } from "./apps";
 
 export type Permission = "records" | "apps" | "notify" | "location";
 export type Action =
   | Plan
   | { kind: "today" } | { kind: "owes" } | { kind: "low" } | { kind: "help" }
   | { kind: "nudge"; name: string }
+  | { kind: "open"; app: DeviceApp }
   | { kind: "stock"; item: string; qty: number; buy: number; sell: number }
   | { kind: "reminder"; what: string; at: number }
   | { kind: "call" | "sms" | "whatsapp" | "email"; to: string; text: string }
@@ -50,6 +52,8 @@ export function one(text: string, now = new Date()): Action | null {
   if (!t) return null;
   let m: RegExpExecArray | null;
   if (re("(?:what can you do|help|commands)\\??").test(t)) return { kind: "help" };
+  const app = openApp(t);
+  if (app) return { kind: "open", app };
   if (re("(?:how much (?:did|have) i (?:sell|sold|earn|earned|make|made)(?: today)?|today'?s? (?:sales|total)|my day)\\??").test(t)) return { kind: "today" };
   if (re("who owes(?: me)?(?: money)?\\??").test(t)) return { kind: "owes" };
   if (re("(?:what(?:'s| is) (?:running )?low|low stock|reorder list|what should i reorder)\\??").test(t)) return { kind: "low" };
@@ -60,6 +64,8 @@ export function one(text: string, now = new Date()): Action | null {
   if ((m = re("(?:call|ring|phone) (\\+?[\\d ()-]{6,20})").exec(t))) return { kind: "call", to: m[1].trim(), text: "" };
   if ((m = re("(whatsapp|text|sms) (\\+?[\\d ()-]{6,20}?)(?: (?:saying |that )?(.+))?").exec(t))) return { kind: /whats/i.test(m[1]) ? "whatsapp" : "sms", to: m[2].trim(), text: m[3] ?? "" };
   if ((m = re("email (\\S+@\\S+\\.\\S+)(?: (?:saying |that )?(.+))?").exec(t))) return { kind: "email", to: m[1], text: m[2] ?? "" };
+  // a name: the number is looked up in the day book when the action is done
+  if ((m = new RegExp("^(?:call|ring|phone) (?!me\\b)([\\p{L}][\\p{L} .'-]{1,30})$", "iu").exec(t))) return { kind: "call", to: m[1].trim(), text: "" };
   if ((m = re("(?:directions|navigate|take me) to (.+)").exec(t)) || (m = re("(?:map of|where is) (.+?)\\??").exec(t))) return { kind: "maps", place: m[1] };
 
   if (re("(?:take|open) (?:a )?(?:photo|picture|camera)").test(t)) return { kind: "device", what: "photo" };

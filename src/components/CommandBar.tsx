@@ -7,6 +7,7 @@ import { parseCommand, type Plan } from "@/lib/command";
 import { today } from "@/lib/daybook";
 import { money } from "@/lib/calc";
 import { readAlerts, writeAlerts, withSearch } from "@/lib/alerts-store";
+import { openApp, APPS, launch } from "@/lib/apps";
 import { MicButton } from "./MicButton";
 import { Icon } from "./Icon";
 
@@ -47,6 +48,13 @@ export function CommandBar({ owner }: { owner: boolean }) {
   async function run(e: React.FormEvent) {
     e.preventDefault();
     if (!plan || busy) return;
+    const app = openApp(text);
+    if (app) {
+      const { name, href } = APPS[app];
+      setDone({ text: `Opening ${name}. If nothing happens, this device has no app for it.` }); setText("");
+      launch(href);
+      return;
+    }
     const id = Date.now(), on = today();
     if (plan.kind === "sale" || plan.kind === "expense") return write("daybook", { id, on, kind: plan.kind, amount: plan.amount, note: plan.note } as { id: number }, `Saved: ${plan.kind === "sale" ? "sale" : "cost"} of ${money(plan.amount)}${plan.note ? ` (${plan.note})` : ""}.`);
     if (plan.kind === "gave" || plan.kind === "got") return write("khata", { id, name: plan.name, amount: plan.amount, gave: plan.kind === "gave", note: "", on } as { id: number }, plan.kind === "gave" ? `Saved: ${plan.name} owes ${money(plan.amount)} more.` : `Saved: ${money(plan.amount)} received from ${plan.name}.`);
@@ -92,7 +100,7 @@ export function CommandBar({ owner }: { owner: boolean }) {
           {done.undo && <button type="button" onClick={done.undo}>Undo</button>}
           {done.links?.map((l) => <Link key={l.href} href={l.href}>{l.label}</Link>)}
           {done.href && <Link href={done.href}>{done.link}</Link>}</>
-          : plan ? <p><kbd>Enter</kbd> {describe(plan)}</p>
+          : plan ? <p><kbd>Enter</kbd> {openApp(text) ? `Open ${APPS[openApp(text)!].name} on this device` : describe(plan)}</p>
           : <><Link href="/brain">Open Brain</Link><span>or try</span>{EXAMPLES.map((x) => <button key={x} type="button" onClick={() => { setText(x); document.getElementById("home-search")?.focus(); }}>{x}</button>)}</>}
       </div>
     </div>

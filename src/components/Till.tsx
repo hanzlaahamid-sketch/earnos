@@ -9,6 +9,7 @@ import { today, totals, owing, toReorder, reminder, type Entry, type Credit, typ
 import { money } from "@/lib/calc";
 import { cleanNumber, forWhatsApp } from "@/lib/phone";
 import { readAlerts, writeAlerts, withSearch } from "@/lib/alerts-store";
+import { APPS, launch } from "@/lib/apps";
 import { remember } from "@/lib/remember";
 
 interface Button { label: string; href?: string; run?: () => void }
@@ -122,10 +123,19 @@ export function Till({ signedIn, owner }: { signedIn: boolean; owner: boolean })
         keep("reminders", [...read<Later[]>("reminders", []), r]); arm(r);
         print({ said, title: `I will remind you ${at(a.at)}`, lines: [a.what, rights.current.notify ? "A notification appears while EarnOS is open." : "Allow notifications, or add it to your calendar so it rings when the site is closed."], stamp: "Done", undo: undoRow("reminders"), buttons: [{ label: "Add to calendar", run: () => calendarFile(r) }] });
       });
+      case "open": return need("apps", () => {
+        const app = APPS[a.app];
+        print({ said, title: `Opening ${app.name}`, lines: ["If nothing opened, press the button. A computer needs an app for this; a phone has one."], stamp: "Ready", buttons: [{ label: `Open ${app.name}`, href: app.href }] });
+        launch(app.href);
+      });
       case "call": case "sms": case "whatsapp": case "email": return need("apps", () => {
-        const n = cleanNumber(a.to) ?? a.to.replace(/[^\d+]/g, "");
+        // a name is looked up among the numbers saved in the day book
+        const byName = a.kind === "call" && !/\d/.test(a.to);
+        const saved = byName ? Object.entries(read<Record<string, string>>("phones", {})).find(([name]) => name.toLowerCase() === a.to.toLowerCase())?.[1] : a.to;
+        const n = cleanNumber(saved ?? "") ?? (saved ?? "").replace(/[^\d+]/g, "");
         const href = a.kind === "call" ? `tel:${n}` : a.kind === "sms" ? `sms:${n}?body=${encodeURIComponent(a.text)}` : a.kind === "email" ? `mailto:${a.to}?body=${encodeURIComponent(a.text)}` : `https://wa.me/${forWhatsApp(n)}?text=${encodeURIComponent(a.text)}`;
-        print({ said, title: `${a.kind === "call" ? "Call" : a.kind === "email" ? "Email" : "Message"} ${a.to}`, lines: a.text ? [a.text, "You press send yourself."] : ["You press the button yourself."], stamp: "Ready", buttons: [{ label: a.kind === "call" ? "Call now" : "Open", href }] });
+        print({ said, title: `${a.kind === "call" ? "Call" : a.kind === "email" ? "Email" : "Message"} ${a.to}`, lines: byName && !n ? [`No number saved for ${a.to}. The phone opens so you can pick them.`] : a.text ? [a.text, "You press send yourself."] : ["You press call yourself."], stamp: "Ready", buttons: [{ label: a.kind === "call" ? "Open the phone" : "Open", href }] });
+        if (a.kind === "call") launch(href);
       });
       case "maps": return need("apps", () => void print({ said, title: `Map: ${a.place}`, stamp: "Ready", buttons: [{ label: "Open maps", href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a.place)}` }] }));
       case "allow": {
@@ -220,7 +230,7 @@ export function Till({ signedIn, owner }: { signedIn: boolean; owner: boolean })
             <h3>{s.title}</h3>
             {s.lines?.map((l, i) => <p key={i} className="slip-line">{l}</p>)}
             {(!!s.buttons?.length || s.undo) && <p className="slip-buttons">
-              {s.buttons?.map((b) => (!b.href ? <button key={b.label} type="button" onClick={b.run}>{b.label}</button> : b.href.startsWith("/") ? <Link key={b.label} href={b.href}>{b.label}</Link> : <a key={b.label} href={b.href} target="_blank" rel="noopener noreferrer">{b.label}</a>))}
+              {s.buttons?.map((b) => (!b.href ? <button key={b.label} type="button" onClick={b.run}>{b.label}</button> : b.href.startsWith("/") ? <Link key={b.label} href={b.href}>{b.label}</Link> : <a key={b.label} href={b.href} target={b.href.startsWith("https:") ? "_blank" : undefined} rel="noopener noreferrer">{b.label}</a>))}
               {s.undo && <button type="button" onClick={() => { s.undo!(); change(s.id, { title: `Undone: ${s.title}`, undo: undefined, buttons: [] }); }}>Undo</button>}
             </p>}
             {s.stamp && <span className={`stamp st-${s.stamp.toLowerCase()}`}>{s.stamp}</span>}
