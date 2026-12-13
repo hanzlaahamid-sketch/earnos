@@ -14,11 +14,11 @@ export const FEATURES: [name: string, free: boolean][] = [
   ["Your book on every device", false], ["Spreadsheet downloads", false], ["Quotations with your own name and details", false], ["Bid planner", false],
 ];
 
-export interface Holder { plan: Plan; until?: string | null }
+export interface Holder { plan: Plan; until?: string | null; owner?: boolean }
 
 /** Lifetime never ends. A monthly or yearly plan holds until the date paid to. */
 export function hasAccess(user: Holder | null, feature: Feature, open = false, now = Date.now()): boolean {
-  if (!open || !PAID.includes(feature)) return true;
+  if (!open || !PAID.includes(feature) || user?.owner) return true;
   if (!user || user.plan === "free") return false;
   if (user.plan === "lifetime") return true;
   return !!user.until && Date.parse(user.until) > now;

@@ -9,8 +9,8 @@ import { logout } from "@/app/earnos/actions";
 
 type Item = [href: string, label: string, icon: IconName];
 const PUBLIC: Item[] = [["/my", "My desk", "home"], ["/daybook", "Day book", "draft"], ["/feed", "Feed", "video"], ["/news", "News", "globe"], ["/opportunities", "Opportunities", "search"], ["/resources", "Free stuff", "box"], ["/business", "Business", "shop"], ["/tools", "Tools", "wrench"]];
-const MORE: [string, Item[]][] = [["More", [["/pricing", "Pricing", "money"], ["/guides", "Guides", "draft"], ["/construction", "Construction", "hardhat"], ["/saved", "Saved", "bookmark"], ["/library", "Posts", "image"], ["/blog", "Blog", "draft"], ["/about", "About", "user"]]]];
-const OWNER: Item[] = [["/earnos/brain", "Brain", "chat"], ["/earnos", "Today", "today"], ["/feed", "Feed", "video"], ["/news", "News", "globe"], ["/resources", "Free stuff", "box"], ["/daybook", "Day book", "draft"]];
+const MORE: [string, Item[]][] = [["More", [["/messages", "Messages", "chat"], ["/pricing", "Pricing", "money"], ["/guides", "Guides", "draft"], ["/construction", "Construction", "hardhat"], ["/saved", "Saved", "bookmark"], ["/library", "Posts", "image"], ["/blog", "Blog", "draft"], ["/about", "About", "user"]]]];
+const OWNER: Item[] = [["/earnos/me", "My space", "user"], ["/earnos/brain", "Brain", "chat"], ["/earnos", "Today", "today"], ["/feed", "Feed", "video"], ["/news", "News", "globe"], ["/resources", "Free stuff", "box"], ["/daybook", "Day book", "draft"]];
 type Card = [href: string, label: string, icon: IconName, text: string];
 const GROUPS: [string, Card[]][] = [
   ["Find", [["/earnos/find", "Leads", "search", "Businesses with a phone number, by field and city"], ["/earnos/opportunities?type=government_tender", "Contracts", "draft", "Government tenders with their deadlines"], ["/earnos/opportunities?type=freelance", "Jobs", "globe", "Remote work open to your country"], ["/earnos/leads", "Add your own", "plus", "Type one in or import a list"], ["/business", "By business", "shop", "Tenders and tools for your line of work"], ["/earnos/radar", "Market radar", "sources", "What is in demand right now"]]],
@@ -61,9 +61,10 @@ export function Nav({ owner, preview, member, fresh = 0 }: { owner: boolean; pre
           <div className="top-end">
             <TimeZone />
             {owner ? (<>
+              <Link href="/messages" aria-label="Messages" title="Messages" onClick={shut}><Icon name="chat" size={18} /><span className="word">Messages</span></Link>
               <Link href="/earnos/settings" aria-label="Settings" title="Settings" onClick={shut}><Icon name="settings" size={18} /><span className="word">Settings</span></Link>
               <form action={logout}><button><Icon name="signout" />Sign out</button></form>
-            </>) : member ? <form action={logout}><span className="who" title={member}><Icon name="user" />{member.split("@")[0]}</span><button><Icon name="signout" />Sign out</button></form>
+            </>) : member ? <form action={logout}><Link href="/messages" aria-label="Messages" title="Messages" onClick={shut}><Icon name="chat" size={18} /><span className="word">Messages</span></Link><Link href="/profile" title={member} onClick={shut}><Icon name="user" />{member.split("@")[0]}</Link><button><Icon name="signout" />Sign out</button></form>
             : !preview && <Link href="/earnos/login" className="signin-link" onClick={shut}><Icon name="signin" />Sign in</Link>}
           </div>
         </div>

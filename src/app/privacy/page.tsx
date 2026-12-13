@@ -12,6 +12,8 @@ export default function Page() {
     <p>Signing in uses Google. Google tells this site your email address, which is kept in a sign-in cookie for up to eight hours. Only the owner&apos;s address opens the private workspace.</p>
     <h2>The owner&apos;s workspace</h2>
     <p>Contacts, leads, messages, money records and chats the owner adds are stored in private storage (Supabase) used by this site, and hosting is by Vercel.</p>
+    <h2>Messages and profile</h2>
+    <p>If you sign in and send a message, your display name, profile and messages are kept in private storage used by this site. Your email address is not shown to other members or stored with your messages. You appear in the people search only if you choose to, you can block anyone, and you can ask the owner to remove your records.</p>
     <h2>Outside services</h2>
     <ul>
       <li>The owner&apos;s Brain requests, and photos they ask about, are sent to Google Gemini.</li>

@@ -34,6 +34,9 @@
 - A page for every business (`/business/[slug]`): daily jobs, its own tracker, day book, tools, tenders,
   videos (`desks.ts`, `Tracker.tsx`); `/my` goes to it. This covers step 12.
 
+- Owner's "My space" (`/earnos/me`), messages between any signed-in people (opt-in listing, blocking), pop-up notices, profile name
+  and colour (`box.ts`, `inbox.ts`). Not pushed until the owner says.
+
 ## Next up
 
 - Step 8.
