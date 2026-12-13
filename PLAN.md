@@ -1,10 +1,11 @@
 # Plan
 
-Status: WAITING FOR APPROVAL. Do not start the loop until the owner has agreed to this plan.
+Status: approved by the owner on 2026-12-13, who then added the social feed, paying members and design quality (steps 10 to 13).
 
 ## Goal
 
-People who visit EarnOS come back. A visitor should get something on the second visit that the first
+People come to EarnOS, spend time on it, come back and in time pay. The design is good enough to win an award.
+A visitor should get something on the second visit that the first
 did not give them: what is new for their work, what is about to close, and what they saved.
 
 The whole website should feel equally well made while doing this. The Brain page is fine for now and
@@ -43,8 +44,21 @@ visitor to them.
    About, Privacy, Terms and Sign in: check each at desktop and phone width and fix what looks unfinished.
 9. **Check the whole journey.** Walk through first visit, second visit and saved-tender reminder on a
    phone width, fix what breaks, and add tests for the "new" and "matching" rules.
+10. **Feed: keep and follow.** On /feed, let a visitor save a video and hide a channel (browser only).
+11. **Feed: owner's picks.** The owner can paste a public Instagram, Facebook or YouTube post link with a
+    trade; it shows in that trade's feed through the platform's own embed.
+12. **Desk per trade.** Give each trade's desk the figures that matter to it (a contractor's bid documents
+    and deadlines, a freelancer's quotations), not only the shopkeeper's.
+13. **Member page.** A plain page saying what is free and what a paid plan would add, with no payment yet.
 
 ## Needs the owner (the loop skips these)
+
+- **Taking money.** Needs a business account with a payment company that serves Pakistan, its keys, and
+  prices decided by the owner.
+- **Instagram Reels and Facebook posts automatically.** Meta gives no free feed of other people's posts;
+  it needs an app reviewed by Meta.
+- **Reddit posts inside the site.** Reddit refuses other sites without a registered key.
+- **An award.** Sites such as Awwwards charge a fee to submit, and winning cannot be promised.
 
 - **Counting return visits.** Without this we cannot tell whether any of the above works. The simplest
   way is Vercel Web Analytics: the owner switches it on in the Vercel dashboard and approves adding its
@@ -54,7 +68,7 @@ visitor to them.
 
 ## Definition of done
 
-- Steps 1 to 9 are completed and listed in PROGRESS.md.
+- Steps 1 to 13 are completed and listed in PROGRESS.md.
 - `npm run typecheck`, `npm run lint`, `npm test` and `npm run build` all pass.
 - Each step has its own commit.
 - A returning visitor with a saved trade sees matching and new tenders on the home page without typing.

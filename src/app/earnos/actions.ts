@@ -20,7 +20,7 @@ export async function googleLogin(credential: string, next = ""): Promise<{ erro
   if (!email) return { error: "Google could not confirm that sign-in. Try again." };
   await createSession(email);
   const back = next === "real-estate" ? "/real-estate" : null;
-  if (email !== ownerEmail()) redirect(back ?? "/");
+  if (email !== ownerEmail()) redirect(back ?? "/my");
   audit("login_ok", { with: "google" }, "owner");
   redirect(back ?? "/earnos");
 }
