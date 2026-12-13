@@ -93,7 +93,7 @@ export function CommandBar({ owner }: { owner: boolean }) {
           {done.links?.map((l) => <Link key={l.href} href={l.href}>{l.label}</Link>)}
           {done.href && <Link href={done.href}>{done.link}</Link>}</>
           : plan ? <p><kbd>Enter</kbd> {describe(plan)}</p>
-          : <><span>Try</span>{EXAMPLES.map((x) => <button key={x} type="button" onClick={() => { setText(x); document.getElementById("home-search")?.focus(); }}>{x}</button>)}</>}
+          : <><Link href="/brain">Open Brain</Link><span>or try</span>{EXAMPLES.map((x) => <button key={x} type="button" onClick={() => { setText(x); document.getElementById("home-search")?.focus(); }}>{x}</button>)}</>}
       </div>
     </div>
   );

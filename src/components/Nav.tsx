@@ -9,7 +9,7 @@ import { FIELDS } from "@/lib/fields";
 import { logout } from "@/app/earnos/actions";
 
 type Item = [href: string, label: string, icon: IconName];
-const PUBLIC: Item[] = [["/opportunities", "Tenders", "search"], ["/daybook", "Day book", "draft"], ["/feed", "Feed", "video"], ["/news", "News", "globe"]];
+const PUBLIC: Item[] = [["/brain", "Brain", "mic"], ["/opportunities", "Tenders", "search"], ["/daybook", "Day book", "draft"], ["/feed", "Feed", "video"], ["/news", "News", "globe"]];
 const MORE: [string, Item[]][] = [["More", [["/my", "My desk", "home"], ["/tools", "Tools", "wrench"], ["/resources", "Free stuff", "box"], ["/messages", "Messages", "chat"], ["/guides", "Guides", "draft"], ["/pricing", "Pricing", "money"], ["/construction", "Construction", "hardhat"], ["/saved", "Saved", "bookmark"], ["/library", "Posts", "image"], ["/blog", "Blog", "draft"], ["/about", "About", "user"]]]];
 const OWNER: Item[] = [["/earnos/me", "My space", "user"], ["/earnos/brain", "Brain", "chat"]];
 const OWNER_MORE: [string, Item[]][] = [["More", [["/earnos", "Today", "today"], ["/daybook", "Day book", "draft"], ["/feed", "Feed", "video"], ["/news", "News", "globe"], ["/resources", "Free stuff", "box"]]]];

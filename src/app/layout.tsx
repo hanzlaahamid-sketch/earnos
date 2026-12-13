@@ -9,6 +9,7 @@ import "./site.css";
 import "./estate.css";
 import { Inter, Bodoni_Moda } from "next/font/google";
 import { Nav } from "@/components/Nav";
+import { Scene } from "@/components/Scene";
 import { Visit } from "@/components/Visit";
 import { InstallHint } from "@/components/InstallHint";
 import { Notifier } from "@/components/Notifier";
@@ -56,6 +57,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {/* reading comfort chosen on /your-data, applied before the page is drawn */}
         <script dangerouslySetInnerHTML={{ __html: "try{var d=document.documentElement.dataset;d.size=localStorage.getItem('pref:size')||'normal';d.still=localStorage.getItem('pref:still')||'0'}catch(e){}" }} />
         <Nav owner={owner} member={member} preview={!!process.env.VERCEL && !authConfigured()} fresh={fresh} />
+        <Scene />
         <Visit />
         <InstallHint />
         <Notifier signedIn={owner || !!member} />

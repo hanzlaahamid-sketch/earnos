@@ -24,7 +24,12 @@ const used = async (name: string) => (await get<{ n: number }>(name))?.n ?? 0;
 // one person's questions are counted one at a time, so they cannot all slip past the allowance together
 const turns = new Map<string, Promise<unknown>>();
 
-export function answer(id: string, question: string, me: Person, ask: (p: string) => Promise<string> = (p) => askAi(p, false), on = !!aiName()) {
+/** The same question, asked so that anything the site itself can do comes back as commands to offer. */
+export const planPrompt = (question: string, me: Person) => `${prompt(question, me)}
+Reply with JSON only: {"say":"your answer","commands":[]}. Put in commands, at most 4, only things this site can do that the person asked for, each written exactly in one of these forms:
+"sold <amount> to <name>", "spent <amount> on <thing>", "<name> owes <amount>", "received <amount> from <name>", "add <qty> <item> at <cost> sell <price>", "remind me to <thing> tomorrow at <hour>am", "remind <name> to pay", "quotation for <qty> <item> at <price>", "alert me about <word>", "directions to <place>".`;
+
+export function answer(id: string, question: string, me: Person, ask: (p: string) => Promise<string> = (p) => askAi(p, false), on = !!aiName(), plan = false) {
   const run = async () => {
     const q = question.trim().slice(0, 400);
     if (!q) throw new Error("Type a question first");
@@ -36,9 +41,18 @@ export function answer(id: string, question: string, me: Person, ask: (p: string
     await put(mine, { n: n + 1 });
     await put(all, { n: total + 1 });
     let text: string;
-    try { text = (await ask(prompt(q, me))).trim().slice(0, 1500); }
+    let commands: string[] = [];
+    try {
+      text = (await ask(plan ? planPrompt(q, me) : prompt(q, me))).trim();
+      if (plan) try {
+        const j = JSON.parse(text.replace(/^```(?:json)?|```$/g, "")) as { say?: unknown; commands?: unknown };
+        commands = Array.isArray(j.commands) ? j.commands.map(String).filter((c) => c.length < 200).slice(0, 4) : [];
+        text = String(j.say ?? "");
+      } catch { /* not JSON: the words are still an answer */ }
+      text = text.slice(0, 1500);
+    }
     catch (e) { console.error("Member question:", (e as Error).message); throw new Error("The AI did not answer just now. Try again in a minute."); }
-    return { text: text || "No answer came back. Try asking another way.", left: PER_PERSON - n - 1 };
+    return { text: text || "No answer came back. Try asking another way.", left: PER_PERSON - n - 1, commands };
   };
   const next = (turns.get(id) ?? Promise.resolve()).then(run);
   const settled = next.catch(() => {});

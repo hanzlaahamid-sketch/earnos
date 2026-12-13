@@ -791,3 +791,55 @@ body:has(.newsroom) footer.foot{background:#070707}
 .n-full{margin-top:26px;padding-top:20px;border-top:1px solid rgb(255 255 255/.16)}.n-full p{color:#a9a9af;font-size:.9rem}.n-full .btn{background:var(--red);border-color:var(--red);color:#fff}
 @media (max-width:900px){.n-top{grid-template-columns:1fr}.n-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.n-list{grid-template-columns:1fr}}
 @media (max-width:600px){.n-grid{grid-template-columns:1fr}.n-story{padding:22px 18px}.news-nav.outlets{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto}.news-nav.outlets a{white-space:nowrap}}
+
+/* ---------- behind every page: its own things, and a soft photograph ---------- */
+body:has(.scene){background:transparent}html:has(.scene){background:var(--bg)}
+.scene{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;--x:-999px;--y:-999px}
+.scene-picture{position:absolute;inset:-3%;background:center/cover;opacity:.34;animation:drift-scene 46s ease-in-out infinite alternate;-webkit-mask-image:radial-gradient(120% 90% at 50% 10%,#000 30%,transparent 88%);mask-image:radial-gradient(120% 90% at 50% 10%,#000 30%,transparent 88%)}
+@keyframes drift-scene{from{scale:1}to{scale:1.08;translate:-1% -1%}}
+.scene-wall{position:absolute;inset:0;width:100%;height:100%;color:#fff;opacity:.085}
+.scene-wall.lit{opacity:.8;-webkit-mask-image:radial-gradient(circle 190px at var(--x) var(--y),#000,transparent 100%);mask-image:radial-gradient(circle 190px at var(--x) var(--y),#000,transparent 100%)}
+body:has(.scene) footer.foot{background:#08080a}
+body:has(.scene) :is(.card,.tickets,.panel.tracker,.quick.panel){background-color:rgb(15 15 18/.84)}
+body:has(.scene) :is(.card){padding-inline:22px}
+@media print{.scene{display:none}}
+
+/* ---------- Brain: a till on a dark counter, printing what it did ---------- */
+body:has(.till){background:radial-gradient(120% 80% at 70% -10%,#1c1812,#08080a 60%)}
+body:has(.till) footer.foot{display:none}body:has(.till) main{padding:18px 0 0}
+.till{display:grid;grid-template-columns:270px minmax(0,1fr);gap:28px;height:calc(100svh - 96px);min-height:520px}
+.till-side{overflow-y:auto;padding:18px;border:1px solid var(--line);border-radius:18px;background:rgb(255 255 255/.03)}
+.till-side h2{margin:0 0 8px;font-size:1.15rem}
+.switch{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;margin:0;padding:14px 0;border-top:1px solid var(--line);color:var(--ink);cursor:pointer}
+.switch svg{color:#e8c48a}.switch strong{display:block;font-size:.9rem;font-weight:600}.switch em{display:block;font-style:normal;font-size:.78rem;color:var(--muted);line-height:1.4}
+.switch input{appearance:none;width:40px;height:22px;min-height:0;padding:0;border:0;border-radius:99px;background:rgb(255 255 255/.16);position:relative;cursor:pointer;transition:background-color .2s}
+.switch input::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:translate .2s cubic-bezier(.16,1,.3,1)}
+.switch input:checked{background:#e8c48a}.switch input:checked::after{translate:18px 0}
+.till-note{margin:14px 0 0;font-size:.76rem;color:var(--faint);line-height:1.5}
+.tape-side{display:flex;flex-direction:column;min-height:0;min-width:0}
+.tape{flex:1;min-height:0;overflow-y:auto;padding:8px 4px 24px;display:flex;flex-direction:column;align-items:center;gap:18px;scrollbar-width:thin}
+.tape-empty{margin:auto;text-align:center;max-width:640px}.tape-empty h1{font-size:clamp(2.2rem,4.5vw,3.6rem);margin:0 0 22px}
+.tape-empty ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.tape-empty button{min-height:0;padding:9px 16px;border:1px solid var(--strong);border-radius:99px;background:none;color:var(--muted);font-size:.86rem;font-weight:400;letter-spacing:0;text-transform:none}.tape-empty button:hover{color:var(--ink);border-color:#e8c48a;opacity:1}
+/* a slip of till paper, torn at the bottom */
+.slip{position:relative;width:min(440px,100%);flex:none;padding:18px 22px 26px;background:#f4efe4;color:#1b1813;font-variant-numeric:tabular-nums;-webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/14px 100%;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/14px 100%}
+.slip-said{margin:0 0 10px;padding-bottom:8px;border-bottom:1px dashed #b9b09c;font-size:.76rem;color:#6d6555;overflow-wrap:anywhere}
+.slip h3{margin:0 0 6px;padding-right:70px;color:#1b1813;font:600 1.15rem/1.3 var(--font),sans-serif}
+.slip-line{margin:2px 0;font-size:.92rem;line-height:1.5;white-space:pre-line}
+.slip-buttons{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.slip-buttons a,.slip-buttons button{display:inline-flex;align-items:center;min-height:36px;padding:6px 14px;border:1px solid #1b1813;border-radius:6px;background:none;color:#1b1813;font-size:.8rem;font-weight:600;letter-spacing:0;text-transform:none;text-decoration:none}
+.slip-buttons a:hover,.slip-buttons button:hover{background:#1b1813;color:#f4efe4;opacity:1}
+.stamp{position:absolute;top:44px;right:16px;padding:3px 10px;border:2px solid;border-radius:6px;font-size:.72rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;rotate:-9deg;opacity:.85}
+.stamp.st-done{color:#2f7d52}.stamp.st-ready{color:#8a6420}.stamp.st-ask{color:#b0393d}
+.slot{display:flex;align-items:center;gap:8px;margin:0 auto 14px;width:min(640px,100%);padding:8px;border:1px solid var(--strong);border-radius:99px;background:#131316;box-shadow:0 -18px 30px -12px #000}
+.slot:focus-within{border-color:#e8c48a}
+.slot input{flex:1;min-width:0;border:0;background:none;font-size:1.05rem;box-shadow:none!important;outline:0}
+.slot button{flex:none;width:48px;height:48px;padding:0;border-radius:50%;background:#e8c48a;border-color:#e8c48a;color:#17110a}
+.slot button:disabled{opacity:.35}
+.slot button.hold-mic{background:none;border-color:var(--strong);color:var(--ink)}.slot button.hold-mic[aria-pressed=true]{background:#e5484d;border-color:#e5484d;color:#fff;animation:listening 1.2s ease-in-out infinite}
+@keyframes listening{50%{box-shadow:0 0 0 9px rgb(229 72 77/.18)}}
+@media (prefers-reduced-motion:no-preference){.slip{animation:print-slip .55s cubic-bezier(.16,1,.3,1) both}.stamp{animation:stamp .35s .4s cubic-bezier(.2,1.8,.4,1) backwards}}
+@keyframes print-slip{from{clip-path:inset(0 0 100% 0);translate:0 18px}to{clip-path:inset(0);translate:0 0}}
+@keyframes stamp{from{scale:2.4;opacity:0}}
+@media (max-width:860px){.till{grid-template-columns:1fr;height:auto}.till-side{order:2}.tape{min-height:52svh;max-height:62svh}.slot{position:sticky;bottom:8px}}
+.install img{border-radius:10px}.install button.link{min-height:32px}
