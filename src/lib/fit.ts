@@ -25,3 +25,6 @@ export function fit(o: Rankable, trade: Trade, city = "", now = new Date()) {
 
 export const rank = <T extends Rankable>(rows: T[], trade: Trade, city = "", now = new Date()) =>
   rows.map((o) => ({ o, ...fit(o, trade, city, now) })).sort((a, b) => b.score - a.score || String(a.o.closes_at ?? "9").localeCompare(String(b.o.closes_at ?? "9")));
+
+/** The notices in one city, in the order given. Sources write "Lahore - Pakistan", so the name only has to appear. */
+export const inCity = <T extends { location: string | null }>(rows: T[], city: string) => (city ? rows.filter((o) => (o.location ?? "").toLowerCase().includes(city.toLowerCase())) : []);
