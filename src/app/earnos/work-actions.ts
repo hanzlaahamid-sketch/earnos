@@ -18,6 +18,7 @@ import { saveConnector, removeConnector, send, isConnector } from "@/lib/connect
 import { getPost } from "@/lib/library";
 import { runRadar, closeIdea } from "@/lib/radar";
 import { aiName, askAi } from "@/lib/brain/ai";
+import { deleteChat, renameChat } from "@/lib/brain/chats";
 import { refreshAllFeeds, refreshWorldBank } from "@/lib/refresh-feeds";
 import { saveContact, logCall, createMessage, editMessage, markMessageSent, logReply } from "@/lib/contacts";
 
@@ -219,4 +220,10 @@ export async function checkMarket(): Promise<Result> {
 }
 export async function ideaDone(id: number) {
   return run("idea_closed", () => { closeIdea(getDb(), id); return { message: "Cleared." }; });
+}
+export async function removeChat(id: number) {
+  return run("chat_deleted", () => { deleteChat(id); revalidatePath("/earnos/brain"); return { message: "Chat deleted." }; });
+}
+export async function renameChatTitle(id: number, title: string) {
+  return run("chat_renamed", () => { renameChat(id, title); revalidatePath("/earnos/brain"); return { message: "Chat renamed." }; });
 }

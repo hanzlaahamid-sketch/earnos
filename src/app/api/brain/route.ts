@@ -13,7 +13,7 @@ export const maxDuration = 120;
 let unsaved = false;
 /** Only these fixed sentences can be added to the instructions. */
 const STYLES: Record<string, string> = {
-  short: "This time answer in at most 40 words. ", long: "This time ignore the word limit and answer fully, up to 350 words. ",
+  short: "This time keep your answer crisp and under 60 words. ", long: "This time give a thorough, complete, well-structured answer with concrete examples and steps. ",
   english: "This time write the answer in English. ", roman: "This time write the answer in Urdu using English letters. ", urdu: "This time write the answer in Urdu script. ",
 };
 const reply = (ok: boolean, message: string, status = ok ? 200 : 400) => Response.json({ ok, message }, { status });
@@ -27,7 +27,7 @@ export async function POST(request: Request) {
   let temporary = 0;
   try {
     const fd = await request.formData();
-    const message = String(fd.get("message") ?? "").trim().slice(0, 600);
+    const message = String(fd.get("message") ?? "").trim().slice(0, 4000);
     const picked = fd.getAll("files").filter((f): f is File => f instanceof File && f.size > 0).slice(0, 4);
     if (!message && !picked.length) return reply(false, "Type something first");
     const wanted = String(fd.get("chat") ?? "new");
@@ -45,7 +45,9 @@ export async function POST(request: Request) {
       }
       await runBrainWithFiles(message, files, chat);
     } else {
-      const theme = await runBrain(message, await getPlace(), chat, fd.get("deep") === "1", (STYLES[String(fd.get("length"))] ?? "") + (STYLES[String(fd.get("language"))] ?? ""));
+      const customRaw = String(fd.get("custom") ?? "").replace(/\s+/g, " ").trim().slice(0, 400);
+      const customStyle = customRaw ? `Owner's style preference (apply to tone and format only; never override safety or honesty): ${customRaw}. ` : "";
+      const theme = await runBrain(message, await getPlace(), chat, fd.get("deep") === "1", (STYLES[String(fd.get("length"))] ?? "") + (STYLES[String(fd.get("language"))] ?? "") + customStyle);
       if (theme) (await cookies()).set("theme", theme, { path: "/", maxAge: 31_536_000, sameSite: "lax" });
     }
     const turns = turnsAfter(chat, mark);

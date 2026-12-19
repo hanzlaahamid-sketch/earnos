@@ -95,3 +95,48 @@ export function jobsToBid(d: DatabaseSync, words: string, recent: number[], max 
   if (words) return d.prepare(`SELECT o.id, o.title FROM opportunities o WHERE ${open} AND o.title LIKE ? ORDER BY o.id DESC LIMIT ?`).all(`%${words}%`, max) as { id: number; title: string }[];
   return recent.map((id) => d.prepare(`SELECT o.id, o.title FROM opportunities o WHERE ${open} AND o.id=?`).get(id) as { id: number; title: string } | undefined).filter((x): x is { id: number; title: string } => !!x).slice(0, max);
 }
+
+const STOP = new Set("the and for with that this from have what how can you your about into will would could should does are was were been being just like make need want help tell give find show some more very also here there they them their our one two get got".split(" "));
+const redactPhones = (s: string) => s.replace(/\+?\d[\d\s().-]{6,}\d/g, "[number]");
+
+/** Pulls relevant snippets from earlier non-private chats and matching active public listings (no extra schema needed). */
+export function relevantPastContext(d: DatabaseSync, query: string, currentChat: number, maxPast = 3, maxOpps = 4) {
+  const terms = [...new Set(
+    query.toLowerCase().replace(/[^\p{L}\p{N} ]+/gu, " ").split(/\s+/).filter((w) => w.length >= 3 && !STOP.has(w)),
+  )].slice(0, 6);
+  if (!terms.length) return { past: [] as string[], opps: [] as { id: number; title: string; type: string; closes_at: string | null }[] };
+
+  const pastRows = d.prepare(
+    "SELECT command, reply FROM brain_log WHERE chat_id != ? AND tool IN ('chat','find_jobs','tenders','write_post','write_blog','traffic') ORDER BY id DESC LIMIT 80",
+  ).all(currentChat) as { command: string; reply: string }[];
+
+  const scoredPast = pastRows
+    .map((r) => {
+      let text = "";
+      try { text = String((JSON.parse(r.reply) as { text?: string }).text ?? ""); } catch { /* ignore */ }
+      const hay = `${r.command} ${text}`.toLowerCase();
+      const score = terms.reduce((s, t) => s + (hay.includes(t) ? 1 : 0), 0);
+      return { score, snippet: `Q: ${redactPhones(r.command).slice(0, 100)} → A: ${redactPhones(text).slice(0, 180)}` };
+    })
+    .filter((x) => x.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, maxPast)
+    .map((x) => x.snippet);
+
+  const oppRows = d.prepare(
+    "SELECT id, title, type, closes_at FROM opportunities WHERE status='active' ORDER BY id DESC LIMIT 120",
+  ).all() as { id: number; title: string; type: string; closes_at: string | null }[];
+
+  const scoredOpps = oppRows
+    .map((o) => {
+      const hay = String(o.title ?? "").toLowerCase();
+      const score = terms.reduce((s, t) => s + (hay.includes(t) ? 1 : 0), 0);
+      return { score, o };
+    })
+    .filter((x) => x.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, maxOpps)
+    .map((x) => x.o);
+
+  return { past: scoredPast, opps: scoredOpps };
+}

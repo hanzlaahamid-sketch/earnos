@@ -6,10 +6,34 @@ import type { Reply } from "./run";
 
 export interface TempTurn { command: string; reply: Reply; records?: { href: string; title: string }[]; pictures?: string[] }
 
-/** The chats for the sidebar, newest activity first, each named by its first message. */
-export const listChats = () => getDb().prepare(`SELECT b.chat_id AS id, b.command AS title FROM brain_log b
+/** The chats for the sidebar, newest activity first, each named by its custom title or first message. */
+export const listChats = () => getDb().prepare(`SELECT b.chat_id AS id, COALESCE(NULLIF(a.value, ''), b.command) AS title FROM brain_log b
   JOIN (SELECT MIN(id) AS first, MAX(id) AS last FROM brain_log WHERE chat_id>=0 GROUP BY chat_id) g ON b.id=g.first
+  LEFT JOIN app_settings a ON a.key = 'chat_title:' || b.chat_id
   ORDER BY g.last DESC LIMIT 40`).all() as unknown as { id: number; title: string }[];
+
+/** Deletes a saved chat (never touches daily routines at chat_id = -1) and its metadata. */
+export function deleteChat(id: number): number {
+  if (!Number.isSafeInteger(id) || id < 0) return 0;
+  const d = getDb();
+  const res = d.prepare("DELETE FROM brain_log WHERE chat_id=?").run(id);
+  d.prepare("DELETE FROM app_settings WHERE key IN (?, ?)").run(`chat_title:${id}`, `coach:${id}`);
+  return Number(res.changes);
+}
+
+/** Saves a custom display title for a chat. Empty clears it back to the first message. */
+export function renameChat(id: number, title: string): boolean {
+  if (!Number.isSafeInteger(id) || id < 0) return false;
+  const d = getDb();
+  const clean = title.replace(/\s+/g, " ").trim().slice(0, 80);
+  if (!clean) {
+    d.prepare("DELETE FROM app_settings WHERE key=?").run(`chat_title:${id}`);
+    return true;
+  }
+  d.prepare("INSERT INTO app_settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value")
+    .run(`chat_title:${id}`, clean);
+  return true;
+}
 
 /**
  * Returns the chat number to write into. A temporary chat gets a throwaway negative number and its earlier

@@ -7,6 +7,8 @@ import { libraryItems, getPost } from "@/lib/library";
 import { getOpportunity } from "@/lib/queries";
 import { ActionForm } from "@/components/ActionForm";
 import { Composer } from "@/components/Composer";
+import { ChatList } from "@/components/ChatList";
+import { BrainBackdrop } from "@/components/BrainBackdrop";
 import { OppCard } from "@/components/ui";
 import { Mark } from "@/components/Art";
 import { Icon } from "@/components/Icon";
@@ -36,6 +38,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
   const suggestions = [...new Set([...past, ...STARTERS])];
   return (
     <div className="chat-shell">
+      <BrainBackdrop />
       <h1 className="sr">Brain</h1>
       <input type="checkbox" id="chat-toggle" className="chat-toggle" key={`t${current}`} />
       <label htmlFor="chat-toggle" className="chat-toggle-label">Chats</label>
@@ -44,10 +47,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
         <a href="/earnos/brain?chat=new" className="btn"><Icon name="plus" />New chat</a>
         <Link href="/earnos/brain?chat=temp" className="extra" aria-current={current === "temp" ? "page" : undefined}><Icon name="ghost" />Temporary chat</Link>
         <h2>Your chats</h2>
-        <ul className="chat-list">
-          {chats.map((x) => <li key={x.id}><Link href={`/earnos/brain?chat=${x.id}`} aria-current={current === String(x.id) ? "page" : undefined} title={x.title}><Icon name="chat" />{x.title}</Link></li>)}
-          {chats.length === 0 && <li className="meta">No chats yet.</li>}
-        </ul>
+        <ChatList chats={chats} current={current} />
         {routines && <Link href="/earnos/brain?chat=-1" className="extra" aria-current={current === "-1" ? "page" : undefined}><Icon name="clock" />Daily routines</Link>}
         <Link href="/earnos/images" className="extra"><Icon name="image" />Image maker</Link>
         <Link href="/earnos/connectors" className="extra"><Icon name="globe" />Connectors</Link>

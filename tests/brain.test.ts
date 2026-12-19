@@ -3,7 +3,9 @@ import { DatabaseSync } from "node:sqlite";
 import { migrate } from "@/lib/schema";
 import { understand, steps, acceptSteps } from "@/lib/brain/understand";
 import { saveLeads, draftForNew, setReminder, recordMoney, briefing, addRoutine, dueRoutines, markRoutine, stopRoutine } from "@/lib/brain/skills";
-import { aiName, askAi } from "@/lib/brain/ai";
+import { aiName, askAi, availableAiProviders, parseAiJson } from "@/lib/brain/ai";
+import { extractUrls, htmlToReadableText, readPageForBrain } from "@/lib/brain/web";
+import { relevantPastContext } from "@/lib/brain/skills";
 import { parseFreelancer } from "@/lib/sources/freelancer";
 import { parseOpenverse, saveToLibrary, published, setPublished } from "@/lib/library";
 
@@ -320,5 +322,122 @@ describe("questions about the owner's records", () => {
     expect(understand("who should i call today").tool).toBe("whom");
     expect(understand("find contact ali")).toMatchObject({ tool: "contact", query: "ali" });
     expect(understand("what is sana clinic's number")).toMatchObject({ tool: "contact", query: "sana clinic" });
+  });
+});
+
+describe("upgraded AI engine", () => {
+  it("extracts JSON even when wrapped in fences or prose", () => {
+    expect(parseAiJson('```json\n{"steps":[],"answer":"hello"}\n```')).toEqual({ steps: [], answer: "hello" });
+    expect(parseAiJson('Sure! {"say":"hi","commands":["sold 500 to Ali"]} done')).toEqual({ say: "hi", commands: ["sold 500 to Ali"] });
+    expect(() => parseAiJson("no json here")).toThrow();
+  });
+
+  it("strips thought parts and sends systemInstruction + multi-turn history to Gemini", async () => {
+    const env = { AI_PROVIDER: "gemini", AI_API_KEY: "k" } as unknown as NodeJS.ProcessEnv;
+    let sentBody = "";
+    const fake = (async (_: string, init: RequestInit) => {
+      sentBody = String(init.body);
+      return new Response(JSON.stringify({
+        candidates: [{
+          content: {
+            parts: [
+              { text: "internal reasoning", thought: true },
+              { text: "Final crisp answer" },
+            ],
+          },
+        }],
+      }));
+    }) as unknown as typeof fetch;
+    const out = await askAi("follow up", false, env, fake, [], false, {
+      system: "You are Brain.",
+      history: [{ role: "user", text: "first" }, { role: "assistant", text: "reply" }],
+    });
+    expect(out).toBe("Final crisp answer");
+    const parsed = JSON.parse(sentBody);
+    expect(parsed.systemInstruction.parts[0].text).toBe("You are Brain.");
+    expect(parsed.contents).toHaveLength(3);
+    expect(parsed.contents[1].role).toBe("model");
+  });
+
+  it("falls back to Cloudflare Workers AI when Gemini fails and CF keys exist", async () => {
+    const env = {
+      AI_PROVIDER: "gemini",
+      AI_API_KEY: "k",
+      CF_ACCOUNT_ID: "a".repeat(32),
+      CF_API_TOKEN: "cf-tok",
+    } as unknown as NodeJS.ProcessEnv;
+    const seenUrls: string[] = [];
+    const fake = (async (url: string) => {
+      seenUrls.push(url);
+      if (url.includes("generativelanguage.googleapis.com")) return new Response("busy", { status: 503 });
+      return new Response(JSON.stringify({ result: { response: "Backup answer" } }));
+    }) as unknown as typeof fetch;
+    expect(await askAi("hi", false, env, fake)).toBe("Backup answer");
+    expect(seenUrls.some((u) => u.includes("api.cloudflare.com/client/v4/accounts/") && u.includes("@cf/meta/llama-3.3-70b-instruct-fp8-fast"))).toBe(true);
+  });
+
+  it("supports OpenAI-compatible providers", async () => {
+    const env = { AI_PROVIDER: "openai", AI_API_KEY: "sk-test", AI_MODEL: "gpt-4.1", AI_BASE_URL: "https://example.test/v1" } as unknown as NodeJS.ProcessEnv;
+    let seenUrl = "";
+    let seenAuth = "";
+    const fake = (async (url: string, init: RequestInit) => {
+      seenUrl = url;
+      seenAuth = String((init.headers as Record<string, string>).authorization ?? "");
+      return new Response(JSON.stringify({ choices: [{ message: { content: "OpenAI ok" } }] }));
+    }) as unknown as typeof fetch;
+    expect(aiName(env)).toBe("gpt-4.1");
+    expect(await askAi("hi", true, env, fake)).toBe("OpenAI ok");
+    expect(seenUrl).toBe("https://example.test/v1/chat/completions");
+    expect(seenAuth).toBe("Bearer sk-test");
+  });
+
+  it("rotates across free-tier backups (Groq -> OpenRouter) and strips <think> tags", async () => {
+    const env = {
+      AI_PROVIDER: "gemini",
+      AI_API_KEY: "gem-k",
+      GROQ_API_KEY: "groq-k",
+      OPENROUTER_API_KEY: "or-k",
+    } as unknown as NodeJS.ProcessEnv;
+    expect(availableAiProviders(env)).toEqual(["Gemini", "Groq", "OpenRouter"]);
+    const seen: string[] = [];
+    const fake = (async (url: string) => {
+      seen.push(url);
+      if (url.includes("generativelanguage.googleapis.com")) return new Response("rate limited", { status: 429 });
+      if (url.includes("api.groq.com")) return new Response("busy", { status: 503 });
+      return new Response(JSON.stringify({ choices: [{ message: { content: "<think>hidden</think>Clean R1 answer" } }] }));
+    }) as unknown as typeof fetch;
+    expect(await askAi("plan my week", false, env, fake)).toBe("Clean R1 answer");
+    expect(seen.some((u) => u.includes("api.groq.com"))).toBe(true);
+    expect(seen.some((u) => u.includes("openrouter.ai"))).toBe(true);
+  });
+});
+
+describe("safe URL reading and past-context recall", () => {
+  it("extracts clean URLs and strips scripts/styles from HTML", async () => {
+    expect(extractUrls("Check https://example.com/tender/1, and (https://example.com/tender/1).")).toEqual(["https://example.com/tender/1"]);
+    expect(extractUrls("Ignore ftp://example.com and javascript:alert(1)")).toEqual([]);
+    const parsed = htmlToReadableText("<html><head><title>Road Tender</title><script>bad()</script></head><body><nav>menu</nav><main><h1>Build road</h1><p>Deadline Friday.</p></main></body></html>");
+    expect(parsed.title).toBe("Road Tender");
+    expect(parsed.text).toContain("Deadline Friday");
+    expect(parsed.text).not.toContain("bad()");
+    expect(parsed.text).not.toContain("menu");
+    const page = await readPageForBrain("https://example.com/t", async () => "<html><title>T</title><body><main>Solar bid</main></body></html>");
+    expect(page).toMatchObject({ title: "T", text: "Solar bid" });
+    const bad = await readPageForBrain("https://example.com/bad", async () => { throw new Error("Redirect refused"); });
+    expect(bad.error).toContain("Redirect refused");
+  });
+
+  it("recalls relevant past chats (phones redacted) and matching open listings", () => {
+    const d = new DatabaseSync(":memory:"); migrate(d);
+    d.prepare("INSERT INTO brain_log(at,command,tool,reply,chat_id) VALUES(?,?,?,?,?)").run("2026-12-01", "how to price solar tender", "chat", JSON.stringify({ text: "Add 15% margin and call 03001234567" }), 1);
+    d.prepare("INSERT INTO brain_log(at,command,tool,reply,chat_id) VALUES(?,?,?,?,?)").run("2026-12-02", "solar money entry", "money", JSON.stringify({ text: "PKR 99999" }), 2);
+    d.prepare("INSERT INTO brain_log(at,command,tool,reply,chat_id) VALUES(?,?,?,?,?)").run("2026-12-03", "solar current chat", "chat", JSON.stringify({ text: "already here" }), 99);
+    d.prepare("INSERT INTO opportunities(source_id,external_id,canonical_url,title,type,status,closes_at) VALUES('ppra','1','https://x.test/1','Solar panels for school','government_tender','active','2026-12-30')").run();
+    const got = relevantPastContext(d, "help me bid on solar school tender", 99);
+    expect(got.past).toHaveLength(1);
+    expect(got.past[0]).toContain("[number]");
+    expect(got.past[0]).not.toContain("03001234567");
+    expect(got.past[0]).not.toContain("PKR 99999");
+    expect(got.opps.map((o) => o.title)).toEqual(["Solar panels for school"]);
   });
 });

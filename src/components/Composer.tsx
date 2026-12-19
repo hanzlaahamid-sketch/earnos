@@ -6,6 +6,9 @@ import type { TempTurn } from "@/lib/brain/chats";
 import { Mark } from "./Art";
 import { Icon, type IconName } from "./Icon";
 import { canListen, listen, speak, hush } from "./voice";
+import { useBrainPrefs } from "./BrainBackdrop";
+import { BrainCustomize } from "./BrainCustomize";
+import { removeChat } from "@/app/earnos/work-actions";
 
 /** The things Brain can do, one press to start; the words can be changed before sending. */
 const TOOLS_AI: [label: string, icon: IconName, order: string][] = [
@@ -55,6 +58,7 @@ export function Composer({ chat, suggestions, count, start, children }: { chat: 
   const [hearing, setHearing] = useState(false);
   const [voice, setVoice] = useState(false);
   const [lang, setLang] = useState("en-US");
+  const prefs = useBrainPrefs();
   const stopHearing = useRef<() => void>(() => {});
   const handsFree = useRef(false);
   const [, startRefresh] = useTransition();
@@ -104,6 +108,7 @@ export function Composer({ chat, suggestions, count, start, children }: { chat: 
     if (deep) fd.set("deep", "1");
     if (length) fd.set("length", length);
     if (language) fd.set("language", language);
+    if (prefs.customPrompt.trim()) fd.set("custom", prefs.customPrompt.trim());
     if (chat === "temp") fd.set("history", JSON.stringify(turns.slice(-6).map(({ command, reply }) => ({ command, reply }))));
     files.forEach((f) => fd.append("files", f));
     setError(""); setSent(message || `${files.length} file${files.length > 1 ? "s" : ""}`); setText("");
@@ -154,6 +159,16 @@ export function Composer({ chat, suggestions, count, start, children }: { chat: 
           <select className="pick-ai" aria-label="Model" value={deep ? "smart" : "fast"} onChange={(e) => setDeep(e.target.value === "smart")}><option value="fast">Fast model</option><option value="smart">Smarter model</option></select>
           <select className="pick-ai" aria-label="Answer length" value={length} onChange={(e) => setLength(e.target.value)}><option value="">Normal answer</option><option value="short">Short answer</option><option value="long">Detailed answer</option></select>
           <select className="pick-ai" aria-label="Answer language" value={language} onChange={(e) => setLanguage(e.target.value)}><option value="">Same language</option><option value="english">English</option><option value="roman">Roman Urdu</option><option value="urdu">اردو</option></select>
+          <BrainCustomize
+            clearLabel={chat !== "temp" && /^\d+$/.test(chatId) ? "Delete this chat" : "Clear chat"}
+            onClearChat={() => {
+              if (chat !== "temp" && /^\d+$/.test(chatId)) {
+                void removeChat(Number(chatId)).then(() => router.push("/earnos/brain?chat=new"));
+              } else {
+                setTurns([]);
+              }
+            }}
+          />
           <button type="button" className="send" aria-label="Send" onClick={() => void send()} disabled={busy || (!text.trim() && !files.length)}><Icon name="send" size={20} /></button>
         </div>
       </div>

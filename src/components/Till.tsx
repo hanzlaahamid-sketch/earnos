@@ -1,6 +1,6 @@
 "use client";
 /** Brain as a till: you say what you want, and it prints a receipt for each thing it did, with a way to undo. */
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Bell, MapPin, NotebookPen, Smartphone, Mic, ArrowUp, type LucideIcon } from "lucide-react";
@@ -14,15 +14,17 @@ import { readNotes, writeNotes } from "./Notepad";
 import { remember } from "@/lib/remember";
 import { pcOrders, askComputer, HELPER_FILE, type PcOrder } from "@/lib/helper";
 import { ComputerLink } from "./ComputerLink";
+import { BrainActions } from "./BrainActions";
 import { Stuck } from "./Stuck";
 import { summary } from "@/lib/summary";
+import { BrainBackdrop, useBrainPrefs } from "./BrainBackdrop";
+import { BrainCustomize } from "./BrainCustomize";
 
 interface Button { label: string; href?: string; run?: () => void }
 interface Slip { id: number; said: string; title: string; lines?: string[]; buttons?: Button[]; undo?: () => void; stamp?: "Done" | "Ready" | "Ask" }
 type Allowed = Record<Permission, boolean>;
 const START: Allowed = { records: true, apps: true, notify: false, location: false };
 const SWITCHES: [Permission, string, string, LucideIcon][] = [["records", "My records", "Write sales, credit, stock and reminders", NotebookPen], ["apps", "Phone apps", "Open calls, WhatsApp, email and maps", Smartphone], ["notify", "Notifications", "Tell me when a reminder is due", Bell], ["location", "Location", "Use where I am, when I ask", MapPin]];
-const TRY = ["sold 500 to Ali and spent 100 on tea", "Sana owes 900", "remind Sana to pay", "add 20 sugar at 100 sell 150", "remind me to call the supplier in 10 minutes", "how much did I sell today?", "make the text bigger", "directions to the main market"];
 
 const read = <T,>(key: string, or: T): T => { try { return (JSON.parse(localStorage.getItem(`earnos:${key}`) ?? "null") as T) ?? or; } catch { return or; } };
 const keep = (key: string, value: unknown) => { try { localStorage.setItem(`earnos:${key}`, JSON.stringify(value)); } catch { /* private window */ } };
@@ -41,17 +43,24 @@ function save(data: Blob, name: string) {
   a.href = URL.createObjectURL(data); a.download = name; a.click(); URL.revokeObjectURL(a.href);
 }
 
+const WIDE = "(min-width: 861px)";
+const onResize = (changed: () => void) => { const m = window.matchMedia(WIDE); m.addEventListener("change", changed); return () => m.removeEventListener("change", changed); };
+
 export function Till({ signedIn, owner }: { signedIn: boolean; owner: boolean }) {
   const router = useRouter();
+  const wide = useSyncExternalStore(onResize, () => window.matchMedia(WIDE).matches, () => true);
   const [slips, setSlips] = useState<Slip[]>([]);
   const [text, setText] = useState("");
   const [allowed, setAllowed] = useState<Allowed>(START);
   const [hearing, setHearing] = useState(false);
   const [linked, setLinked] = useState(false);
+  const prefs = useBrainPrefs();
   const rights = useRef<Allowed>(START);
   const end = useRef<HTMLDivElement>(null);
   const camera = useRef<HTMLInputElement>(null);
   const next = useRef(1);
+  const chatRef = useRef<string>("new");
+  const historyRef = useRef<{ role: "user" | "assistant"; text: string }[]>([]);
 
   const print = useCallback((slip: Omit<Slip, "id">) => { const id = next.current++; setSlips((s) => [...s.slice(-30), { ...slip, id }]); return id; }, []);
   const change = (id: number, part: Partial<Slip>) => setSlips((s) => s.map((x) => (x.id === id ? { ...x, ...part } : x)));
@@ -204,15 +213,42 @@ export function Till({ signedIn, owner }: { signedIn: boolean; owner: boolean })
     const slip = print({ said, title: "Thinking…", stamp: "Ready" });
     try {
       if (owner) {
-        const body = new FormData(); body.set("message", question); body.set("chat", "new");
-        const r = (await (await fetch("/api/brain", { method: "POST", body })).json()) as { ok: boolean; message: string; turns?: { reply: { text: string; links?: { label: string; href: string }[] } }[] };
-        const reply = r.turns?.at(-1)?.reply;
-        return change(slip, { title: "Brain", lines: [reply?.text ?? r.message], buttons: reply?.links?.map((l) => ({ label: l.label, href: l.href })) });
+        const body = new FormData();
+        body.set("message", question);
+        body.set("chat", chatRef.current);
+        if (prefs.customPrompt.trim()) body.set("custom", prefs.customPrompt.trim());
+        const r = (await (await fetch("/api/brain", { method: "POST", body })).json()) as {
+          ok: boolean;
+          message: string;
+          chat?: number;
+          turns?: { reply: { text: string; lines?: string[]; links?: { label: string; href: string }[]; actions?: { label: string; href: string }[] }; records?: { href: string; title: string }[] }[];
+        };
+        if (r.ok && r.chat !== undefined) chatRef.current = String(r.chat);
+        const turns = r.turns ?? [];
+        const last = turns.at(-1);
+        const lines = turns.length
+          ? turns.flatMap((t) => [t.reply.text, ...(t.reply.lines ?? [])]).map((l) => l.replace(/\*\*/g, "")).filter(Boolean)
+          : [r.message];
+        const buttons: Button[] = turns.length
+          ? turns.flatMap((t) => [
+              ...(t.reply.actions ?? []).map((a) => ({ label: a.label, href: a.href })),
+              ...(t.records ?? []).slice(0, 4).map((rec) => ({ label: rec.title.slice(0, 48), href: rec.href })),
+              ...(t.reply.links ?? []).map((l) => ({ label: l.label, href: l.href })),
+            ])
+          : (last?.reply.links ?? []).map((l) => ({ label: l.label, href: l.href }));
+        return change(slip, { title: r.ok ? "Brain" : "Not now", lines, buttons, stamp: r.ok ? "Ready" : "Ask" });
       }
-      const r = (await (await fetch("/api/ask", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ question, plan: true }) })).json()) as { ok: boolean; text?: string; message?: string; commands?: string[] };
+      const r = (await (await fetch("/api/ask", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ question, plan: true, history: historyRef.current.slice(-8), custom: prefs.customPrompt.trim() }),
+      })).json()) as { ok: boolean; text?: string; message?: string; commands?: string[] };
+      if (r.ok && r.text) {
+        historyRef.current = [...historyRef.current.slice(-6), { role: "user", text: question }, { role: "assistant", text: r.text }];
+      }
       // what the AI suggests doing is only ever offered: nothing happens until the person presses it
       const offered = (r.commands ?? []).map((c) => ({ c, a: one(c) })).filter((x) => x.a && !["ask", "search", "allow"].includes(x.a.kind));
-      change(slip, { title: r.ok ? "Brain" : "Not now", lines: [r.ok ? r.text! : (r.message ?? "That did not work.")], stamp: r.ok ? "Ready" : "Ask", buttons: offered.map(({ c }) => ({ label: `Do: ${c}`, run: () => void run(c) })) });
+      change(slip, { title: r.ok ? "Brain" : "Not now", lines: [r.ok ? r.text!.replace(/\*\*/g, "") : (r.message ?? "That did not work.")], stamp: r.ok ? "Ready" : "Ask", buttons: offered.map(({ c }) => ({ label: `Do: ${c}`, run: () => void run(c) })) });
     } catch { change(slip, { title: "No connection just now", stamp: "Ask" }); }
   }
 
@@ -242,8 +278,9 @@ export function Till({ signedIn, owner }: { signedIn: boolean; owner: boolean })
       return;
     }
     if (orders && actions.every((a) => a.kind === "search" || a.kind === "ask")) return void print({ said: sentence, title: "Connect your computer first", lines: ["Download the helper, open it, and type its code under “My computer”."], stamp: "Ask", buttons: [{ label: "Download the helper", href: HELPER_FILE }] });
-    // a long sentence that only looks like a search is better read by the AI
-    if (actions.length === 1 && actions[0].kind === "search" && sentence.trim().split(/\s+/).length > 5 && signedIn) return ask(sentence, sentence);
+    // Signed-in people get the AI for anything that is not an explicit tender search (not just 6+ word sentences).
+    const explicitSearch = /\b(?:tenders?|contracts?|rfp|rfq|procurement|ppra|world bank)\b/i.test(sentence);
+    if (actions.length === 1 && actions[0].kind === "search" && signedIn && !explicitSearch) return ask(sentence, sentence);
     for (const a of actions) await act(a, sentence);
   }
 
@@ -258,19 +295,15 @@ export function Till({ signedIn, owner }: { signedIn: boolean; owner: boolean })
     s.start();
   }
 
-  return (
-    <div className="till">
-      <aside className="till-side">
+  const settings = (<>
         <h2>What Brain may do</h2>
         {SWITCHES.map(([key, name, what, Glyph]) => <label key={key} className="switch"><Glyph size={18} strokeWidth={1.5} aria-hidden="true" /><span><strong>{name}</strong><em>{what}</em></span><input type="checkbox" role="switch" checked={allowed[key]} onChange={(e) => void setRight(key, e.target.checked)} /></label>)}
         <ComputerLink linked={linked} onLink={link} />
         <p className="till-note"><Link href="/privacy#brain">What Brain and the helper can see</Link></p>
         <p className="till-note">For calls, messages and maps Brain opens your app and you press send. On a Windows computer the helper also opens apps and files. It never deletes anything.</p>
-      </aside>
-      <section className="tape-side" aria-label="Brain">
-        <div className="tape" role="log" aria-live="polite">
-          {slips.length === 0 && <div className="tape-empty"><h1>Say it. Brain does it.</h1><ul>{TRY.map((t) => <li key={t}><button type="button" onClick={() => void run(t)}>{t}</button></li>)}</ul></div>}
-          {slips.map((s) => <article key={s.id} className="slip">
+  </>);
+  const receipts = (<>
+          {(wide ? [...slips].reverse() : slips).map((s) => <article key={s.id} className="slip">
             <p className="slip-said">{s.said}</p>
             <h3>{s.title}</h3>
             {s.lines?.map((l, i) => <p key={i} className="slip-line">{l}</p>)}
@@ -281,14 +314,57 @@ export function Till({ signedIn, owner }: { signedIn: boolean; owner: boolean })
             {s.said !== "Summary" && s.said !== "Reminder" && s.title !== "Thinking…" && <Stuck said={s.said} got={s.title} />}
             {s.stamp && <span className={`stamp st-${s.stamp.toLowerCase()}`}>{s.stamp}</span>}
           </article>)}
-          <div ref={end} />
-        </div>
+  </>);
+  const clearChat = () => {
+    setSlips([]);
+    chatRef.current = "new";
+    historyRef.current = [];
+  };
+
+  const bar = (
         <form className="slot" onSubmit={(e) => { e.preventDefault(); void run(text); }}>
           <button type="button" className="hold-mic" aria-pressed={hearing} aria-label="Speak" onClick={talk}><Mic size={22} strokeWidth={1.6} /></button>
           <input value={text} onChange={(e) => setText(e.target.value)} aria-label="Tell Brain what to do" placeholder={hearing ? "Listening…" : "Tell Brain what to do"} autoComplete="off" enterKeyHint="go" />
+          <BrainCustomize onClearChat={slips.length ? clearChat : undefined} />
           <button type="submit" aria-label="Do it" disabled={!text.trim()}><ArrowUp size={22} strokeWidth={1.8} /></button>
         </form>
+  );
+  const eye = (
         <input ref={camera} type="file" accept="image/*" capture="environment" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) print({ said: "Camera", title: "Photo taken", lines: [f.name], stamp: "Done", buttons: [{ label: "Save a copy", run: () => save(f, f.name) }] }); }} />
+  );
+
+  // on a wide screen everything is in view at once: the bar, the pictures, and the receipts beside them
+  if (wide) return (
+    <div className="desk">
+      <BrainBackdrop />
+      {bar}
+      <div className="desk-grid">
+        <section aria-label="Things Brain can do"><h1>What do you want to do?</h1><BrainActions computer={linked} small={false} onSay={(s) => void run(s)} /></section>
+        <section className="desk-slips" aria-label="Receipts">
+          <h2>Receipts</h2>
+          <div role="log" aria-live="polite">
+            {slips.length === 0 && <p className="desk-none">What Brain does for you appears here, each with an Undo.</p>}
+            {receipts}
+          </div>
+        </section>
+      </div>
+      <details className="desk-set"><summary>Settings: what Brain may do, and my computer</summary><div>{settings}</div></details>
+      {eye}
+    </div>
+  );
+  return (
+    <div className="till">
+      <BrainBackdrop />
+      <aside className="till-side">{settings}</aside>
+      <section className="tape-side" aria-label="Brain">
+        <div className="tape" role="log" aria-live="polite">
+          {slips.length === 0 && <div className="tape-empty"><h1>What do you want to do?</h1><p>Press a picture. Or type or speak below.</p><BrainActions computer={linked} small={false} onSay={(s) => void run(s)} /></div>}
+          {receipts}
+          <div ref={end} />
+        </div>
+        {slips.length > 0 && <BrainActions computer={linked} small onSay={(s) => void run(s)} />}
+        {bar}
+        {eye}
       </section>
     </div>
   );
